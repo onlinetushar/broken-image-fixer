@@ -38,7 +38,175 @@
 	overflow-wrap: anywhere;
 }
 
+.cobif-options fieldset {
+	margin: 0 0 16px;
+}
+
+.cobif-options legend {
+	margin-bottom: 6px;
+	font-weight: 600;
+}
+
+.cobif-options label {
+	display: block;
+	margin: 6px 0;
+}
+
+.cobif-columns {
+	display: grid;
+	grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+	gap: 0 24px;
+	margin: 12px 0 0 24px;
+}
+
+.cobif progress {
+	width: 100%;
+	height: 20px;
+	accent-color: #2271b1;
+}
+
+.cobif-stats {
+	display: grid;
+	grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+	gap: 12px;
+	margin: 16px 0;
+}
+
+.cobif-stats div {
+	padding: 12px 16px;
+	border: 1px solid #dcdcde;
+	border-radius: 4px;
+}
+
+.cobif-stats dt {
+	color: #50575e;
+}
+
+.cobif-stats dd {
+	margin: 4px 0 0;
+	font-size: 22px;
+	font-weight: 600;
+	line-height: 1.3;
+}
+
+.cobif-actions {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 8px;
+	margin: 16px 0;
+}
+
+.cobif [hidden] {
+	display: none !important;
+}
+
+.cobif-types {
+	max-width: 520px;
+}
+
+.cobif-types td {
+	text-align: end;
+}
+
+.cobif-filters {
+	display: grid;
+	grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
+	gap: 12px 16px;
+	margin-bottom: 12px;
+}
+
+.cobif-filters select,
+.cobif-filters input {
+	display: block;
+	width: 100%;
+	max-width: none;
+	margin-top: 4px;
+}
+
+.cobif-filters .cobif-actions {
+	grid-column: 1 / -1;
+	margin: 0;
+}
+
+.cobif-image {
+	display: flex;
+	gap: 10px;
+}
+
+.cobif-image > span:last-child {
+	min-width: 0;
+}
+
+.cobif-preview {
+	display: flex;
+	flex: 0 0 48px;
+	align-items: center;
+	justify-content: center;
+	height: 48px;
+	background: #f0f0f1;
+	color: #646970;
+}
+
+.cobif-preview img {
+	width: 48px;
+	height: 48px;
+	object-fit: cover;
+}
+
+.cobif-address {
+	display: block;
+	overflow-wrap: anywhere;
+	color: #50575e;
+	font-size: 12px;
+}
+
+.cobif-problem.is-broken .dashicons {
+	color: #d63638;
+}
+
+.cobif-problem.is-unsure .dashicons {
+	color: #996800;
+}
+
+@media screen and (min-width: 783px) {
+	.cobif-report .column-filename {
+		width: 34%;
+	}
+}
+
+.cobif-detail td {
+	padding: 12px 16px 16px 70px;
+	background: #f6f7f7;
+}
+
+.cobif-detail ul {
+	margin: 0 0 8px;
+}
+
+.cobif-pages {
+	margin-top: 16px;
+}
+
+.cobif-pages .page-numbers {
+	padding: 4px 8px;
+}
+
+.cobif-scroll {
+	overflow-x: auto;
+}
+
 @media screen and (max-width: 782px) {
+	/* WordPress sizes only the third cell onwards, expecting a checkbox column first. */
+	.cobif-report .wp-list-table tr .column-primary ~ td,
+	.cobif-report .wp-list-table .cobif-detail td {
+		flex: 0 0 100%;
+		box-sizing: border-box;
+	}
+
+	.cobif-detail td {
+		padding: 12px 16px;
+	}
+
 	.cobif-card {
 		padding: 16px;
 	}

@@ -9,6 +9,7 @@
 |---|---|---|
 | id | bigint unsigned, PK | |
 | type, status, phase | varchar(20) | Full, running, content, etc. |
+| active | tinyint, null | 1 while unfinished, otherwise null. Its unique key allows only one active scan |
 | config | longtext (JSON) | Sources and filters chosen |
 | cursor_state | longtext (JSON) | Where to resume |
 | items_done, items_total, images_found, images_checked, broken_found | bigint unsigned | Saved counters |
@@ -17,8 +18,9 @@
 | active_seconds | int unsigned | Duration without pauses |
 | started_by | bigint unsigned | User |
 | last_error | varchar(191) | Safe error code |
+| summary | longtext (JSON) | Final dashboard figures |
 
-Keys: `status`, `started_at`
+Keys: unique `active`; `status`; `started_at`
 
 ### `images`: one row per unique image
 | Column | Type | Purpose |
@@ -29,6 +31,7 @@ Keys: `status`, `started_at`
 | host, filename | varchar(191) | Filter and search |
 | attachment_id | bigint unsigned | 0 if none |
 | check_status | varchar(30) | File condition |
+| detail | varchar(30) | Reason code, such as `external` or `old_size` |
 | resolution | varchar(20) | Open, ignored or fixed |
 | display_mode | varchar(20) | Normal, hide or placeholder |
 | http_code | smallint unsigned | External checks |
@@ -82,6 +85,8 @@ Key: unique `(rule_type, rule_hash)`
 - After an object is fully rescanned, its old occurrences that were not seen again are removed.
 - A cancelled scan never deletes older results.
 - Images with no remaining uses are kept until retention cleanup.
+- Media Library files are stored as uses with source `media`, and are not counted as places in content.
+- Healthy generated sizes are not stored unless content uses them.
 - Text indexes stay at 191 characters or less, for older MySQL index limits.
 
 ## Options

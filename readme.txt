@@ -11,7 +11,7 @@ Find broken and missing images across your site, see where they are used, and re
 
 == Description ==
 
-This plugin is in development and has not been released. Scanning and repair are not available yet.
+This plugin is in development and has not been released. It can scan content, featured images and the Media Library and list broken images with every place they are used. Repairs are not available yet.
 
 == Privacy ==
 

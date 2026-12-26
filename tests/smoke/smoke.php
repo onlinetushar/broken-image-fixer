@@ -36,12 +36,42 @@ try {
 	$cobif_out['activated']         = null === activate_plugin( $cobif_plugin );
 	$cobif_out['tables_created']    = array() === $cobif_db::missing_tables();
 	$cobif_out['content_unchanged'] = md5( wp_json_encode( $wpdb->get_results( "SELECT * FROM $wpdb->posts" ) ) ) === $cobif_posts;
-	foreach ( array( 'dashboard', 'settings', 'tools' ) as $cobif_tab ) {
+	foreach ( array( 'dashboard', 'scan', 'images', 'settings', 'tools' ) as $cobif_tab ) {
 		$_GET['tab'] = $cobif_tab;
 		ob_start();
 		( new $cobif_admin() )->render();
 		$cobif_out[ "tab_$cobif_tab" ] = strlen( ob_get_clean() ) > 500;
 	}
+	wp_insert_post(
+		array(
+			'post_title'   => 'Smoke',
+			'post_status'  => 'publish',
+			'post_content' => '<img src="/wp-content/uploads/2024/01/gone.jpg"><img src="/wp-includes/images/w-logo-blue.png">',
+		)
+	);
+	$cobif_runner = '\ContentOcean\BrokenImageFixer\Scanner\Runner';
+	$cobif_scans  = '\ContentOcean\BrokenImageFixer\Repositories\Scans';
+	foreach ( array( 'first_scan', 'second_scan' ) as $cobif_name ) {
+		$cobif_runner::start( 'full' );
+		for ( $cobif_i = 0; $cobif_i < 20; $cobif_i++ ) {
+			$cobif_runner::run( 5 );
+		}
+		$cobif_done               = $cobif_scans::latest_finished();
+		$cobif_out[ $cobif_name ] = 'completed' === $cobif_done['status'] && 1 === $cobif_done['summary']['broken'] && 1 <= $cobif_done['summary']['statuses']['healthy'];
+	}
+	$cobif_report = '\ContentOcean\BrokenImageFixer\Repositories\Report';
+	$_GET         = array(
+		'tab' => 'images',
+		's'   => 'gone',
+	);
+	ob_start();
+	( new $cobif_admin() )->render();
+	$cobif_out['report_lists_image']  = false !== strpos( ob_get_clean(), 'gone.jpg' );
+	$cobif_out['report_title_search'] = 1 === $cobif_report::count( $cobif_report::clean_filters( array( 's' => 'Smoke', 'by' => 'title' ) ) ); // phpcs:ignore WordPress.Arrays
+	$cobif_stream                     = fopen( 'php://memory', 'w+' );
+	\ContentOcean\BrokenImageFixer\Admin\Exporter::write_csv( $cobif_stream, $cobif_report::clean_filters( array() ) );
+	rewind( $cobif_stream );
+	$cobif_out['csv_lines'] = 2 === substr_count( stream_get_contents( $cobif_stream ), "\n" );
 	deactivate_plugins( $cobif_plugin );
 	$cobif_out['data_kept_when_off'] = array() === $cobif_db::missing_tables();
 	update_option( 'cobif_settings', array( 'remove_data_on_uninstall' => true ) );

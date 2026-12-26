@@ -25,5 +25,13 @@
 | No JavaScript build step | Easier review and fewer dependencies |
 | Start the code fresh | The old draft is a small single-file plugin with no saved results, repairs, backup or resume, and its frontend hiding is always on. Its path checks and one-time image fallback are useful ideas |
 | Name the position column `location_data`, not `locator` | The SQLite version of WordPress rejects `locator` as a column name. Found in Phase 1 testing |
+| Quick scan is preselected; Custom starts with published content, featured images and Media Library ticked | The brief defines Quick without the Media Library, but describes a default that includes it. Both are one click away |
+| Treat www and non-www as the same site | Common after a domain change. Other hosts can be added with the `cobif_local_hosts` filter |
+| Check images by their first bytes | Works for every format without an image library. A partly damaged image can still pass |
+| Do not report a missing pre-scaling original unless content uses it | Many sites delete these on purpose |
+| Search one chosen field at a time | Each choice can use an index. Searching everything at once would be slow on large sites |
+| Date filter means "first found" | After each scan every image has nearly the same "last checked" date |
+| CSV has one line per place, not per image | Editors need the list of articles to fix |
+| Give CSS backgrounds in content their own source, `css` | Lets the filter use an index |
 | Show only tabs and settings that work | The brief forbids placeholder buttons. Each tab appears with its feature |
 | On network activation, prepare other sites when an administrator first visits them | Avoids timeouts on large networks |

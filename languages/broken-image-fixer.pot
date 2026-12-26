@@ -8,7 +8,7 @@ msgstr ""
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "MIME-Version: 1.0\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
-"POT-Creation-Date: 2026-12-26T13:04:42+00:00\n"
+"POT-Creation-Date: 2026-12-26T14:40:39+00:00\n"
 "Project-Id-Version: Broken Image Fixer 1.0.0\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/broken-image-fixer\n"
 "X-Domain: broken-image-fixer\n"
@@ -16,9 +16,9 @@ msgstr ""
 
 #. Plugin Name of the plugin
 #: broken-image-fixer.php:3
-#: admin/class-admin.php:66
-#: admin/class-admin.php:67
-#: admin/class-admin.php:101
+#: admin/class-admin.php:78
+#: admin/class-admin.php:79
+#: admin/class-admin.php:117
 msgid "Broken Image Fixer"
 msgstr ""
 
@@ -32,55 +32,610 @@ msgstr ""
 msgid "ContentOcean"
 msgstr ""
 
-#: admin/class-admin.php:40
+#: admin/class-admin.php:41
 msgid "Dashboard"
 msgstr ""
 
-#: admin/class-admin.php:41
+#: admin/class-admin.php:42
+msgid "Scan"
+msgstr ""
+
+#: admin/class-admin.php:43
+msgid "Broken Images"
+msgstr ""
+
+#: admin/class-admin.php:44
 msgid "Settings"
 msgstr ""
 
-#: admin/class-admin.php:42
+#: admin/class-admin.php:45
 msgid "Tools"
 msgstr ""
 
-#: admin/class-admin.php:90
+#: admin/class-admin.php:106
 msgid "You are not allowed to use this page."
 msgstr ""
 
-#: admin/class-admin.php:102
+#: admin/class-admin.php:118
 msgid "Broken Image Fixer sections"
 msgstr ""
 
-#: admin/class-admin.php:125
+#: admin/class-admin.php:141
 msgid "The plugin could not create its database tables. Ask your host to allow the WordPress database user to create tables, then reload this page to try again."
 msgstr ""
 
-#: admin/class-admin.php:135
+#: admin/class-admin.php:151
+#: admin/class-exporter.php:210
 msgid "You are not allowed to do this."
 msgstr ""
 
-#: admin/views/dashboard.php:12
-msgid "No scan results yet"
+#: admin/class-exporter.php:76
+msgid "File name"
 msgstr ""
 
-#: admin/views/dashboard.php:13
-msgid "Your site has not been scanned. Nothing on your site has been changed."
+#: admin/class-exporter.php:77
+msgid "Image address"
+msgstr ""
+
+#: admin/class-exporter.php:78
+#: admin/class-images-table.php:70
+#: admin/views/images.php:47
+msgid "Problem"
+msgstr ""
+
+#: admin/class-exporter.php:79
+msgid "Reason"
+msgstr ""
+
+#: admin/class-exporter.php:80
+#: includes/repositories/class-report.php:58
+msgid "Attachment ID"
+msgstr ""
+
+#: admin/class-exporter.php:81
+#: admin/class-images-table.php:73
+msgid "Last checked"
+msgstr ""
+
+#: admin/class-exporter.php:82
+#: admin/class-images-table.php:71
+#: admin/views/image.php:47
+#: admin/views/images.php:48
+msgid "Found in"
+msgstr ""
+
+#: admin/class-exporter.php:83
+#: admin/views/images.php:49
+msgid "Content type"
+msgstr ""
+
+#: admin/class-exporter.php:84
+msgid "Content ID"
+msgstr ""
+
+#: admin/class-exporter.php:85
+#: admin/views/image.php:45
+msgid "Title"
+msgstr ""
+
+#: admin/class-exporter.php:86
+msgid "Address as written"
+msgstr ""
+
+#: admin/class-exporter.php:87
+msgid "Edit link"
+msgstr ""
+
+#: admin/class-exporter.php:147
+#: includes/class-rest-controller.php:104
+msgid "This scan no longer exists."
+msgstr ""
+
+#: admin/class-images-table.php:69
+msgid "Image"
+msgstr ""
+
+#: admin/class-images-table.php:72
+msgid "Used in"
+msgstr ""
+
+#: admin/class-images-table.php:74
+msgid "Suggested fix"
+msgstr ""
+
+#: admin/class-images-table.php:125
+msgid "No images match these filters."
+msgstr ""
+
+#: admin/class-images-table.php:137
+msgid "Show places"
+msgstr ""
+
+#: admin/class-images-table.php:141
+msgid "Edit in Media Library"
+msgstr ""
+
+#: admin/class-images-table.php:184
+msgid "Media Library only"
+msgstr ""
+
+#. translators: %s: number of places.
+#: admin/class-images-table.php:191
+#, php-format
+msgid "%s place"
+msgid_plural "%s places"
+msgstr[0] ""
+msgstr[1] ""
+
+#: admin/class-images-table.php:192
+#: admin/class-places.php:47
+msgid "(no title)"
+msgstr ""
+
+#: admin/class-images-table.php:195
+msgid "and others"
+msgstr ""
+
+#: admin/class-images-table.php:227
+msgid "Deleted Media Library item"
+msgstr ""
+
+#: admin/views/dashboard.php:22
+msgid "A scan has been started and is not finished."
+msgstr ""
+
+#: admin/views/dashboard.php:23
+#: admin/views/images.php:53
+msgid "View progress"
+msgstr ""
+
+#: admin/views/dashboard.php:31
+msgid "Find broken images on your site"
+msgstr ""
+
+#: admin/views/dashboard.php:32
+msgid "Your site has not been scanned. Scanning only reads your content. Nothing is changed."
+msgstr ""
+
+#: admin/views/dashboard.php:33
+#: admin/views/images.php:32
+msgid "Set up a scan"
+msgstr ""
+
+#: admin/views/dashboard.php:42
+msgid "Quick scan"
+msgstr ""
+
+#: admin/views/dashboard.php:43
+msgid "Full scan"
+msgstr ""
+
+#: admin/views/dashboard.php:44
+msgid "Custom scan"
+msgstr ""
+
+#: admin/views/dashboard.php:47
+#: admin/views/images.php:44
+msgid "Could not be verified, on this site"
+msgstr ""
+
+#: admin/views/dashboard.php:48
+#: admin/views/images.php:45
+msgid "On other websites, not checked"
+msgstr ""
+
+#: admin/views/dashboard.php:53
+msgid "Unique images"
+msgstr ""
+
+#: admin/views/dashboard.php:54
+msgid "Healthy images"
+msgstr ""
+
+#: admin/views/dashboard.php:55
+#: admin/views/scan.php:83
+msgid "Broken images"
+msgstr ""
+
+#: admin/views/dashboard.php:56
+msgid "Places showing a broken image"
+msgstr ""
+
+#: admin/views/dashboard.php:57
+msgid "Posts and pages affected"
+msgstr ""
+
+#: admin/views/dashboard.php:61
+msgid "Results"
+msgstr ""
+
+#: admin/views/dashboard.php:63
+msgid "The last scan was cancelled, so these figures may be incomplete."
+msgstr ""
+
+#: admin/views/dashboard.php:70
+msgid "Issues by type"
+msgstr ""
+
+#: admin/views/dashboard.php:78
+msgid "The last two rows are not counted as broken."
+msgstr ""
+
+#: admin/views/dashboard.php:80
+msgid "View broken images"
+msgstr ""
+
+#: admin/views/dashboard.php:82
+msgid "Export as CSV"
+msgstr ""
+
+#: admin/views/dashboard.php:87
+msgid "Last scan"
+msgstr ""
+
+#. translators: 1: scan type, 2: date and time, 3: number of items, 4: working time in seconds.
+#: admin/views/dashboard.php:93
+#, php-format
+msgid "%1$s, finished %2$s. Items read: %3$s. Working time: %4$s seconds."
+msgstr ""
+
+#. translators: %s: list of IDs.
+#: admin/views/dashboard.php:106
+#, php-format
+msgid "Some items could not be read and were skipped. IDs: %s"
+msgstr ""
+
+#: admin/views/dashboard.php:111
+msgid "Start new scan"
+msgstr ""
+
+#: admin/views/dashboard.php:115
+#: admin/views/dashboard.php:116
+msgid "Scan history"
+msgstr ""
+
+#: admin/views/dashboard.php:119
+msgid "Finished"
+msgstr ""
+
+#: admin/views/dashboard.php:120
+#: admin/views/image.php:46
+msgid "Type"
+msgstr ""
+
+#: admin/views/dashboard.php:121
+msgid "Result"
+msgstr ""
+
+#: admin/views/dashboard.php:122
+#: admin/views/scan.php:80
+msgid "Items read"
+msgstr ""
+
+#: admin/views/dashboard.php:123
+msgid "Broken images in this scan"
+msgstr ""
+
+#: admin/views/dashboard.php:124
+msgid "Started by"
+msgstr ""
+
+#: admin/views/dashboard.php:125
+msgid "Summary"
+msgstr ""
+
+#: admin/views/dashboard.php:135
+msgid "Cancelled"
+msgstr ""
+
+#: admin/views/dashboard.php:135
+msgid "Completed"
+msgstr ""
+
+#: admin/views/dashboard.php:138
+msgid "Unknown"
+msgstr ""
+
+#: admin/views/dashboard.php:139
+msgid "Download JSON"
+msgstr ""
+
+#: admin/views/dashboard.php:145
+msgid "Shows the last 10 scans."
+msgstr ""
+
+#: admin/views/image.php:21
+#: admin/views/images.php:43
+msgid "All broken images"
+msgstr ""
+
+#: admin/views/image.php:23
+msgid "This image is no longer in the results."
+msgstr ""
+
+#. translators: %s: number of places.
+#: admin/views/image.php:40
+#, php-format
+msgid "Found in %s place"
+msgid_plural "Found in %s places"
+msgstr[0] ""
+msgstr[1] ""
+
+#: admin/views/image.php:48
+msgid "Links"
+msgstr ""
+
+#: admin/views/image.php:58
+#: admin/js/report.js:26
+msgid "Edit"
+msgstr ""
+
+#: admin/views/image.php:61
+#: admin/js/report.js:29
+msgid "View"
+msgstr ""
+
+#: admin/views/image.php:69
+msgid "Places pages"
+msgstr ""
+
+#: admin/views/images.php:30
+msgid "No scan yet"
+msgstr ""
+
+#: admin/views/images.php:31
+msgid "Broken images are listed here after a scan."
+msgstr ""
+
+#: admin/views/images.php:48
+msgid "Anywhere"
+msgstr ""
+
+#: admin/views/images.php:49
+msgid "All types"
+msgstr ""
+
+#: admin/views/images.php:53
+msgid "A scan is not finished, so this list may still change."
+msgstr ""
+
+#: admin/views/images.php:67
+msgid "Domain"
+msgstr ""
+
+#: admin/views/images.php:68
+msgid "First found from"
+msgstr ""
+
+#: admin/views/images.php:69
+msgid "First found to"
+msgstr ""
+
+#: admin/views/images.php:70
+msgid "Search in"
+msgstr ""
+
+#: admin/views/images.php:77
+msgid "Search for"
+msgstr ""
+
+#: admin/views/images.php:79
+msgid "Apply"
+msgstr ""
+
+#: admin/views/images.php:81
+msgid "Clear filters"
+msgstr ""
+
+#: admin/views/images.php:84
+msgid "Export this list as CSV"
+msgstr ""
+
+#: admin/views/images.php:91
+msgid "No broken images found"
+msgstr ""
+
+#: admin/views/images.php:92
+msgid "This covers what has been scanned so far. A full scan checks the most."
+msgstr ""
+
+#: admin/views/scan.php:36
+msgid "Starting a scan needs JavaScript. Please turn it on in your browser."
+msgstr ""
+
+#: admin/views/scan.php:41
+msgid "Start a scan"
+msgstr ""
+
+#: admin/views/scan.php:42
+msgid "Scanning only reads your content and files. Nothing on your site is changed."
+msgstr ""
+
+#: admin/views/scan.php:44
+msgid "Scan type"
+msgstr ""
+
+#: admin/views/scan.php:45
+#: admin/views/settings.php:20
+msgid "Quick"
+msgstr ""
+
+#: admin/views/scan.php:45
+msgid "published posts, pages and their featured images"
+msgstr ""
+
+#: admin/views/scan.php:46
+#: admin/views/settings.php:21
+msgid "Full"
+msgstr ""
+
+#: admin/views/scan.php:46
+msgid "all content types and statuses, featured images and the whole Media Library"
+msgstr ""
+
+#: admin/views/scan.php:47
+#: admin/views/settings.php:22
+msgid "Custom"
+msgstr ""
+
+#: admin/views/scan.php:47
+msgid "choose what to scan"
+msgstr ""
+
+#: admin/views/scan.php:51
+msgid "Where to look"
+msgstr ""
+
+#: admin/views/scan.php:52
+msgid "Images inside content"
+msgstr ""
+
+#: admin/views/scan.php:53
+msgid "Featured images"
+msgstr ""
+
+#: admin/views/scan.php:54
+#: includes/repositories/class-report.php:45
+msgid "Media Library"
+msgstr ""
+
+#: admin/views/scan.php:57
+msgid "Content status"
+msgstr ""
+
+#: admin/views/scan.php:58
+msgid "Published"
+msgstr ""
+
+#: admin/views/scan.php:59
+msgid "Drafts and pending"
+msgstr ""
+
+#: admin/views/scan.php:60
+msgid "Private"
+msgstr ""
+
+#: admin/views/scan.php:61
+msgid "Scheduled"
+msgstr ""
+
+#: admin/views/scan.php:64
+msgid "Content types"
+msgstr ""
+
+#: admin/views/scan.php:70
+msgid "Images on other websites are listed as \"could not be verified\". They are not contacted."
+msgstr ""
+
+#: admin/views/scan.php:71
+msgid "Start scan"
+msgstr ""
+
+#: admin/views/scan.php:81
+msgid "Image uses found"
+msgstr ""
+
+#: admin/views/scan.php:82
+msgid "Unique images checked"
+msgstr ""
+
+#: admin/views/scan.php:87
+msgid "Pause"
+msgstr ""
+
+#: admin/views/scan.php:88
+msgid "Resume"
+msgstr ""
+
+#: admin/views/scan.php:89
+msgid "Run next batch"
+msgstr ""
+
+#: admin/views/scan.php:90
+msgid "Cancel scan"
+msgstr ""
+
+#: admin/views/scan.php:91
+msgid "View current results"
+msgstr ""
+
+#: admin/views/scan.php:92
+msgid "View summary"
+msgstr ""
+
+#: admin/views/scan.php:93
+msgid "Start another scan"
+msgstr ""
+
+#: admin/views/scan.php:95
+msgid "Keep this page open for the fastest scan. If you close it, the scan continues more slowly when WordPress runs its scheduled tasks."
+msgstr ""
+
+#: admin/views/scan.php:104
+msgid "WordPress scheduled tasks are running late on this site, so a scan may stop when you close this page. Keep the page open, or ask your host to run this command every minute:"
+msgstr ""
+
+#: admin/views/scan.php:106
+msgid "Site visits do not run WordPress scheduled tasks here. Unless your server already runs them, a scan stops when you close this page. Keep the page open, or ask your host to run this command every minute:"
 msgstr ""
 
 #: admin/views/settings.php:14
-msgid "Data management"
+msgid "General"
 msgstr ""
 
 #: admin/views/settings.php:17
+msgid "Scan type selected first"
+msgstr ""
+
+#: admin/views/settings.php:27
+msgid "Images per page in the report"
+msgstr ""
+
+#: admin/views/settings.php:31
+msgid "Scan speed"
+msgstr ""
+
+#: admin/views/settings.php:32
+msgid "The defaults suit most sites. Batches shrink automatically when the server is slow."
+msgstr ""
+
+#: admin/views/settings.php:36
+msgid "Posts per batch"
+msgstr ""
+
+#: admin/views/settings.php:36
+msgid "How many posts to read at first."
+msgstr ""
+
+#: admin/views/settings.php:37
+msgid "Media items per batch"
+msgstr ""
+
+#: admin/views/settings.php:37
+msgid "How many Media Library images to check at first."
+msgstr ""
+
+#: admin/views/settings.php:38
+msgid "Seconds per request"
+msgstr ""
+
+#: admin/views/settings.php:38
+msgid "Lower this if scans time out. Background tasks may use up to three times this long."
+msgstr ""
+
+#: admin/views/settings.php:52
+msgid "Data management"
+msgstr ""
+
+#: admin/views/settings.php:55
 msgid "When the plugin is deleted"
 msgstr ""
 
-#: admin/views/settings.php:21
+#: admin/views/settings.php:59
 msgid "Remove all plugin data"
 msgstr ""
 
-#: admin/views/settings.php:23
+#: admin/views/settings.php:61
 msgid "Deletes scan results, repair history, backups and settings. This cannot be undone. Your posts and images are not affected. Turning the plugin off never deletes data."
 msgstr ""
 
@@ -94,6 +649,10 @@ msgstr ""
 
 #: admin/views/tools.php:30
 msgid "Download system information"
+msgstr ""
+
+#: includes/class-rest-controller.php:113
+msgid "The scan has already changed. The latest status is shown."
 msgstr ""
 
 #: includes/class-system-info.php:44
@@ -182,4 +741,302 @@ msgstr ""
 
 #: includes/class-system-info.php:74
 msgid "Plugin tables"
+msgstr ""
+
+#: includes/repositories/class-report.php:42
+msgid "Image in content"
+msgstr ""
+
+#: includes/repositories/class-report.php:43
+msgid "CSS background in content"
+msgstr ""
+
+#: includes/repositories/class-report.php:44
+msgid "Featured image"
+msgstr ""
+
+#: includes/repositories/class-report.php:56
+msgid "File name or address"
+msgstr ""
+
+#: includes/repositories/class-report.php:57
+msgid "Post title"
+msgstr ""
+
+#: includes/repositories/class-report.php:59
+msgid "Post ID"
+msgstr ""
+
+#: includes/scanner/class-image-status.php:45
+msgid "Missing original files"
+msgstr ""
+
+#: includes/scanner/class-image-status.php:46
+msgid "Missing thumbnails"
+msgstr ""
+
+#: includes/scanner/class-image-status.php:47
+msgid "Deleted Media Library items"
+msgstr ""
+
+#: includes/scanner/class-image-status.php:48
+msgid "Other missing files on this site"
+msgstr ""
+
+#: includes/scanner/class-image-status.php:49
+msgid "Files that are not valid images"
+msgstr ""
+
+#: includes/scanner/class-image-status.php:50
+#: includes/scanner/class-image-status.php:68
+msgid "Could not be verified"
+msgstr ""
+
+#: includes/scanner/class-image-status.php:61
+msgid "Healthy"
+msgstr ""
+
+#: includes/scanner/class-image-status.php:62
+msgid "Missing original file"
+msgstr ""
+
+#: includes/scanner/class-image-status.php:63
+msgid "Missing thumbnail"
+msgstr ""
+
+#: includes/scanner/class-image-status.php:64
+msgid "Deleted from Media Library"
+msgstr ""
+
+#: includes/scanner/class-image-status.php:65
+msgid "Missing file"
+msgstr ""
+
+#: includes/scanner/class-image-status.php:66
+msgid "Missing on another website"
+msgstr ""
+
+#: includes/scanner/class-image-status.php:67
+msgid "Not a valid image"
+msgstr ""
+
+#: includes/scanner/class-image-status.php:81
+msgid "On another website, which has not been contacted."
+msgstr ""
+
+#: includes/scanner/class-image-status.php:82
+msgid "Made by a script, so there is no file to check."
+msgstr ""
+
+#: includes/scanner/class-image-status.php:83
+msgid "Your media may be stored on another service."
+msgstr ""
+
+#: includes/scanner/class-image-status.php:84
+msgid "The folder is not on this server. Another service may supply it."
+msgstr ""
+
+#: includes/scanner/class-image-status.php:85
+msgid "The file leads outside the folders that may be checked."
+msgstr ""
+
+#: includes/scanner/class-image-status.php:86
+msgid "The server cannot read this file."
+msgstr ""
+
+#: includes/scanner/class-image-status.php:87
+msgid "The address does not match a known folder."
+msgstr ""
+
+#: includes/scanner/class-image-status.php:88
+msgid "The Media Library item has no file recorded."
+msgstr ""
+
+#: includes/scanner/class-image-status.php:89
+msgid "This is the large upload from before WordPress resized it."
+msgstr ""
+
+#: includes/scanner/class-image-status.php:90
+msgid "The resized main image is missing, but the larger upload exists."
+msgstr ""
+
+#: includes/scanner/class-image-status.php:91
+msgid "An old size that the Media Library no longer lists."
+msgstr ""
+
+#: includes/scanner/class-image-status.php:92
+msgid "The file is empty."
+msgstr ""
+
+#: includes/scanner/class-image-status.php:93
+msgid "The file contains something other than an image."
+msgstr ""
+
+#: includes/scanner/class-image-status.php:106
+msgid "Use a size that still exists for this image."
+msgstr ""
+
+#: includes/scanner/class-image-status.php:109
+msgid "Restore the file from a backup, or choose another image."
+msgstr ""
+
+#: includes/scanner/class-image-status.php:110
+msgid "Rebuild the thumbnail. A larger version still exists."
+msgstr ""
+
+#: includes/scanner/class-image-status.php:111
+#: includes/scanner/class-image-status.php:113
+msgid "Choose another image, or remove this one."
+msgstr ""
+
+#: includes/scanner/class-image-status.php:112
+msgid "Correct the address, restore the file or choose another image."
+msgstr ""
+
+#: includes/scanner/class-image-status.php:114
+msgid "Restore a good copy of the file."
+msgstr ""
+
+#: includes/scanner/class-image-status.php:115
+msgid "Open the page and check the image yourself."
+msgstr ""
+
+#: includes/scanner/class-runner.php:86
+msgid "The scan could not be saved. Check that the plugin tables are present under Tools."
+msgstr ""
+
+#: includes/scanner/class-runner.php:463
+msgid "A scan is already in progress. Resume or cancel it first."
+msgstr ""
+
+#: includes/scanner/class-scan-options.php:69
+msgid "Choose a valid scan type."
+msgstr ""
+
+#: includes/scanner/class-scan-options.php:83
+msgid "Choose at least one place to scan."
+msgstr ""
+
+#: includes/scanner/class-scan-options.php:86
+msgid "Choose at least one content type and one status."
+msgstr ""
+
+#: admin/js/report.js:55
+msgid "Loading places…"
+msgstr ""
+
+#. translators: %s: number of places.
+#: admin/js/report.js:70
+#, js-format
+msgid "See all %s places"
+msgstr ""
+
+#: admin/js/scan.js:19
+msgid "Reading content"
+msgstr ""
+
+#: admin/js/scan.js:20
+msgid "Checking the Media Library"
+msgstr ""
+
+#: admin/js/scan.js:21
+msgid "Matching missing files to the Media Library"
+msgstr ""
+
+#: admin/js/scan.js:22
+msgid "Removing results for deleted content"
+msgstr ""
+
+#: admin/js/scan.js:23
+msgid "Adding up results"
+msgstr ""
+
+#: admin/js/scan.js:26
+msgid "Scan in progress"
+msgstr ""
+
+#: admin/js/scan.js:27
+msgid "Scan paused"
+msgstr ""
+
+#: admin/js/scan.js:28
+msgid "Cancelling and saving results so far"
+msgstr ""
+
+#: admin/js/scan.js:29
+msgid "Scan stopped by an error"
+msgstr ""
+
+#: admin/js/scan.js:30
+msgid "Scan complete"
+msgstr ""
+
+#: admin/js/scan.js:31
+msgid "Scan cancelled"
+msgstr ""
+
+#. translators: %s: number of seconds.
+#: admin/js/scan.js:37
+#, js-format
+msgid "%s second"
+msgid_plural "%s seconds"
+msgstr[0] ""
+msgstr[1] ""
+
+#. translators: %s: number of minutes.
+#: admin/js/scan.js:41
+#, js-format
+msgid "%s minute"
+msgid_plural "%s minutes"
+msgstr[0] ""
+msgstr[1] ""
+
+#. translators: 1: step number, 2: number of steps, 3: step name.
+#: admin/js/scan.js:66
+#, js-format
+msgid "Step %1$s of %2$s: %3$s"
+msgstr ""
+
+#. translators: %s: length of time.
+#: admin/js/scan.js:83
+#, js-format
+msgid "Working time: %s"
+msgstr ""
+
+#. translators: %s: number of items.
+#: admin/js/scan.js:86
+#, js-format
+msgid "%s items per second"
+msgstr ""
+
+#. translators: %s: number of items.
+#: admin/js/scan.js:90
+#, js-format
+msgid "Batch size: %s"
+msgstr ""
+
+#. translators: %s: length of time.
+#: admin/js/scan.js:94
+#, js-format
+msgid "About %s left in this step"
+msgstr ""
+
+#. translators: 1: number of items, 2: list of IDs.
+#: admin/js/scan.js:113
+#, js-format
+msgid "%1$s item could not be read and was skipped. ID: %2$s"
+msgid_plural "%1$s items could not be read and were skipped. IDs: %2$s"
+msgstr[0] ""
+msgstr[1] ""
+
+#: admin/js/scan.js:121
+msgid "Results could not be saved to the database. Check that the server has free space, then choose Resume."
+msgstr ""
+
+#: admin/js/scan.js:122
+msgid "Several attempts failed. Your site’s error log may show why. Choose Resume to try again from the same place."
+msgstr ""
+
+#: admin/js/scan.js:185
+msgid "The connection was interrupted. Progress is saved. Trying again…"
 msgstr ""

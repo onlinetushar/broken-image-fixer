@@ -7,6 +7,8 @@
 
 namespace ContentOcean\BrokenImageFixer;
 
+use ContentOcean\BrokenImageFixer\Scanner\Scan_Options;
+
 defined( 'ABSPATH' ) || exit;
 
 /**
@@ -20,12 +22,27 @@ final class Settings {
 	const GROUP  = 'cobif_settings_group';
 
 	/**
+	 * Allowed range of each number setting.
+	 */
+	const LIMITS = array(
+		'content_batch' => array( 5, 200 ),
+		'media_batch'   => array( 5, 500 ),
+		'batch_seconds' => array( 2, 20 ),
+		'per_page'      => array( 10, 100 ),
+	);
+
+	/**
 	 * Default values.
 	 *
 	 * @return array<string, mixed>
 	 */
 	public static function defaults(): array {
 		return array(
+			'default_scan'             => 'quick',
+			'per_page'                 => 20,
+			'content_batch'            => 25,
+			'media_batch'              => 50,
+			'batch_seconds'            => 8,
 			'remove_data_on_uninstall' => false,
 		);
 	}
@@ -70,8 +87,16 @@ final class Settings {
 	 */
 	public static function sanitize( $input ): array {
 		$input = is_array( $input ) ? $input : array();
-		return array(
-			'remove_data_on_uninstall' => ! empty( $input['remove_data_on_uninstall'] ),
-		);
+		$clean = self::defaults();
+		foreach ( self::LIMITS as $key => $limit ) {
+			if ( isset( $input[ $key ] ) && is_numeric( $input[ $key ] ) ) {
+				$clean[ $key ] = min( $limit[1], max( $limit[0], (int) $input[ $key ] ) );
+			}
+		}
+		if ( in_array( $input['default_scan'] ?? '', Scan_Options::TYPES, true ) ) {
+			$clean['default_scan'] = $input['default_scan'];
+		}
+		$clean['remove_data_on_uninstall'] = ! empty( $input['remove_data_on_uninstall'] );
+		return $clean;
 	}
 }

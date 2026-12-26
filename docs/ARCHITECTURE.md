@@ -31,7 +31,7 @@ Admin screens / WP-CLI / WP-Cron
 4. Unique images are saved once. Each use is saved as an occurrence.
 5. **Validators** check each unique image once.
 
-Local checks use the disk. If media offloading or a CDN is detected, a file absent from disk becomes "unverified". A size suffix is treated as a WordPress thumbnail only when the attachment record confirms it.
+Local checks use the disk. If media offloading or a CDN is detected, a file absent from disk becomes "unverified". The same applies to a missing file outside uploads when its folder does not exist, because a rewrite rule or image service may supply it. A size suffix is treated as a WordPress thumbnail only when the attachment record confirms it.
 
 ### Batches and recovery
 - One active job at a time, protected by an atomic database lock with an expiry time.
@@ -41,8 +41,16 @@ Local checks use the disk. If media offloading or a CDN is detected, a file abse
 - Three things can advance a job: the open browser tab, WP-Cron, or WP-CLI. All use the same lock.
 - If WP-Cron is disabled or late, the Scan screen explains it and offers a server cron command.
 
+### Scan phases
+`content`, `media`, `link` (match missing files to attachments in large groups, because WordPress has no index for that search), `clean` (remove results for deleted content) and `totals`. A cancelled scan goes straight to `totals`.
+
+After a failure the batch shrinks to one item. An item that fails repeatedly is skipped and its ID is shown. Repeated database errors stop the scan, which can then be resumed.
+
 ### Incremental scans
 Scan content modified since the last completed scan, **then recheck stored images whose last check is older than the freshness limit**. The second step catches files deleted directly from the server. Changes written straight to the database without updating the modified date need a full scan.
+
+## Reporting
+`Report` builds one filter that the list, the counts and the CSV export share. The export reads in ID order and streams, so memory stays flat. The list never loads a broken or external image: a small preview appears only when another local size exists.
 
 ## Repairs
 

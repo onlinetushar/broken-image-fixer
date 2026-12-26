@@ -28,6 +28,7 @@ final class Admin {
 		add_action( 'admin_menu', array( $this, 'add_menu' ) );
 		add_action( 'admin_enqueue_scripts', array( $this, 'enqueue' ) );
 		add_action( 'admin_post_' . self::DOWNLOAD_ACTION, array( $this, 'download_diagnostics' ) );
+		Exporter::register();
 	}
 
 	/**
@@ -38,6 +39,8 @@ final class Admin {
 	public static function tabs(): array {
 		return array(
 			'dashboard' => __( 'Dashboard', 'broken-image-fixer' ),
+			'scan'      => __( 'Scan', 'broken-image-fixer' ),
+			'images'    => __( 'Broken Images', 'broken-image-fixer' ),
 			'settings'  => __( 'Settings', 'broken-image-fixer' ),
 			'tools'     => __( 'Tools', 'broken-image-fixer' ),
 		);
@@ -56,6 +59,15 @@ final class Admin {
 			),
 			admin_url( 'upload.php' )
 		);
+	}
+
+	/**
+	 * Formats a stored UTC date in the site's own format and time zone.
+	 *
+	 * @param string $date Date, or empty.
+	 */
+	public static function date( string $date ): string {
+		return '' === $date ? '' : (string) wp_date( get_option( 'date_format' ) . ' ' . get_option( 'time_format' ), strtotime( $date . ' UTC' ) );
 	}
 
 	/**
@@ -79,6 +91,10 @@ final class Admin {
 	public function enqueue( $hook ): void {
 		if ( 'media_page_' . self::SLUG === $hook ) {
 			wp_enqueue_style( 'cobif-admin', plugins_url( 'admin/css/admin.css', COBIF_FILE ), array(), COBIF_VERSION );
+			wp_register_script( 'cobif-scan', plugins_url( 'admin/js/scan.js', COBIF_FILE ), array( 'wp-api-fetch', 'wp-i18n' ), COBIF_VERSION, true );
+			wp_register_script( 'cobif-report', plugins_url( 'admin/js/report.js', COBIF_FILE ), array( 'wp-api-fetch', 'wp-i18n' ), COBIF_VERSION, true );
+			wp_set_script_translations( 'cobif-scan', 'broken-image-fixer' );
+			wp_set_script_translations( 'cobif-report', 'broken-image-fixer' );
 		}
 	}
 

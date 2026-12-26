@@ -14,7 +14,7 @@ defined( 'ABSPATH' ) || exit;
  */
 final class Database {
 
-	const SCHEMA_VERSION = 1;
+	const SCHEMA_VERSION = 2;
 	const VERSION_OPTION = 'cobif_schema_version';
 	const ERROR_OPTION   = 'cobif_schema_error';
 	const TABLES         = array( 'scans', 'images', 'occurrences', 'batches', 'operations', 'backups', 'ignored' );
@@ -150,6 +150,7 @@ final class Database {
   id bigint(20) unsigned NOT NULL AUTO_INCREMENT,
   type varchar(20) NOT NULL DEFAULT '',
   status varchar(20) NOT NULL DEFAULT '',
+  active tinyint(1) unsigned DEFAULT NULL,
   phase varchar(20) NOT NULL DEFAULT '',
   config longtext NOT NULL,
   cursor_state longtext NOT NULL,
@@ -166,7 +167,9 @@ final class Database {
   updated_at datetime DEFAULT NULL,
   finished_at datetime DEFAULT NULL,
   last_error varchar(191) NOT NULL DEFAULT '',
+  summary longtext DEFAULT NULL,
   PRIMARY KEY  (id),
+  UNIQUE KEY active (active),
   KEY status (status),
   KEY started_at (started_at)
 ) {$charset};
@@ -178,6 +181,7 @@ CREATE TABLE {$images} (
   filename varchar(191) NOT NULL DEFAULT '',
   attachment_id bigint(20) unsigned NOT NULL DEFAULT '0',
   check_status varchar(30) NOT NULL DEFAULT 'unverified',
+  detail varchar(30) NOT NULL DEFAULT '',
   resolution varchar(20) NOT NULL DEFAULT 'open',
   display_mode varchar(20) NOT NULL DEFAULT 'normal',
   http_code smallint(5) unsigned NOT NULL DEFAULT '0',

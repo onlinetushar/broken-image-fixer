@@ -2,6 +2,54 @@
 
 ## Results
 
+### Phase 3, 26 December 2026
+
+| Check | Environment | Result |
+|---|---|---|
+| PHPUnit, single site | WordPress 7.2, PHP 8.6.1, MariaDB 13.1.2 | 53 passed, 1 skipped (multisite only) |
+| PHPUnit, multisite | Same | 54 passed |
+| Coding standards and PHP 7.4+ compatibility | PHPCS | No issues |
+| Plugin Check command | WordPress 7.2 | No errors found |
+| Release ZIP lifecycle, including scans, report, title search and CSV | WordPress 6.3.15 / PHP 7.4.33 and WordPress 7.2 / PHP 8.5.13, SQLite | Passed |
+| Report in Chrome: filters, search, sorting, places, downloads, settings, 400px width | WordPress 7.2, MariaDB | Passed. No broken image was requested |
+
+**Report speed** on the benchmark site (108,001 images, 661,200 uses), on a fast Mac. "Worst case" marks every local image broken. Each time is for one query, and a list page runs a count and a page query.
+
+| Measure | 2,700 broken | Worst case, 108,000 broken |
+|---|---|---|
+| Default list | under 0.02 s | under 0.05 s |
+| Other filters | under 0.2 s | under 0.5 s |
+| Title search, few or no matches | about 1 s | about 1 s |
+| Title search matching almost every post | 0.25 s | 1.5 s, so about 3 s for the page. Misses the 1-second target |
+| CSV export | 0.5 s, 18,651 lines | 6.4 s, 561,201 lines, about 50 MB peak memory |
+
+**Not tested yet:** spreadsheet programs opening the CSV, and screen readers.
+
+### Phase 2, 26 December 2026
+
+| Check | Environment | Result |
+|---|---|---|
+| PHPUnit, single site | WordPress 7.2, PHP 8.6.1, MariaDB 13.1.2 | 44 passed, 1 skipped (multisite only) |
+| PHPUnit, multisite | Same | 45 passed |
+| Coding standards and PHP 7.4+ compatibility | PHPCS | No issues |
+| Plugin Check command | WordPress 7.2 | No errors found |
+| Release ZIP lifecycle, including two full scans | WordPress 6.3.15 / PHP 7.4.33 and WordPress 7.2 / PHP 8.5.13, SQLite | Passed |
+| Scan screen in Chrome: start, pause, page refresh, step, resume, complete, cancel, 400px width | WordPress 7.2, MariaDB | Passed, no JavaScript errors |
+
+**Large-site benchmark.** 100,000 posts, 150,000 revisions, 60,000 Media Library items with real files, 500,000 images in content and 100,000 featured images. Every turn was a new PHP process limited to 128 MB, on a fast Mac with a local database and disk. Shared hosting will be slower.
+
+| Measure | Result |
+|---|---|
+| Full scan, 160,000 items | 54 seconds of working time |
+| Quick scan, 100,000 posts | about 50 seconds |
+| Most extra memory in one turn | 30.3 MB (target: under 64 MB) |
+| Longest turn | 7.96 seconds (target: under 10) |
+| Broken images found | 2,700, equal to the number planted |
+| Second scan, worker killed partway with `kill -9` | Resumed after the 60-second lock expired. Same 661,200 uses and 108,001 images, no duplicates |
+| Plugin tables | about 460 MB for 661,200 uses |
+
+**Not tested yet:** MySQL itself, real shared hosting, network storage, WordPress 6.3 on MariaDB, screen readers, and scheduled tasks triggered by real site visits (the background task itself is tested).
+
 ### Phase 1, 26 December 2026
 
 | Check | Environment | Result |
@@ -26,6 +74,8 @@ WP_MULTISITE=1 vendor/bin/phpunit
 vendor/bin/phpcs
 bin/build-zip.sh
 bin/smoke.sh 6.3 7.4
+bin/benchmark.sh seed && bin/benchmark.sh scan   # large, about 2 minutes
+bin/benchmark.sh report
 bin/dev-env.sh stop
 ```
 

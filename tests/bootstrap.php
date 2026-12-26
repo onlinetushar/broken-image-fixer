@@ -18,3 +18,4 @@ tests_add_filter(
 );
 
 require $cobif_tests_dir . '/includes/bootstrap.php';
+require __DIR__ . '/scan-test-case.php';

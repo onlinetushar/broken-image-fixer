@@ -160,7 +160,10 @@ class Foundation_Test extends \WP_UnitTestCase {
 			'remove_data_on_uninstall' => '1',
 			'evil'                     => 'x',
 		);
-		$this->assertSame( array( 'remove_data_on_uninstall' => true ), Settings::sanitize( $input ) );
+		$this->assertSame( array( 'remove_data_on_uninstall' => true ) + Settings::defaults(), array( 'remove_data_on_uninstall' => true ) + Settings::sanitize( $input ) );
+		$this->assertArrayNotHasKey( 'evil', Settings::sanitize( $input ) );
+		$this->assertSame( 200, Settings::sanitize( array( 'content_batch' => '99999' ) )['content_batch'] );
+		$this->assertSame( 2, Settings::sanitize( array( 'batch_seconds' => '-4' ) )['batch_seconds'] );
 		$this->assertSame( Settings::defaults(), Settings::sanitize( 'not an array' ) );
 	}
 
@@ -194,10 +197,10 @@ class Foundation_Test extends \WP_UnitTestCase {
 
 	public function test_every_tab_renders_and_bad_tab_falls_back() {
 		$this->log_in_admin();
-		$this->assertStringContainsString( 'No scan results yet', $this->render( 'dashboard' ) );
+		$this->assertStringContainsString( 'Find broken images on your site', $this->render( 'dashboard' ) );
 		$this->assertStringContainsString( 'Remove all plugin data', $this->render( 'settings' ) );
 		$this->assertStringContainsString( 'System information', $this->render( 'tools' ) );
-		$this->assertStringContainsString( 'No scan results yet', $this->render( '../../uninstall' ) );
+		$this->assertStringContainsString( 'Find broken images on your site', $this->render( '../../uninstall' ) );
 	}
 
 	public function test_styles_load_only_on_the_plugin_screen() {

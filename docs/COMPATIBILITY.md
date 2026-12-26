@@ -1,6 +1,6 @@
 # Compatibility matrix
 
-**Status: planned for 1.0. No scanning or repair has been built yet.**
+**Status: planned for 1.0.** Working today, detection only: Classic Editor content, saved HTML in blocks, inline CSS backgrounds, featured images and the Media Library. Images on other websites are listed but not checked. No repair is built yet.
 
 **Yes** = planned · **Limited** = known formats only · **Manual** = shows the location and an edit link
 
