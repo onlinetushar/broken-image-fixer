@@ -20,6 +20,11 @@ defined( 'ABSPATH' ) || exit;
 final class Planner {
 
 	/**
+	 * Kinds of item that hold images, in planning order.
+	 */
+	const KINDS = array( 'post', 'site', 'file' );
+
+	/**
 	 * Shared tools.
 	 *
 	 * @var Recorder
@@ -106,50 +111,59 @@ final class Planner {
 	}
 
 	/**
-	 * Plans the posts that use one image.
+	 * Plans the items that use one image: posts, then site settings, then stylesheets and theme files.
 	 *
 	 * @param array  $batch Batch, updated in place.
 	 * @param object $image Image row.
 	 */
 	private function plan_image( array &$batch, $image ): void {
 		$id    = (int) $image->id;
-		$posts = Report::posts_using( $id, $batch['state']['object'], 10 );
-		if ( ! $posts ) {
-			if ( ! $batch['state']['object'] ) {
-				$this->add(
-					$batch,
-					array(
-						'object_type'  => 'image',
-						'object_id'    => $id,
-						'image_id'     => $id,
-						'operation'    => $batch['action'],
-						'status'       => 'skipped',
-						'message_code' => 'media_only',
-						'reversible'   => 0,
-					)
-				);
+		$kind  = $batch['state']['kind'];
+		$items = Report::items_using( $id, self::KINDS[ $kind ], $batch['state']['object'], 10 );
+		if ( $items ) {
+			$done = Operations::planned_objects( $batch['id'], self::KINDS[ $kind ], $items );
+			foreach ( array_diff( $items, $done ) as $item ) {
+				$this->plan_item( $batch, self::KINDS[ $kind ], $item, $this->chosen_in( $batch, self::KINDS[ $kind ], $item ), null );
 			}
-			$batch['state']['image']  = $id;
-			$batch['state']['object'] = 0;
-			++$batch['state']['images'];
+			$batch['state']['object'] = end( $items );
+			$batch['state']['used']   = true;
 			return;
 		}
-		$done = Operations::planned_objects( $batch['id'], 'post', $posts );
-		foreach ( array_diff( $posts, $done ) as $post_id ) {
-			$this->plan_post( $batch, $post_id, $this->chosen_in( $batch, $post_id ), null );
+		$batch['state']['object'] = 0;
+		if ( $kind + 1 < count( self::KINDS ) ) {
+			++$batch['state']['kind'];
+			return;
 		}
-		$batch['state']['object'] = end( $posts );
+		if ( ! $batch['state']['used'] ) {
+			$this->add(
+				$batch,
+				array(
+					'object_type'  => 'image',
+					'object_id'    => $id,
+					'image_id'     => $id,
+					'operation'    => $batch['action'],
+					'status'       => 'skipped',
+					'message_code' => 'media_only',
+					'reversible'   => 0,
+				)
+			);
+		}
+		$batch['state']['kind']  = 0;
+		$batch['state']['used']  = false;
+		$batch['state']['image'] = $id;
+		++$batch['state']['images'];
 	}
 
 	/**
-	 * Lists the chosen images in one post. All of them are changed together.
+	 * Lists the chosen images in one item. All of them are changed together.
 	 *
-	 * @param array $batch   Batch.
-	 * @param int   $post_id Post ID.
+	 * @param array  $batch       Batch.
+	 * @param string $object_type Object type.
+	 * @param int    $object_id   Object ID.
 	 * @return array<string, int> Image ID by hash.
 	 */
-	private function chosen_in( array $batch, int $post_id ): array {
-		$ids = Results::images_in( 'post', $post_id );
+	private function chosen_in( array $batch, string $object_type, int $object_id ): array {
+		$ids = Results::images_in( $object_type, $object_id );
 		$ids = isset( $batch['params']['filters'] ) ? Report::matching( $batch['params']['filters'], $ids ) : array_values( array_intersect( $ids, $batch['params']['images'] ) );
 		return array_map( 'intval', array_column( Report::images( $ids ), 'id', 'ref_hash' ) );
 	}
@@ -168,49 +182,79 @@ final class Planner {
 			}
 			return true;
 		}
-		$posts = array();
+		$items = array();
 		foreach ( $places as $place ) {
-			if ( 'post' === $place->object_type ) {
-				$posts[ (int) $place->object_id ][ $place->occurrence_hash ] = (int) $place->image_id;
+			$kind = array_search( $place->object_type, self::KINDS, true );
+			if ( false !== $kind ) {
+				$items[ sprintf( '%d:%020d', $kind, $place->object_id ) ][ $place->occurrence_hash ] = $place;
 			}
 		}
-		ksort( $posts );
-		$left = 10;
-		foreach ( $posts as $post_id => $chosen ) {
-			if ( $post_id <= $batch['state']['object'] ) {
-				continue;
-			}
-			if ( ! $left-- ) {
-				return false;
-			}
-			$images = array_map( 'intval', array_column( Report::images( array_values( array_unique( $chosen ) ) ), 'id', 'ref_hash' ) );
-			$this->plan_post( $batch, $post_id, $images, $chosen );
-			$batch['state']['object'] = $post_id;
+		ksort( $items );
+		// The cursor counts items here. Repeating one is safe, because each change has a unique key.
+		foreach ( array_slice( $items, $batch['state']['object'], 10 ) as $chosen ) {
+			$first  = reset( $chosen );
+			$ids    = array_map( 'intval', array_column( $chosen, 'image_id' ) );
+			$images = array_map( 'intval', array_column( Report::images( array_values( array_unique( $ids ) ) ), 'id', 'ref_hash' ) );
+			$this->plan_item( $batch, $first->object_type, (int) $first->object_id, $images, $chosen );
+			++$batch['state']['object'];
 		}
-		return true;
+		return $batch['state']['object'] >= count( $items );
 	}
 
 	/**
-	 * Plans one post.
+	 * Plans one item.
 	 *
-	 * @param array      $batch   Batch, updated in place.
-	 * @param int        $post_id Post ID.
-	 * @param int[]      $images  Image ID by hash.
-	 * @param array|null $places  Occurrence hashes as keys, or null for all.
+	 * @param array      $batch       Batch, updated in place.
+	 * @param string     $object_type Object type.
+	 * @param int        $object_id   Object ID.
+	 * @param int[]      $images      Image ID by hash.
+	 * @param array|null $places      Occurrence hashes as keys, or null for all.
 	 */
-	private function plan_post( array &$batch, int $post_id, array $images, $places ): void {
+	private function plan_item( array &$batch, string $object_type, int $object_id, array $images, $places ): void {
 		if ( ! $images ) {
 			return;
 		}
-		$bytes = 0;
-		foreach ( Post_Repair::plan( $this->recorder, $post_id, $batch['action'], $this->replace, $images, $places ) as $op ) {
+		$ops   = 'file' === $object_type
+			? array( self::plan_file( $batch['action'], $object_id, $images ) )
+			: Item_Repair::plan( $this->recorder, $object_type, $object_id, $batch['action'], $this->replace, $images, $places );
+		$bytes = array();
+		foreach ( $ops as $op ) {
 			if ( 'planned' === ( $op['status'] ?? 'planned' ) ) {
-				$bytes = max( $bytes, $op['bytes'] ?? 0 );
+				$bytes[ $op['field_key'] ] = $op['bytes'] ?? 0;
 			}
 			$this->add( $batch, $op );
 		}
-		$batch['state']['bytes'] += $bytes;
+		$batch['state']['bytes'] += array_sum( $bytes );
 		++$batch['state']['objects'];
+	}
+
+	/**
+	 * Explains that theme and plugin files are only edited by people.
+	 *
+	 * @param string $action    Action.
+	 * @param int    $object_id Object ID.
+	 * @param int[]  $images    Image IDs.
+	 * @return array Operation.
+	 */
+	private static function plan_file( string $action, int $object_id, array $images ): array {
+		$image = (int) reset( $images );
+		$place = Report::place_in( $image, 'file', $object_id );
+		return array(
+			'object_type'  => 'file',
+			'object_id'    => $object_id,
+			'image_id'     => $image,
+			'field_key'    => $place ? $place->field_key : '',
+			'operation'    => $action,
+			'status'       => 'skipped',
+			'message_code' => 'manual_file',
+			'reversible'   => 0,
+			'location'     => array(
+				'images' => array_values( $images ),
+				'show'   => array( $place ? $place->raw_reference : '', '' ),
+				'line'   => $place ? ( json_decode( $place->location_data, true )['line'] ?? 0 ) : 0,
+			),
+			'key'          => 'skip',
+		);
 	}
 
 	/**

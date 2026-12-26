@@ -31,97 +31,13 @@ use ContentOcean\BrokenImageFixer\Settings;
  */
 class Repair_Test extends Scan_Test_Case {
 
-	/**
-	 * Administrator.
-	 *
-	 * @var int
-	 */
-	private $admin;
-
 	public function set_up() {
 		parent::set_up();
-		$this->admin = self::factory()->user->create( array( 'role' => 'administrator' ) );
-		if ( is_multisite() ) {
-			grant_super_admin( $this->admin );
-		}
-		wp_set_current_user( $this->admin );
-		delete_option( Display::FLAG );
-		delete_option( Display::MAP );
-		delete_option( Results::SUMMARY_OPTION );
-	}
-
-	/**
-	 * Writes a real picture.
-	 *
-	 * @param string $name   File name.
-	 * @param int    $width  Width.
-	 * @param int    $height Height.
-	 */
-	private function picture( string $name, int $width = 900, int $height = 600 ): string {
-		$image = imagecreatetruecolor( $width, $height );
-		imagefilledrectangle( $image, 0, 0, (int) ( $width / 2 ), $height, imagecolorallocate( $image, 200, 30, 30 ) );
-		$path = $this->dir() . '/' . $name;
-		preg_match( '/jpe?g$/', $name ) ? imagejpeg( $image, $path ) : imagepng( $image, $path );
-		return $path;
-	}
-
-	private function working( string $name = 'new.png' ): int {
-		$this->picture( $name );
-		return $this->attachment( $name );
+		$this->sign_in();
 	}
 
 	private function img( string $file ): string {
 		return '<p>Before</p><img src="' . $this->url( $file ) . '" alt="x"><p>After</p>';
-	}
-
-	private function id( string $file ): int {
-		return (int) $this->image( $file )->id;
-	}
-
-	private function content( int $post ): string {
-		global $wpdb;
-		return $wpdb->get_var( $wpdb->prepare( "SELECT post_content FROM $wpdb->posts WHERE ID = %d", $post ) );
-	}
-
-	private function row( int $post ): array {
-		global $wpdb;
-		return $wpdb->get_row( $wpdb->prepare( "SELECT * FROM $wpdb->posts WHERE ID = %d", $post ), ARRAY_A );
-	}
-
-	private function plan( string $action, array $input ): array {
-		$id = Repair_Runner::create( $action, $input );
-		$this->assertIsInt( $id, is_wp_error( $id ) ? $id->get_error_message() : '' );
-		$batch = $this->work( $id );
-		$this->assertSame( 'ready', $batch['status'], $batch['state']['error'] );
-		return $batch;
-	}
-
-	private function approve( array $batch ): array {
-		$this->assertTrue( Repair_Runner::approve( $batch['id'], $batch['plan_hash'] ) );
-		return $this->work( $batch['id'] );
-	}
-
-	private function work( int $id ): array {
-		for ( $i = 0; $i < 50; $i++ ) {
-			if ( 'idle' === Repair_Runner::run( $id, 5 ) ) {
-				break;
-			}
-		}
-		return Batches::get( $id );
-	}
-
-	private function repair( string $action, array $input ): array {
-		$batch = $this->approve( $this->plan( $action, $input ) );
-		$this->assertSame( 'completed', $batch['status'] );
-		return $batch;
-	}
-
-	private function ops( int $batch, string $status = '' ): array {
-		return Operations::page( $batch, $status, 0, 100 );
-	}
-
-	private function set_setting( string $key, $value ): void {
-		update_option( Settings::OPTION, array( $key => $value ) + get_option( Settings::OPTION ) );
 	}
 
 	public function test_replace_changes_only_the_image_and_undo_gives_the_original() {

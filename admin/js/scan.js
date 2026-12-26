@@ -18,6 +18,9 @@
 	const phases = {
 		content: __( 'Reading content', 'broken-image-fixer' ),
 		media: __( 'Checking the Media Library', 'broken-image-fixer' ),
+		site: __( 'Reading theme settings and widgets', 'broken-image-fixer' ),
+		files: __( 'Reading theme and plugin files', 'broken-image-fixer' ),
+		external: __( 'Asking other websites about their images', 'broken-image-fixer' ),
 		link: __( 'Matching missing files to the Media Library', 'broken-image-fixer' ),
 		clean: __( 'Removing results for deleted content', 'broken-image-fixer' ),
 		totals: __( 'Adding up results', 'broken-image-fixer' ),

@@ -37,7 +37,7 @@ final class Results {
 		$found = array();
 		foreach ( array_chunk( $hashes, 500 ) as $chunk ) {
 			$marks = implode( ',', array_fill( 0, count( $chunk ), '%s' ) );
-			$rows  = $wpdb->get_results( $wpdb->prepare( "SELECT id, ref_hash, attachment_id, check_status, detail, resolution, last_scan_id FROM %i WHERE ref_hash IN ($marks)", array_merge( array( Database::table( 'images' ) ), $chunk ) ), ARRAY_A );
+			$rows  = $wpdb->get_results( $wpdb->prepare( "SELECT id, ref_hash, attachment_id, check_status, detail, resolution, last_scan_id, check_expires FROM %i WHERE ref_hash IN ($marks)", array_merge( array( Database::table( 'images' ) ), $chunk ) ), ARRAY_A );
 			self::check_read();
 			foreach ( $rows as $row ) {
 				$found[ $row['ref_hash'] ] = $row;
@@ -104,6 +104,19 @@ final class Results {
 	}
 
 	/**
+	 * Removes uses that were not found again in a source that has just been read in full.
+	 *
+	 * @param string $source  Source.
+	 * @param int    $scan_id Scan ID.
+	 */
+	public static function remove_source( string $source, int $scan_id ): void {
+		global $wpdb;
+		$old = $wpdb->get_col( $wpdb->prepare( 'SELECT id FROM %i WHERE source_type = %s AND last_scan_id <> %d', Database::table( 'occurrences' ), $source, $scan_id ) );
+		self::check_read();
+		self::delete_occurrences( $old );
+	}
+
+	/**
 	 * Removes uses that are gone from items read again after a repair.
 	 *
 	 * @param string   $object_type Object type.
@@ -159,6 +172,60 @@ final class Results {
 			),
 			array( 'id' => $id )
 		);
+	}
+
+	/**
+	 * Saves what another website answered.
+	 *
+	 * @param int    $id     Image ID.
+	 * @param string $status Condition.
+	 * @param string $detail Reason code.
+	 * @param int    $code   HTTP code.
+	 * @param int    $keep   Seconds until the image may be checked again.
+	 */
+	public static function save_external( int $id, string $status, string $detail, int $code, int $keep ): void {
+		global $wpdb;
+		$wpdb->update(
+			Database::table( 'images' ),
+			array(
+				'check_status'  => $status,
+				'detail'        => $detail,
+				'http_code'     => $code,
+				'last_checked'  => gmdate( 'Y-m-d H:i:s' ),
+				'check_expires' => gmdate( 'Y-m-d H:i:s', time() + $keep ),
+			),
+			array( 'id' => $id )
+		);
+		self::check_read();
+	}
+
+	/**
+	 * Finds an image from this scan on another website that was never checked, or whose result is too old.
+	 *
+	 * @param int      $scan_id Scan ID.
+	 * @param string[] $skip    Hosts to leave out.
+	 * @return object|null
+	 */
+	public static function next_external( int $scan_id, array $skip ) {
+		global $wpdb;
+		$rule   = $skip ? ' AND host NOT IN (' . implode( ',', array_fill( 0, count( $skip ), '%s' ) ) . ')' : '';
+		$values = array_merge( array( $scan_id ), $skip );
+		$row    = $wpdb->get_row( $wpdb->prepare( "SELECT id, url, host FROM %i WHERE check_status = %s AND resolution = 'open' AND detail = 'external' AND last_scan_id = %d$rule ORDER BY id LIMIT 1", array_merge( array( Database::table( 'images' ), Image_Status::UNVERIFIED ), $values ) ) );
+		if ( ! $row ) {
+			$row = $wpdb->get_row( $wpdb->prepare( "SELECT id, url, host FROM %i WHERE check_expires < %s AND resolution = 'open' AND last_scan_id = %d$rule ORDER BY check_expires LIMIT 1", array_merge( array( Database::table( 'images' ), gmdate( 'Y-m-d H:i:s' ) ), $values ) ) );
+		}
+		self::check_read();
+		return $row;
+	}
+
+	/**
+	 * Forgets when images on other websites were checked, so the next scan asks again.
+	 *
+	 * @return int How many.
+	 */
+	public static function expire_external(): int {
+		global $wpdb;
+		return (int) $wpdb->query( $wpdb->prepare( 'UPDATE %i SET check_expires = %s WHERE check_expires IS NOT NULL', Database::table( 'images' ), '2000-01-01 00:00:00' ) );
 	}
 
 	/**
@@ -326,7 +393,7 @@ final class Results {
 		global $wpdb;
 		$images = Database::table( 'images' );
 		$uses   = Database::table( 'occurrences' );
-		$wpdb->query( $wpdb->prepare( "UPDATE %i SET occurrence_count = (SELECT COUNT(*) FROM %i WHERE %i.image_id = %i.id AND ignored = 0), content_count = (SELECT COUNT(DISTINCT object_id) FROM %i WHERE %i.image_id = %i.id AND source_type <> 'media' AND ignored = 0) WHERE id > %d AND id <= %d", $images, $uses, $uses, $images, $uses, $uses, $images, $after, $end ) );
+		$wpdb->query( $wpdb->prepare( 'UPDATE %i SET occurrence_count = (SELECT COUNT(*) FROM %i WHERE %i.image_id = %i.id AND ignored = 0), content_count = (SELECT COUNT(DISTINCT ' . self::item( '' ) . ") FROM %i WHERE %i.image_id = %i.id AND source_type <> 'media' AND ignored = 0) WHERE id > %d AND id <= %d", $images, $uses, $uses, $images, $uses, $uses, $images, $after, $end ) );
 		self::check_read();
 	}
 
@@ -370,7 +437,7 @@ final class Results {
 			$statuses[ $row->check_status ] = (int) $row->total;
 		}
 		$marks    = implode( ',', array_fill( 0, count( Image_Status::BROKEN ), '%s' ) );
-		$affected = $wpdb->get_row( $wpdb->prepare( "SELECT COUNT(*) AS uses, COUNT(DISTINCT o.object_id) AS items FROM %i i JOIN %i o ON o.image_id = i.id WHERE i.check_status IN ($marks) AND i.resolution = 'open' AND o.source_type <> 'media' AND o.ignored = 0$rule[2]", array_merge( array( $images, $uses ), Image_Status::BROKEN, $rule[3] ) ) );
+		$affected = $wpdb->get_row( $wpdb->prepare( 'SELECT COUNT(*) AS uses, COUNT(DISTINCT ' . self::item( 'o.' ) . ") AS items FROM %i i JOIN %i o ON o.image_id = i.id WHERE i.check_status IN ($marks) AND i.resolution = 'open' AND o.source_type <> 'media' AND o.ignored = 0$rule[2]", array_merge( array( $images, $uses ), Image_Status::BROKEN, $rule[3] ) ) );
 		$total    = (int) $wpdb->get_var( $wpdb->prepare( "SELECT COUNT(*) FROM %i WHERE source_type <> 'media'", $uses ) );
 		$external = (int) $wpdb->get_var( $wpdb->prepare( "SELECT COUNT(*) FROM %i i WHERE i.check_status = %s AND i.resolution = 'open' AND i.occurrence_count > 0 AND i.detail = 'external'$rule[0]", array_merge( array( $images, Image_Status::UNVERIFIED ), $rule[1] ) ) );
 		self::check_read();
@@ -383,6 +450,15 @@ final class Results {
 			'broken_uses' => (int) $affected->uses,
 			'affected'    => (int) $affected->items,
 		);
+	}
+
+	/**
+	 * SQL for one number per item, because SQLite cannot count two columns together.
+	 *
+	 * @param string $alias Table alias with a dot, or empty.
+	 */
+	private static function item( string $alias ): string {
+		return "({$alias}object_id * 4 + CASE {$alias}object_type WHEN 'post' THEN 0 WHEN 'site' THEN 1 WHEN 'file' THEN 2 ELSE 3 END)";
 	}
 
 	/**

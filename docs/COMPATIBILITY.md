@@ -1,37 +1,39 @@
 # Compatibility matrix
 
-**Status: planned for 1.0.** Working today, detection only: Classic Editor content, saved HTML in blocks, inline CSS backgrounds, featured images and the Media Library. Images on other websites are listed but not checked. **Repairs work today** for Classic Editor content, image, gallery, cover and media-text blocks, gallery and caption shortcodes, inline CSS backgrounds, featured images, missing thumbnails and missing original files. The other rows belong to Phase 5.
+**Status: built and tested in Phase 5**, except where the last column says otherwise.
 
-**Yes** = planned · **Limited** = known formats only · **Manual** = shows the location and an edit link
+**Yes** = works · **Limited** = known formats only · **Manual** = shows the location and an edit link
 
-| Source | Detect | Replace | Remove | Undo |
-|---|---|---|---|---|
-| Classic Editor content | Yes | Yes | Yes | Yes |
-| Gutenberg image, gallery, cover, media-text | Yes | Yes | Yes | Yes |
-| Other blocks | Yes, in saved HTML | Limited | Manual | Yes |
-| Dynamic third-party blocks | Limited | Manual | Manual | No edit made |
-| Synced patterns, templates, template parts | Yes, if saved in the database | Yes | Yes | Yes |
-| Template files inside a theme | Yes | Manual | Manual | No edit made |
-| Navigation content | Yes | Limited | Manual | Yes |
-| Featured images | Yes | Yes | Yes | Yes |
-| Media Library originals | Yes | Restore from upload | Not applicable | Limited |
-| Media Library thumbnails | Yes | Regenerate | Not applicable | Limited |
-| WooCommerce images and galleries | Yes | Yes | Yes | Yes |
-| WooCommerce variations | Yes | Yes | Yes | Yes |
-| WooCommerce descriptions | Yes | Yes | Yes | Yes |
-| Elementor image, gallery, background | Yes | Yes | Limited | Yes |
-| Elementor add-on widgets | Limited | Manual | Manual | No edit made |
-| ACF image and gallery fields | Yes | Yes | Yes | Yes |
-| ACF nested fields | Yes | Limited | Limited | Yes |
-| Other custom fields | Limited: plain URLs or chosen keys | Manual | Manual | No edit made |
-| Block, image and text widgets | Yes | Yes | Limited | Yes |
-| Other widgets | Limited | Manual | Manual | No edit made |
-| Logo, header and background settings | Yes | Yes | Yes | Yes |
-| Other theme settings | Limited | Manual | Manual | No edit made |
-| Additional CSS | Yes | Yes | Manual | Yes |
-| Inline CSS backgrounds | Yes | Yes | Yes | Yes |
-| Theme and plugin stylesheets | Yes, local files | Manual | Manual | No edit made |
-| External image URLs | Optional | Same as its source | Same as its source | Same as its source |
+Real plugins used: Elementor 4.4.4 (free), WooCommerce 11.4.1 and Advanced Custom Fields 6.8.13.1 (free), on WordPress 7.2 and PHP 8.6.1.
+
+| Source | Detect | Replace | Remove | Undo | Tested |
+|---|---|---|---|---|---|
+| Classic Editor content | Yes | Yes | Yes | Yes | Yes |
+| Gutenberg image, gallery, cover, media-text | Yes | Yes | Yes | Yes | Yes, in the real editor |
+| Other blocks | Yes, in saved HTML | Limited | Manual | Yes | Yes |
+| Dynamic third-party blocks | Limited | Manual | Manual | No edit made | Yes, with a made-up block |
+| Synced patterns, templates, template parts | Yes, if saved in the database | Yes | Yes | Yes | Patterns yes; the others use the same code and were not tried separately |
+| Template files inside a theme | Yes | Manual | Manual | No edit made | Yes |
+| Navigation content | Yes | Limited | Manual | Yes | Not tried separately |
+| Featured images | Yes | Yes | Yes | Yes | Yes |
+| Media Library originals | Yes | Restore from upload | Not applicable | Limited | Yes |
+| Media Library thumbnails | Yes | Regenerate | Not applicable | Limited | Yes, with GD |
+| WooCommerce images and galleries | Yes | Yes | Yes | Yes | Yes, real plugin |
+| WooCommerce variations | Yes | Yes | Yes | Yes | Yes, real plugin |
+| WooCommerce descriptions | Yes | Yes | Yes | Yes | Yes, real plugin |
+| Elementor image, gallery, background | Yes | Yes | Limited | Yes | Yes, real free plugin. **Elementor Pro not tested** |
+| Elementor add-on widgets | Limited | Manual | Manual | No edit made | Yes, with a made-up widget |
+| ACF image and gallery fields | Yes | Yes | Yes | Yes | Image: real plugin. **Gallery: stored format only, ACF PRO not tested** |
+| ACF nested fields | Yes | Limited | Limited | Yes | Group: real plugin. **Repeater: stored format only, ACF PRO not tested** |
+| Other custom fields | Limited: plain URLs or chosen keys | Manual | Manual | No edit made | Yes |
+| Block, image and text widgets | Yes | Yes | Limited | Yes | Yes |
+| Other widgets | Limited | Manual | Manual | No edit made | Yes, with a made-up widget |
+| Logo, header and background settings | Yes | Yes | Yes | Yes | Yes |
+| Other theme settings | Limited | Manual | Manual | No edit made | Yes |
+| Additional CSS | Yes | Yes | Manual | Yes | Yes |
+| Inline CSS backgrounds | Yes | Yes | Yes | Yes | Yes |
+| Theme and plugin stylesheets | Yes, local files | Manual | Manual | No edit made | Yes |
+| External image URLs | Optional | Same as its source | Same as its source | Same as its source | Yes |
 
 ## Formats
 JPG, PNG, GIF, WebP and AVIF are detected. Checking AVIF or WebP contents, or rebuilding thumbnails, depends on the server's image library. SVG references are detected, but SVG uploads are never enabled.
@@ -48,4 +50,8 @@ JPG, PNG, GIF, WebP and AVIF are detected. Checking AVIF or WebP contents, or re
 9. WP-Cron needs site visits or a real server cron.
 10. Saving a post may trigger other plugins, such as social sharing or notifications.
 11. On multisite, some site administrators cannot save certain HTML. Those repairs are skipped.
-12. Elementor, WooCommerce and ACF PRO versions still need choosing and testing. ACF gallery tests need a valid ACF PRO copy.
+12. Elementor's global classes, ACF options pages, and images on categories or user profiles are not scanned.
+13. Unknown blocks, widgets and theme settings that store only an image's ID cannot be recognised.
+14. Elementor also keeps a plain copy of each page in the normal content field. Both are repaired and both appear in the results.
+15. Images on other websites are asked about slowly on purpose. A thousand images on one website take about 17 minutes at the default speed.
+16. Parts of the site left out under Settings keep their old results until they are scanned again.

@@ -42,14 +42,14 @@ $cobif_table->prepare_items();
 $cobif_total                                = (int) $cobif_table->get_pagination_arg( 'total_items' );
 $cobif_filtered                             = array_filter( array_diff_key( $cobif_filters, array( 'by' => '' ) ), 'strlen' );
 $cobif_problems                             = array( '' => __( 'All broken images', 'broken-image-fixer' ) ) + Image_Status::labels();
-$cobif_problems[ Image_Status::UNVERIFIED ] = __( 'Could not be verified, on this site', 'broken-image-fixer' );
+$cobif_problems[ Image_Status::UNVERIFIED ] = __( 'Could not be verified', 'broken-image-fixer' );
 $cobif_problems[ Report::EXTERNAL ]         = __( 'On other websites, not checked', 'broken-image-fixer' );
 $cobif_problems['ignored']                  = __( 'Ignored', 'broken-image-fixer' );
 $cobif_problems['hidden']                   = __( 'Hidden or replaced by the placeholder', 'broken-image-fixer' );
 $cobif_problems['fixed']                    = __( 'Fixed', 'broken-image-fixer' );
 $cobif_selects                              = array(
 	'problem'   => array( __( 'Problem', 'broken-image-fixer' ), $cobif_problems ),
-	'source'    => array( __( 'Found in', 'broken-image-fixer' ), array( '' => __( 'Anywhere', 'broken-image-fixer' ) ) + Report::sources() ),
+	'source'    => array( __( 'Found in', 'broken-image-fixer' ), array( '' => __( 'Anywhere', 'broken-image-fixer' ) ) + Report::sources() + ( post_type_exists( 'product' ) ? array( Report::WOOCOMMERCE => __( 'All WooCommerce products', 'broken-image-fixer' ) ) : array() ) ),
 	'post_type' => array( __( 'Content type', 'broken-image-fixer' ), array( '' => __( 'All types', 'broken-image-fixer' ) ) + Scan_Options::post_types() ),
 );
 ?>

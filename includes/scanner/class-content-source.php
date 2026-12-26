@@ -7,7 +7,7 @@
 
 namespace ContentOcean\BrokenImageFixer\Scanner;
 
-use ContentOcean\BrokenImageFixer\Extractors\Html_Extractor;
+use ContentOcean\BrokenImageFixer\Integrations\Fields;
 use ContentOcean\BrokenImageFixer\Repositories\Results;
 
 defined( 'ABSPATH' ) || exit;
@@ -16,7 +16,7 @@ defined( 'ABSPATH' ) || exit;
 // phpcs:disable WordPress.DB.PreparedSQL, WordPress.DB.PreparedSQLPlaceholders, PluginCheck.Security.DirectDB.UnescapedDBParameter -- Joined parts hold only placeholders.
 
 /**
- * Reads content and featured images in ID order.
+ * Reads posts in ID order: content, featured images and what other plugins store beside them.
  */
 final class Content_Source {
 
@@ -54,93 +54,22 @@ final class Content_Source {
 	 * @throws Scan_Error When the database fails.
 	 */
 	public static function scan( Recorder $recorder, array $config, int $scan_id, array $ids ): array {
-		global $wpdb;
-		$marks   = implode( ',', array_fill( 0, count( $ids ), '%d' ) );
-		$sources = array_values( array_intersect( array( 'content', 'featured' ), $config['sources'] ) );
+		$sources = array_values( array_intersect( Fields::POST_SOURCES, $config['sources'] ) );
+		$found   = array();
+		$styles  = false;
+		foreach ( Fields::of_posts( $ids, $sources ) as $post ) {
+			$styles = $styles || in_array( $post['type'], Fields::STYLE_TYPES, true );
+			foreach ( $post['fields'] as list( $field, $raw ) ) {
+				$found = array_merge( $found, $recorder->read_field( $field, $raw, $post['type'] ) );
+			}
+		}
 		if ( in_array( 'content', $sources, true ) ) {
 			$sources[] = 'css'; // Read together with content, but listed separately.
 		}
-		$found  = array();
-		$wanted = array();
-
-		$posts = $wpdb->get_results( $wpdb->prepare( "SELECT ID, post_type, post_content FROM %i WHERE ID IN ($marks)", array_merge( array( $wpdb->posts ), $ids ) ) );
-		if ( '' !== $wpdb->last_error ) {
-			throw new Scan_Error( 'database' );
+		if ( $styles ) { // Read again after a repair.
+			$sources[] = 'theme';
 		}
-		$types = array();
-		foreach ( $posts as $post ) {
-			$id           = (int) $post->ID;
-			$types[ $id ] = $post->post_type;
-			if ( ! in_array( 'content', $sources, true ) ) {
-				continue;
-			}
-			$references = Html_Extractor::extract( $post->post_content );
-			$hash       = $references ? hash( 'sha256', $post->post_content ) : '';
-			foreach ( $references as $reference ) {
-				$wanted[] = $reference['attachment'];
-				$found[]  = $reference + array(
-					'post'   => $id,
-					'source' => 'style' === ( $reference['location']['attr'] ?? '' ) ? 'css' : 'content',
-					'hash'   => $hash,
-				);
-			}
-		}
-		unset( $posts );
-
-		if ( in_array( 'featured', $sources, true ) ) {
-			$rows = $wpdb->get_results( $wpdb->prepare( "SELECT post_id, meta_value FROM %i WHERE meta_key = '_thumbnail_id' AND post_id IN ($marks)", array_merge( array( $wpdb->postmeta ), $ids ) ) );
-			foreach ( $rows as $row ) {
-				$attachment = (int) $row->meta_value;
-				if ( $attachment > 0 && isset( $types[ (int) $row->post_id ] ) ) {
-					$wanted[] = $attachment;
-					$found[]  = array(
-						'url'        => '',
-						'attachment' => $attachment,
-						'location'   => array( 'meta' => '_thumbnail_id' ),
-						'post'       => (int) $row->post_id,
-						'source'     => 'featured',
-						'hash'       => '',
-					);
-				}
-			}
-		}
-
-		$attachments = Attachments::load( $wanted );
-		if ( '' !== $wpdb->last_error ) {
-			throw new Scan_Error( 'database' );
-		}
-		$references = array();
-		$library    = array();
-		foreach ( $found as $item ) {
-			$attachment = $attachments[ $item['attachment'] ] ?? null;
-			$image      = $recorder->reference_image( $item, $attachment, $item['post'] );
-			if ( ! $image ) {
-				continue;
-			}
-			if ( 'featured' === $item['source'] && $attachment ) {
-				$library[ $attachment['id'] ] = $attachment;
-			}
-			$references[] = array(
-				'image'      => $image,
-				'attachment' => $attachment,
-				'deleted'    => $item['attachment'] > 0 && ! $attachment,
-				'use'        => array(
-					'source'       => $item['source'],
-					'object_type'  => 'post',
-					'object_id'    => $item['post'],
-					'post_type'    => $types[ $item['post'] ],
-					'field'        => 'featured' === $item['source'] ? '_thumbnail_id' : 'post_content',
-					'location'     => $item['location'],
-					'raw'          => '' !== $item['url'] ? $item['url'] : (string) $item['attachment'],
-					'content_hash' => $item['hash'],
-					'repair'       => 'auto',
-				),
-			);
-		}
-		// Themes show generated sizes of featured images, so those files are checked too.
-		foreach ( $library as $attachment ) {
-			array_push( $references, ...$recorder->attachment_references( $attachment ) );
-		}
+		list( $references, $library ) = $recorder->field_references( $found );
 
 		$counts = $recorder->record( $scan_id, $references );
 		if ( $recorder->is_refresh ) {
@@ -149,7 +78,7 @@ final class Content_Source {
 		}
 		Results::remove_unseen( 'post', $ids, $sources, $scan_id );
 		if ( $library ) {
-			Results::remove_unseen( 'attachment', array_keys( $library ), array( 'media' ), $scan_id );
+			Results::remove_unseen( 'attachment', $library, array( 'media' ), $scan_id );
 		}
 		return $counts;
 	}

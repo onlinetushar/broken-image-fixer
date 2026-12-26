@@ -36,7 +36,8 @@ $cobif_pages = max( 1, (int) ceil( $cobif_total / 50 ) );
 $cobif_page  = min( $cobif_page, $cobif_pages );
 
 $cobif_tools   = new Recorder();
-$cobif_used    = (bool) Report::posts_using( $cobif_id, 0, 1 );
+$cobif_used    = (bool) Report::can_edit( $cobif_id );
+$cobif_hidable = Report::can_hide( $cobif_id );
 $cobif_healthy = Image_Status::HEALTHY === $cobif_image->check_status;
 $cobif_restore = Image_Files::restore_target( $cobif_tools, $cobif_image );
 $cobif_ideas   = $cobif_used ? Suggestions::find( $cobif_tools, $cobif_image ) : array();
@@ -45,8 +46,8 @@ $cobif_actions = array_filter(
 		'replace'     => $cobif_used && ! $cobif_healthy,
 		'remove'      => $cobif_used && ! $cobif_healthy,
 		'regenerate'  => Image_Status::MISSING_THUMBNAIL === $cobif_image->check_status,
-		'hide'        => ! $cobif_healthy && 'hide' !== $cobif_image->display_mode,
-		'placeholder' => ! $cobif_healthy && 'placeholder' !== $cobif_image->display_mode && Settings::get( 'placeholder_id' ),
+		'hide'        => $cobif_hidable && ! $cobif_healthy && 'hide' !== $cobif_image->display_mode,
+		'placeholder' => $cobif_hidable && ! $cobif_healthy && 'placeholder' !== $cobif_image->display_mode && Settings::get( 'placeholder_id' ),
 		'show'        => 'normal' !== $cobif_image->display_mode,
 		'ignore'      => ! $cobif_healthy && 'ignored' !== $cobif_image->resolution,
 		'unignore'    => 'ignored' === $cobif_image->resolution,
@@ -131,6 +132,9 @@ Admin::repair_tools( array( 'image' => $cobif_id ), $cobif_used );
 	<?php if ( $cobif_used && ! $cobif_healthy ) : ?>
 		<p><?php esc_html_e( 'To replace, remove or ignore the image in some places only, select them here and then use the buttons above. With nothing selected, all places are included.', 'broken-image-fixer' ); ?></p>
 	<?php endif; ?>
+	<?php if ( ! $cobif_used && ! $cobif_healthy && (int) $cobif_image->content_count ) : ?>
+		<p><?php esc_html_e( 'The plugin cannot safely change the image in these places. Please use the links to edit them yourself.', 'broken-image-fixer' ); ?></p>
+	<?php endif; ?>
 	<table class="widefat striped cobif-places">
 		<thead><tr>
 			<th scope="col" class="cobif-pick"><span class="screen-reader-text"><?php esc_html_e( 'Select', 'broken-image-fixer' ); ?></span></th>
@@ -143,13 +147,16 @@ Admin::repair_tools( array( 'image' => $cobif_id ), $cobif_used );
 			<?php foreach ( Places::page( $cobif_id, 50, ( $cobif_page - 1 ) * 50 ) as $cobif_place ) : ?>
 				<tr>
 					<td class="cobif-pick">
-						<?php if ( $cobif_place['is_post'] && ! $cobif_healthy ) : ?>
+						<?php if ( $cobif_place['is_use'] && ! $cobif_healthy ) : ?>
 							<input type="checkbox" class="cobif-place" value="<?php echo esc_attr( (string) $cobif_place['place'] ); ?>" aria-label="<?php /* translators: 1: title, 2: kind of place. */ echo esc_attr( sprintf( __( 'Select %1$s, %2$s', 'broken-image-fixer' ), $cobif_place['title'], $cobif_place['source'] ) ); ?>">
 						<?php endif; ?>
 					</td>
-					<td><?php echo esc_html( $cobif_place['title'] ); ?> <span class="description">#<?php echo esc_html( (string) $cobif_place['id'] ); ?></span></td>
+					<td><?php echo esc_html( $cobif_place['title'] ); ?><?php echo $cobif_place['id'] ? ' <span class="description">#' . esc_html( (string) $cobif_place['id'] ) . '</span>' : ''; ?></td>
 					<td><?php echo esc_html( implode( ', ', array_filter( array( $cobif_place['type'], $cobif_place['status'] ) ) ) ); ?></td>
-					<td><?php echo esc_html( $cobif_place['source'] . ( $cobif_place['size'] ? ' (' . $cobif_place['size'] . ')' : '' ) ); ?>
+					<td><?php echo esc_html( $cobif_place['source'] . ( $cobif_place['detail'] ? ' (' . $cobif_place['detail'] . ')' : '' ) ); ?>
+						<?php if ( $cobif_place['manual'] ) : ?>
+							<br><span class="description"><?php esc_html_e( 'Edit by hand', 'broken-image-fixer' ); ?></span>
+						<?php endif; ?>
 						<?php if ( $cobif_place['ignored'] ) : ?>
 							<br><strong><?php esc_html_e( 'Ignored here', 'broken-image-fixer' ); ?></strong>
 							<button type="button" class="button-link" data-cobif-action="unignore" data-place="<?php echo esc_attr( (string) $cobif_place['place'] ); ?>"><?php esc_html_e( 'Stop ignoring', 'broken-image-fixer' ); ?><span class="screen-reader-text"> <?php echo esc_html( $cobif_place['title'] ); ?></span></button>

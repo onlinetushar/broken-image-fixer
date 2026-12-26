@@ -60,6 +60,8 @@ final class Batches {
 		return array(
 			'image'   => 0,
 			'object'  => 0,
+			'kind'    => 0,
+			'used'    => false,
 			'tries'   => 0,
 			'bytes'   => 0,
 			'objects' => 0,

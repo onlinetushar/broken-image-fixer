@@ -114,7 +114,15 @@ try {
 	$cobif_thumb = image_get_intermediate_size( $cobif_new, 'medium' );
 	$cobif_thumb = $cobif_dir['basedir'] . '/' . $cobif_thumb['path'];
 	unlink( $cobif_thumb );
+	// Theme settings and Additional CSS, with undo.
+	$cobif_gone = home_url( '/wp-content/uploads/2024/01/gone-theme.png' );
+	set_theme_mod( 'background_image', $cobif_gone );
+	wp_update_custom_css_post( ".a{background:url($cobif_gone)}" );
 	$cobif_scan();
+	$cobif_done               = $cobif_do( 'replace', array( 'replacement' => $cobif_new, 'filters' => array( 's' => 'gone-theme' ) ) ); // phpcs:ignore WordPress.Arrays
+	$cobif_out['theme_fixed'] = 2 === $cobif_done['succeeded'] && wp_get_attachment_url( $cobif_new ) === get_theme_mod( 'background_image' ) && false === strpos( wp_get_custom_css(), 'gone-theme' );
+	$cobif_do( 'undo', array( 'batch' => $cobif_done['id'] ) );
+	$cobif_out['theme_undone'] = get_theme_mod( 'background_image' ) === $cobif_gone && false !== strpos( wp_get_custom_css(), 'gone-theme' );
 	$cobif_do( 'regenerate', array( 'filters' => array( 'problem' => 'missing_thumbnail' ) ) );
 	$cobif_out['thumbnail_rebuilt'] = 300 === getimagesize( $cobif_thumb )[0];
 	$cobif_do( 'hide', array( 'filters' => array( 's' => 'gone' ) ) );

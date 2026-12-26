@@ -49,8 +49,8 @@ Keys: unique `ref_hash`; `(check_status, resolution, id)`; `(host, id)`; `(filen
 | image_id | bigint unsigned | |
 | last_scan_id | bigint unsigned | |
 | source_type | varchar(30) | Content, featured, Elementor, etc. |
-| object_type, post_type | varchar(20) | |
-| object_id | bigint unsigned | |
+| object_type, post_type | varchar(20) | `post`, `attachment`, `site` or `file` |
+| object_id | bigint unsigned | For `site`: 1 theme, 2 widgets. For `file`: a checksum of the file name |
 | field_key | varchar(191) | Field name |
 | location_data | text (JSON) | Position in the field |
 | raw_reference | text | Exact original text |
@@ -95,7 +95,7 @@ Key: unique `(rule_type, rule_hash)`
 - Text indexes stay at 191 characters or less, for older MySQL index limits.
 
 ## Options
-Settings, schema version, activation state, the Dashboard figures (`cobif_summary`), and the compact list of hidden images (`cobif_display_map`, at most 5,000). `cobif_display_on` is the only one loaded on every page, and exists only while an image is hidden. Other results never go in options.
+Settings, schema version, activation state, the Dashboard figures (`cobif_summary`), and the compact list of hidden images (`cobif_display_map`, at most 5,000). `cobif_display_on` is the only one loaded on every page, and exists only while an image is hidden. Other results never go in options. A 10-minute transient, `cobif_external_pace`, remembers when other websites may be asked again.
 
 ## Upgrades, multisite and uninstall
 - `dbDelta()` for table changes, with versioned, repeatable data migrations.

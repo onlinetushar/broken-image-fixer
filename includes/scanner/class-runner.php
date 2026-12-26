@@ -8,6 +8,7 @@
 namespace ContentOcean\BrokenImageFixer\Scanner;
 
 use ContentOcean\BrokenImageFixer\Database;
+use ContentOcean\BrokenImageFixer\Integrations\Fields;
 use ContentOcean\BrokenImageFixer\Repositories\Batches;
 use ContentOcean\BrokenImageFixer\Repositories\Results;
 use ContentOcean\BrokenImageFixer\Repositories\Scans;
@@ -19,8 +20,8 @@ defined( 'ABSPATH' ) || exit;
 /**
  * Moves a scan forward in short, repeatable batches.
  *
- * Phases: content, media, link (match missing files to attachments), clean (forget deleted
- * content), totals. Progress is saved after every batch. A batch repeated after a crash
+ * Phases: content, media, site (theme and widgets), files, link (match missing files to
+ * attachments), clean (forget deleted content), external (ask other websites, when allowed), totals. Progress is saved after every batch. A batch repeated after a crash
  * updates the same rows.
  */
 final class Runner {
@@ -33,6 +34,11 @@ final class Runner {
 		'clean'  => 2000,
 		'totals' => 1000,
 	);
+
+	/**
+	 * Phases that read items one by one. One damaged item can be skipped.
+	 */
+	const READERS = array( 'content', 'media', 'site', 'files' );
 
 	/**
 	 * Failed tries on one item before it is skipped.
@@ -65,14 +71,20 @@ final class Runner {
 		}
 
 		$totals = array();
-		if ( array_intersect( array( 'content', 'featured' ), $config['sources'] ) ) {
+		if ( array_intersect( Fields::POST_SOURCES, $config['sources'] ) ) {
 			$totals['content'] = Content_Source::count( $config );
 		}
 		if ( in_array( 'media', $config['sources'], true ) ) {
 			$totals['media'] = Media_Source::count();
 		}
+		if ( Site_Source::count( $config ) ) {
+			$totals['site'] = Site_Source::count( $config );
+		}
+		if ( in_array( 'file', $config['sources'], true ) ) {
+			$totals['files'] = count( File_Source::files() );
+		}
 		$state = array(
-			'phases'     => array_merge( array_keys( $totals ), array( 'link', 'clean', 'totals' ) ),
+			'phases'     => array_merge( array_keys( $totals ), array( 'link', 'clean' ), in_array( 'external', $config['sources'], true ) ? array( 'external' ) : array(), array( 'totals' ) ),
 			'cursor'     => 0,
 			'size'       => 0,
 			'tries'      => 0,
@@ -244,17 +256,15 @@ final class Runner {
 		$state = &$scan['state'];
 		$phase = $scan['phase'];
 
-		if ( 'content' === $phase || 'media' === $phase ) {
-			$is_content = 'content' === $phase;
-			if ( $is_content ) {
-				$ids = Content_Source::next_ids( $scan['config'], $state['cursor'], $size );
-			} else {
-				$ids = Media_Source::next_ids( $state['cursor'], $size );
-			}
+		if ( in_array( $phase, self::READERS, true ) ) {
+			$ids = self::next_ids( $scan, $size );
 			if ( '' !== $GLOBALS['wpdb']->last_error ) {
 				throw new Scan_Error( 'database' );
 			}
 			if ( ! $ids ) {
+				if ( 'files' === $phase ) {
+					File_Source::finish( $scan['id'] );
+				}
 				return self::next_phase( $scan );
 			}
 			if ( $state['tries'] > self::TRIES ) {
@@ -263,7 +273,7 @@ final class Runner {
 				$state['skipped'] = array_slice( array_merge( $state['skipped'], array( $ids[0] ) ), 0, 50 );
 				$ids              = array( $ids[0] );
 			} else {
-				$counts                  = $is_content ? Content_Source::scan( $recorder, $scan['config'], $scan['id'], $ids ) : Media_Source::scan( $recorder, $scan['id'], $ids );
+				$counts                  = self::read( $recorder, $scan, $ids );
 				$scan['images_found']   += $counts['found'];
 				$scan['images_checked'] += $counts['checked'];
 				$scan['broken_found']    = max( 0, $scan['broken_found'] + $counts['broken'] );
@@ -275,6 +285,10 @@ final class Runner {
 			return false;
 		}
 
+		if ( 'external' === $phase ) {
+			$scan['broken_found'] += $recorder->external()->scan_batch( $state, $scan['id'] )['broken'];
+			return $state['cursor'] < 0 && self::next_phase( $scan );
+		}
 		if ( 'link' === $phase ) {
 			$last = self::link( $recorder, $scan['id'], $state['cursor'], $size );
 		} else {
@@ -290,6 +304,48 @@ final class Runner {
 		}
 		$state['cursor'] = $last;
 		return false;
+	}
+
+	/**
+	 * Finds the next items of a reading phase.
+	 *
+	 * @param array $scan Scan.
+	 * @param int   $size Most to return.
+	 * @return int[]
+	 */
+	private static function next_ids( array $scan, int $size ): array {
+		$after = $scan['state']['cursor'];
+		switch ( $scan['phase'] ) {
+			case 'content':
+				return Content_Source::next_ids( $scan['config'], $after, $size );
+			case 'media':
+				return Media_Source::next_ids( $after, $size );
+			case 'site':
+				return array_slice( Site_Source::next_ids( $scan['config'], $after ), 0, 1 );
+			default:
+				return File_Source::next_ids( $after, $size );
+		}
+	}
+
+	/**
+	 * Reads and records items.
+	 *
+	 * @param Recorder $recorder Recorder.
+	 * @param array    $scan     Scan.
+	 * @param int[]    $ids      Items.
+	 * @return array{found: int, checked: int, broken: int}
+	 */
+	private static function read( Recorder $recorder, array $scan, array $ids ): array {
+		switch ( $scan['phase'] ) {
+			case 'content':
+				return Content_Source::scan( $recorder, $scan['config'], $scan['id'], $ids );
+			case 'media':
+				return Media_Source::scan( $recorder, $scan['id'], $ids );
+			case 'site':
+				return Site_Source::scan( $recorder, $scan['id'], $ids[0] );
+			default:
+				return File_Source::scan( $recorder, $scan['id'], $ids );
+		}
 	}
 
 	/**
@@ -407,7 +463,7 @@ final class Runner {
 	 * @param string $phase Phase name.
 	 */
 	private static function base_size( string $phase ): int {
-		return self::GROUPS[ $phase ] ?? (int) Settings::get( 'content' === $phase ? 'content_batch' : 'media_batch' );
+		return self::GROUPS[ $phase ] ?? (int) Settings::get( 'media' === $phase ? 'media_batch' : 'content_batch' );
 	}
 
 	/**
@@ -438,7 +494,7 @@ final class Runner {
 	 * @param bool  $is_storage Whether saving results failed.
 	 */
 	private static function is_hopeless( array $scan, bool $is_storage ): bool {
-		$reads_items = in_array( $scan['phase'], array( 'content', 'media' ), true );
+		$reads_items = in_array( $scan['phase'], self::READERS, true );
 		return $scan['state']['skips'] >= self::MAX_SKIPS_IN_ROW
 			|| ( $is_storage && $scan['state']['tries'] >= self::TRIES )
 			|| ( ! $reads_items && $scan['state']['tries'] > self::TRIES );

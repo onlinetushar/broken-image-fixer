@@ -7,6 +7,7 @@
 
 namespace ContentOcean\BrokenImageFixer\Admin;
 
+use ContentOcean\BrokenImageFixer\Integrations\Fields;
 use ContentOcean\BrokenImageFixer\Plugin;
 use ContentOcean\BrokenImageFixer\Repositories\Batches;
 use ContentOcean\BrokenImageFixer\Repositories\Operations;
@@ -114,18 +115,20 @@ final class Exporter {
 	}
 
 	/**
-	 * Sends the content of one item as it was before a repair, for manual review.
+	 * Sends one stored value as it was before a repair, for manual review.
 	 */
 	public static function original(): void {
 		self::check( self::ORIGINAL_ACTION );
 		// phpcs:disable WordPress.Security.NonceVerification.Recommended -- Checked above.
-		$post   = isset( $_GET['post'] ) ? absint( $_GET['post'] ) : 0;
-		$backup = current_user_can( 'edit_post', $post ) ? Operations::backup( isset( $_GET['repair'] ) ? absint( $_GET['repair'] ) : 0, 'post', $post, 'post_content' ) : null;
+		$id     = isset( $_GET['change'] ) ? absint( $_GET['change'] ) : 0;
+		$op     = Operations::by_id( array( $id ) )[ $id ] ?? null;
+		$field  = $op ? Fields::find( $op['object_type'], $op['object_id'], $op['field_key'] ) : null;
+		$backup = $field && in_array( $field->blocked(), array( '', 'being_edited' ), true ) ? Operations::backup( isset( $_GET['repair'] ) ? absint( $_GET['repair'] ) : 0, $op['object_type'], $op['object_id'], $op['field_key'] ) : null;
 		// phpcs:enable WordPress.Security.NonceVerification.Recommended
 		if ( ! $backup ) {
 			wp_die( esc_html__( 'This backup no longer exists.', 'broken-image-fixer' ), '', array( 'response' => 404 ) );
 		}
-		self::headers( 'text/plain', 'original-' . $post . '.txt' );
+		self::headers( 'text/plain', 'original-' . $id . '.txt' );
 		echo $backup->previous_value; // phpcs:ignore WordPress.Security.EscapeOutput -- A plain text download of the stored original, which must not be altered.
 		exit;
 	}
@@ -149,6 +152,7 @@ final class Exporter {
 				__( 'Attachment ID', 'broken-image-fixer' ),
 				__( 'Last checked', 'broken-image-fixer' ),
 				__( 'Found in', 'broken-image-fixer' ),
+				__( 'Field or line', 'broken-image-fixer' ),
 				__( 'Content type', 'broken-image-fixer' ),
 				__( 'Content ID', 'broken-image-fixer' ),
 				__( 'Title', 'broken-image-fixer' ),
@@ -157,7 +161,6 @@ final class Exporter {
 			)
 		);
 		$sources  = Report::sources();
-		$edit     = admin_url( 'post.php?post=' );
 		$image_id = 0;
 		while ( true ) {
 			$images = Report::images_after( $filters, $image_id, 200 );
@@ -189,11 +192,7 @@ final class Exporter {
 							$labels[ (int) $place->image_id ],
 							array(
 								$sources[ $place->source_type ] ?? $place->source_type,
-								$place->post_type,
-								$place->object_id,
-								(string) $place->post_title,
-								$place->raw_reference,
-								$edit . (int) $place->object_id . '&action=edit',
+								...self::place_cells( $place ),
 							)
 						)
 					);
@@ -203,6 +202,22 @@ final class Exporter {
 			flush();
 		}
 		// phpcs:enable WordPress.WP.AlternativeFunctions
+	}
+
+	/**
+	 * Describes where one image is used.
+	 *
+	 * @param object $place Place row with the post's title.
+	 * @return array Field, content type, ID, title, address as written and edit link.
+	 */
+	private static function place_cells( $place ): array {
+		$location = (array) json_decode( $place->location_data, true );
+		if ( in_array( $place->object_type, array( 'post', 'attachment' ), true ) && ! in_array( $place->post_type, Fields::STYLE_TYPES, true ) ) {
+			$edited = 'product_variation' === $place->post_type && $place->post_parent ? $place->post_parent : $place->object_id;
+			return array( 'attachment' === $place->object_type ? $location['size'] ?? '' : $place->field_key, $place->post_type, $place->object_id, (string) $place->post_title, $place->raw_reference, admin_url( 'post.php?post=' . (int) $edited . '&action=edit' ) );
+		}
+		$item = Items::describe( $place->object_type, (int) $place->object_id, $place->field_key, $location );
+		return array( $item['detail'] ?? '', $item['type'] ?? '', '', $item['title'] ?? '', $place->raw_reference, $item['edit'] ?? '' );
 	}
 
 	/**

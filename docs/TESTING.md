@@ -2,6 +2,33 @@
 
 ## Results
 
+### Phase 5, 26 December 2026
+
+| Check | Environment | Result |
+|---|---|---|
+| PHPUnit, single site | WordPress 7.2, PHP 8.6.1, MariaDB 13.1.2 | 125 passed, 1 skipped (multisite only) |
+| PHPUnit, multisite | Same | 126 passed |
+| Real plugins: create data, break an image, scan, replace, undo, remove, undo, hide | Elementor 4.4.4, WooCommerce 11.4.1, ACF 6.8.13.1, all free versions | 26 of 26 checks passed. Every stored value was identical after undo |
+| Coding standards and PHP 7.4+ compatibility | PHPCS | No issues |
+| Plugin Check command | WordPress 7.2 | No errors found |
+| Release ZIP lifecycle, including a theme background and Additional CSS | WordPress 6.3.15 / PHP 7.4.33 and WordPress 7.2 / PHP 8.5.13, SQLite | Passed |
+| New screens in Chrome: settings saved, full scan, places, preview, repair of a post, Elementor page and theme background together, 390px width | WordPress 7.2, MariaDB | Passed, no JavaScript or PHP errors |
+| Requests to other websites | Made-up answers for 200, 301, 302, 403, 404, 405, 410, 429, 5xx, timeout, false pages, private addresses; a local web server; and two real addresses on wordpress.org and w.org | Passed |
+
+**Large site**, same data and limits as before. The Mac was also doing other work.
+
+| Measure | Result |
+|---|---|
+| Full scan, 160,000 items | 76 seconds of working time (54 in Phase 2, when fewer places were read) |
+| Broken images found | 2,700, equal to the number planted |
+| Repair and undo of 16,250 images | Every post identical after the undo. About 180 to 420 changes a second |
+| Most extra memory in one turn | 39.7 MB (target: under 64 MB) |
+| Longest turn | 8.0 seconds (target: under 10) |
+
+Problems found by these tests and fixed: Additional CSS could never be repaired because WordPress uses a separate permission for it, and one total failed on SQLite.
+
+**Not tested yet:** Elementor Pro, ACF PRO, older versions of Elementor, WooCommerce and ACF, very large Elementor sites, and other websites behind bot protection.
+
 ### Phase 4, 26 December 2026
 
 | Check | Environment | Result |
@@ -106,6 +133,8 @@ bin/benchmark.sh report
 bin/benchmark.sh repair
 bin/dev-env.sh stop
 ```
+
+Real plugins, on a throwaway local site with Elementor, WooCommerce and Advanced Custom Fields active: `wp eval-file tests/compatibility/real-plugins.php`
 
 The test database lives in the ignored `.dev` folder and accepts no network connections. PHPUnit wipes its own test databases on every run.
 

@@ -18,6 +18,7 @@ This is the design for the plugin. The public vulnerability-reporting policy wil
 | Repeated requests | Unique operation keys and database locks |
 | Approving something else | Only the person who made a plan can approve it, with the exact fingerprint shown. A plan that failed cannot be resumed |
 | Lost permission | Repairs run as the approver. Their access is checked again before every turn and every item |
+| Theme settings, widgets and CSS | Need `edit_theme_options` or `edit_css`, checked for every change |
 | Overwriting a file | New files are placed only where none exists. Replacing a damaged file needs a separate tick, and a copy up to 1 MB is kept |
 
 ## External image checks
@@ -26,13 +27,16 @@ Off until an administrator enables them. The setting explains that other servers
 For each request:
 1. Allow only HTTP and HTTPS on standard ports, with no username or password.
 2. Run WordPress's URL check and our own check of every resolved IPv4 and IPv6 address. Our block cannot be relaxed by another plugin's filter.
-3. Connect only to the checked address, to stop DNS changes between check and request. If the server cannot support this, report "unverified".
+3. Connect only to the checked address, to stop DNS changes between check and request. Without cURL, or with a WordPress proxy, the checks stay off.
+   Short, hexadecimal and octal spellings of number addresses are refused.
 4. Follow at most 3 redirects ourselves, checking each one again.
 5. Send no cookies or logins, and keep SSL verification on.
 6. Try HEAD, then a GET capped at 64 KB when needed.
 7. Use a generic user agent that does not include the site address.
 
-Only 404 and 410 count as confirmed missing.
+8. Ask one website about one image at a time, at most 60 requests a minute unless changed. Stop after "too many requests" or three timeouts in a row.
+
+Only 404 and 410, from a normal GET request, count as confirmed missing.
 
 ## Before release
 Review every route and repair path, run tests for unauthorised users, invalid nonces, unsafe paths and private addresses, and record the results in [TESTING.md](TESTING.md).

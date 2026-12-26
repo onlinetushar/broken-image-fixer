@@ -43,3 +43,10 @@
 | Limit hidden images to 5,000 | The list is read on every page view that has images |
 | Adjust use counts by difference after each post | Recounting a logo used 100,000 times after every post limited repairs to 8 a second. Now several times faster |
 | On network activation, prepare other sites when an administrator first visits them | Avoids timeouts on large networks |
+| Write product, Elementor and ACF values directly, then clear their caches | Their own save functions change the modified date, which the owner does not want |
+| Send checks of other websites through WordPress's bundled request library | The usual functions send one request at a time and look the server up again after the safety check |
+| Take any "yes" from a quick HEAD request, but never a "no" | Many servers answer HEAD wrongly. Only a normal request can mark an image as missing |
+| Check other websites after the local results are saved | A slow website cannot hold up the report, and cancelling keeps everything found |
+| Never edit theme or plugin files | An update would undo the change, and a mistake could break the site |
+| Never edit unknown custom fields or Elementor add-ons | Their rules are unknown, so they are listed with an edit link |
+| Do not test with unlicensed copies of paid plugins | They often carry malware and may differ from the real product. Paid features stay marked untested |

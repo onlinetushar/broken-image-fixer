@@ -19,6 +19,7 @@ use ContentOcean\BrokenImageFixer\Scanner\Image_Status;
 use ContentOcean\BrokenImageFixer\Scanner\Recorder;
 use ContentOcean\BrokenImageFixer\Scheduler;
 use ContentOcean\BrokenImageFixer\Settings;
+use ContentOcean\BrokenImageFixer\Validators\External_Validator;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -338,7 +339,7 @@ final class Repair_Runner {
 			return Undo::apply( $tools, $ops );
 		}
 		if ( 'replace' === $action || 'remove' === $action ) {
-			return Post_Repair::apply( $ops );
+			return Item_Repair::apply( $ops );
 		}
 		$results = array();
 		foreach ( $ops as $op ) {
@@ -355,8 +356,8 @@ final class Repair_Runner {
 	 */
 	private static function refresh_results( Rechecker $check, array $ops ): void {
 		try {
-			if ( 'post' === $ops[0]['object_type'] ) {
-				$check->post( $ops[0]['object_id'] );
+			if ( in_array( $ops[0]['object_type'], array( 'post', 'site' ), true ) ) {
+				$check->item( $ops[0]['object_type'], $ops[0]['object_id'] );
 			} elseif ( 'files' === $ops[0]['field_key'] ) {
 				$check->attachment_or_image( 'attachment' === $ops[0]['object_type'] ? $ops[0]['object_id'] : 0, $ops[0]['image_id'], 'undo' !== $ops[0]['operation'] );
 			}
@@ -374,6 +375,17 @@ final class Repair_Runner {
 	 */
 	private static function recheck_some( Rechecker $check, array &$batch ): bool {
 		$rows = Planner::images( $batch, $batch['state']['tries'] > 1 ? 1 : 100 );
+		if ( $rows && External_Validator::is_on() ) {
+			// Other websites are asked slowly, so few of them fit in one step.
+			$slow = 0;
+			foreach ( $rows as $i => $row ) {
+				$slow += $check->is_external( $row ) ? 1 : 0;
+				if ( $slow >= External_Validator::PER_STEP ) {
+					$rows = array_slice( $rows, 0, $i + 1 );
+					break;
+				}
+			}
+		}
 		if ( ! $rows ) {
 			$batch['total'] = $batch['succeeded'] + $batch['skipped'] + $batch['failed'];
 			return true;

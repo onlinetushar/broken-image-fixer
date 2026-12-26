@@ -7,6 +7,8 @@
 
 namespace ContentOcean\BrokenImageFixer\Utilities;
 
+use ContentOcean\BrokenImageFixer\Settings;
+
 defined( 'ABSPATH' ) || exit;
 
 /**
@@ -91,7 +93,7 @@ final class Url_Resolver {
 		 *
 		 * @param string[] $hosts Host names without a scheme.
 		 */
-		foreach ( (array) apply_filters( 'cobif_local_hosts', array() ) as $host ) {
+		foreach ( (array) apply_filters( 'cobif_local_hosts', (array) Settings::get( 'local_hosts' ) ) as $host ) {
 			$this->hosts[ $this->host_key( strtolower( (string) $host ) ) ] = true;
 		}
 		$this->hosts[ $this->host_of( $this->home ) ] = true;

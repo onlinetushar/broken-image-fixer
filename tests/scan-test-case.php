@@ -8,6 +8,11 @@
 namespace ContentOcean\BrokenImageFixer\Tests;
 
 use ContentOcean\BrokenImageFixer\Database;
+use ContentOcean\BrokenImageFixer\Display;
+use ContentOcean\BrokenImageFixer\Repairs\Repair_Runner;
+use ContentOcean\BrokenImageFixer\Repositories\Batches;
+use ContentOcean\BrokenImageFixer\Repositories\Operations;
+use ContentOcean\BrokenImageFixer\Repositories\Results;
 use ContentOcean\BrokenImageFixer\Repositories\Scans;
 use ContentOcean\BrokenImageFixer\Scanner\Runner;
 use ContentOcean\BrokenImageFixer\Scheduler;
@@ -31,6 +36,94 @@ abstract class Scan_Test_Case extends \WP_UnitTestCase {
 		Scheduler::stop_background();
 		update_option( Settings::OPTION, Settings::defaults() );
 		wp_mkdir_p( $this->dir() );
+	}
+
+	/**
+	 * Administrator.
+	 *
+	 * @var int
+	 */
+	protected $admin;
+
+	protected function sign_in(): void {
+		$this->admin = self::factory()->user->create( array( 'role' => 'administrator' ) );
+		if ( is_multisite() ) {
+			grant_super_admin( $this->admin );
+		}
+		wp_set_current_user( $this->admin );
+		delete_option( Display::FLAG );
+		delete_option( Display::MAP );
+		delete_option( Results::SUMMARY_OPTION );
+	}
+
+	/**
+	 * Writes a real picture.
+	 *
+	 * @param string $name   File name.
+	 * @param int    $width  Width.
+	 * @param int    $height Height.
+	 */
+	protected function picture( string $name, int $width = 900, int $height = 600 ): string {
+		$image = imagecreatetruecolor( $width, $height );
+		imagefilledrectangle( $image, 0, 0, (int) ( $width / 2 ), $height, imagecolorallocate( $image, 200, 30, 30 ) );
+		$path = $this->dir() . '/' . $name;
+		preg_match( '/jpe?g$/', $name ) ? imagejpeg( $image, $path ) : imagepng( $image, $path );
+		return $path;
+	}
+
+	protected function working( string $name = 'new.png' ): int {
+		$this->picture( $name );
+		return $this->attachment( $name );
+	}
+
+	protected function id( string $file ): int {
+		return (int) $this->image( $file )->id;
+	}
+
+	protected function plan( string $action, array $input ): array {
+		$id = Repair_Runner::create( $action, $input );
+		$this->assertIsInt( $id, is_wp_error( $id ) ? $id->get_error_message() : '' );
+		$batch = $this->work( $id );
+		$this->assertSame( 'ready', $batch['status'], $batch['state']['error'] );
+		return $batch;
+	}
+
+	protected function approve( array $batch ): array {
+		$this->assertTrue( Repair_Runner::approve( $batch['id'], $batch['plan_hash'] ) );
+		return $this->work( $batch['id'] );
+	}
+
+	protected function work( int $id ): array {
+		for ( $i = 0; $i < 50; $i++ ) {
+			if ( 'idle' === Repair_Runner::run( $id, 5 ) ) {
+				break;
+			}
+		}
+		return Batches::get( $id );
+	}
+
+	protected function repair( string $action, array $input ): array {
+		$batch = $this->approve( $this->plan( $action, $input ) );
+		$this->assertSame( 'completed', $batch['status'] );
+		return $batch;
+	}
+
+	protected function ops( int $batch, string $status = '' ): array {
+		return Operations::page( $batch, $status, 0, 100 );
+	}
+
+	protected function set_setting( string $key, $value ): void {
+		update_option( Settings::OPTION, array( $key => $value ) + get_option( Settings::OPTION ) );
+	}
+
+	protected function content( int $post ): string {
+		global $wpdb;
+		return $wpdb->get_var( $wpdb->prepare( "SELECT post_content FROM $wpdb->posts WHERE ID = %d", $post ) );
+	}
+
+	protected function row( int $post ): array {
+		global $wpdb;
+		return $wpdb->get_row( $wpdb->prepare( "SELECT * FROM $wpdb->posts WHERE ID = %d", $post ), ARRAY_A );
 	}
 
 	public function tear_down() {

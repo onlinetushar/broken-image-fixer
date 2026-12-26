@@ -8,6 +8,7 @@
 namespace ContentOcean\BrokenImageFixer\Repairs;
 
 use ContentOcean\BrokenImageFixer\Database;
+use ContentOcean\BrokenImageFixer\Integrations\Fields;
 use ContentOcean\BrokenImageFixer\Repositories\Report;
 use ContentOcean\BrokenImageFixer\Repositories\Results;
 use ContentOcean\BrokenImageFixer\Repositories\Scans;
@@ -15,6 +16,9 @@ use ContentOcean\BrokenImageFixer\Scanner\Attachments;
 use ContentOcean\BrokenImageFixer\Scanner\Content_Source;
 use ContentOcean\BrokenImageFixer\Scanner\Image_Status;
 use ContentOcean\BrokenImageFixer\Scanner\Recorder;
+use ContentOcean\BrokenImageFixer\Scanner\Site_Source;
+use ContentOcean\BrokenImageFixer\Utilities\Url_Resolver;
+use ContentOcean\BrokenImageFixer\Validators\External_Validator;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -47,6 +51,17 @@ final class Rechecker {
 	 * @return array<int, string> New condition by image ID.
 	 */
 	public function check( array $rows, bool $repaired = false ): array {
+		$found = array();
+		if ( External_Validator::is_on() ) {
+			$external = array_filter( $rows, array( $this, 'is_external' ) );
+			foreach ( $external ? $this->recorder->external()->recheck( $external ) : array() as $id => $result ) {
+				$found[ $id ] = $result['status'];
+			}
+			foreach ( $external as $row ) {
+				$found += array( (int) $row->id => $row->check_status );
+			}
+			$rows = array_diff_key( $rows, $external );
+		}
 		$images = array();
 		$files  = array();
 		$ids    = array();
@@ -57,7 +72,7 @@ final class Rechecker {
 			if ( ! $image ) {
 				// Only the attachment ID is known, for example a featured image that was deleted.
 				foreach ( Report::places( $id, 1 ) as $place ) {
-					$own = 'post' === $place->object_type ? (int) $place->raw_reference : (int) $place->object_id;
+					$own = 'attachment' === $place->object_type ? (int) $place->object_id : (int) $place->raw_reference;
 				}
 				$image = $this->recorder->resolver->from_attachment_id( $own );
 			}
@@ -70,7 +85,6 @@ final class Rechecker {
 		}
 		$by_file = $files ? Attachments::ids_by_file( $files ) : array();
 		$records = Attachments::load( array_merge( $ids, array_values( $by_file ) ) );
-		$found   = array();
 		foreach ( $rows as $row ) {
 			$id                          = (int) $row->id;
 			list( $image, $own, $tries ) = $images[ $id ];
@@ -78,7 +92,7 @@ final class Rechecker {
 			if ( $record && '' === $row->url && '' !== $record['file'] ) {
 				$image = $this->recorder->attachment_image( $record );
 			}
-			$check = $this->recorder->validator->check( $image, $record, ( $own > 0 && ! $record ) || Image_Status::MISSING_ATTACHMENT === $row->check_status );
+			$check = $this->recorder->check( $image, $record, ( $own > 0 && ! $record ) || Image_Status::MISSING_ATTACHMENT === $row->check_status, (array) $row );
 			foreach ( $check['attachment'] ? array() : $tries as $file ) {
 				$other = isset( $by_file[ $file ] ) ? $records[ $by_file[ $file ] ] ?? null : null;
 				$again = $other ? $this->recorder->validator->check( $image, $other ) : null;
@@ -99,6 +113,16 @@ final class Rechecker {
 	}
 
 	/**
+	 * Whether an image is on another website.
+	 *
+	 * @param object $row Image row.
+	 */
+	public function is_external( $row ): bool {
+		$image = '' !== $row->url ? $this->recorder->resolver->resolve( $row->url ) : null;
+		return $image && Url_Resolver::EXTERNAL === $image['kind'];
+	}
+
+	/**
 	 * Checks every stored image of an attachment, or one image without an attachment.
 	 *
 	 * @param int  $attachment Attachment ID, or 0.
@@ -114,18 +138,24 @@ final class Rechecker {
 	}
 
 	/**
-	 * Reads a post again after it changed and settles the images involved.
+	 * Reads an item again after it changed and settles the images involved.
 	 *
-	 * @param int $post_id Post ID.
+	 * @param string $object_type post or site.
+	 * @param int    $id          Object ID.
 	 */
-	public function post( int $post_id ): void {
-		$before = Results::uses_in( 'post', $post_id );
+	public function item( string $object_type, int $id ): void {
+		$before = Results::uses_in( $object_type, $id );
 		$scan   = Scans::active();
 		$scan   = $scan ? $scan : Scans::latest_finished();
+		$scan   = $scan ? $scan['id'] : 0;
 
 		$this->recorder->is_refresh = true;
-		Content_Source::scan( $this->recorder, array( 'sources' => array( 'content', 'featured' ) ), $scan ? $scan['id'] : 0, array( $post_id ) );
+		if ( 'site' === $object_type ) {
+			Site_Source::scan( $this->recorder, $scan, $id );
+		} else {
+			Content_Source::scan( $this->recorder, array( 'sources' => Fields::POST_SOURCES ), $scan, array( $id ) );
+		}
 		$this->recorder->is_refresh = false;
-		Results::settle( $before, Results::uses_in( 'post', $post_id ) );
+		Results::settle( $before, Results::uses_in( $object_type, $id ) );
 	}
 }

@@ -42,7 +42,7 @@ Local checks use the disk. If media offloading or a CDN is detected, a file abse
 - If WP-Cron is disabled or late, the Scan screen explains it and offers a server cron command.
 
 ### Scan phases
-`content`, `media`, `link` (match missing files to attachments in large groups, because WordPress has no index for that search), `clean` (remove results for deleted content) and `totals`. A cancelled scan goes straight to `totals`.
+`content`, `media`, `site` (theme settings and widgets), `files` (theme and plugin files), `link` (match missing files to attachments in large groups, because WordPress has no index for that search), `clean` (remove results for deleted content), `external` (ask other websites, when allowed) and `totals`. A cancelled scan goes straight to `totals`.
 
 After a failure the batch shrinks to one item. An item that fails repeatedly is skipped and its ID is shown. Repeated database errors stop the scan, which can then be resumed.
 
@@ -51,6 +51,17 @@ Scan content modified since the last completed scan, **then recheck stored image
 
 ## Reporting
 `Report` builds one filter that the list, the counts and the CSV export share. The export reads in ID order and streams, so memory stays flat. The list never loads a broken or external image: a small preview appears only when another local size exists.
+
+## Places
+Each place an image can be stored is a **Field** in `includes/integrations/`. A field reads its value, lists its images, plans exact text changes, and saves. The scanner, repairs, undo and recheck all use the same fields, listed in `Fields`, so a new integration needs one class.
+
+Structured values (JSON and PHP arrays) are changed at the exact characters, and everything else in them stays byte for byte the same.
+
+| Object type | Meaning |
+|---|---|
+| `post` | Any post type, including products, patterns and style posts |
+| `site` | 1 is theme settings, 2 is widgets |
+| `file` | A theme or plugin file. Read only |
 
 ## Repairs
 
@@ -61,7 +72,7 @@ Every repair follows the same path:
 3. **Confirm:** the administrator approves a stored plan with a fingerprint.
 4. **Check:** if the content changed since preview, stop and report a conflict.
 5. **Back up:** save the original. If that fails, do not edit.
-6. **Apply:** change only the target text or field, using the owning plugin's API where one exists.
+6. **Apply:** change only the target text or field, then clear the owning plugin's caches.
 7. **Verify:** re-read the saved content. If anything else changed, restore it and mark the repair failed.
 8. **Recheck** the image, then mark it fixed.
 
@@ -78,7 +89,7 @@ WordPress does not notice a thumbnail deleted from disk. We compare the attachme
 Uploads go through WordPress media checks, then type, content and path checks. An existing file is never replaced without separate confirmation.
 
 ## Frontend protection
-Per-image hide and placeholder choices work today, and run on the server. The automatic fallback script below belongs to Phase 5.
+Per-image hide and placeholder choices work today, and run on the server. The automatic fallback script below belongs to Phase 6.
 
 Off by default. When off, no script, style or query is added. When on, one small local script handles image errors, tries a fallback once, and then stops. Per-image hide and placeholder choices use a compact cached map, not a table query per image.
 

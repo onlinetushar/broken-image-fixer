@@ -28,10 +28,19 @@ final class Undo {
 		$hash   = '';
 		if ( 'applied' !== $target['status'] || ! $target['reversible'] ) {
 			$reason = 'not_reversible';
-		} elseif ( 'post' === $target['object_type'] ) {
-			$live   = self::live( $target );
+		} elseif ( self::is_edit( $target['operation'] ) ) {
+			$field  = Item_Repair::field( $target );
+			$live   = $field ? $field->read() : '';
 			$hash   = hash( 'sha256', (string) $live );
 			$reason = self::check( $target, $live );
+		}
+		$location = array(
+			'undoes' => $target['id'],
+			'was'    => $target['operation'],
+			'images' => $target['location']['images'] ?? array( $target['image_id'] ),
+		);
+		if ( isset( $target['location']['show'] ) ) {
+			$location['show'] = array_reverse( $target['location']['show'] );
 		}
 		return array(
 			'object_type'  => $target['object_type'],
@@ -45,11 +54,7 @@ final class Undo {
 			'reversible'   => 0,
 			'status'       => '' === $reason ? 'planned' : ( 'changed_after_repair' === $reason ? 'conflict' : 'skipped' ),
 			'message_code' => $reason,
-			'location'     => array(
-				'undoes' => $target['id'],
-				'was'    => $target['operation'],
-				'images' => $target['location']['images'] ?? array( $target['image_id'] ),
-			),
+			'location'     => $location,
 			'key'          => 'undo' . $target['id'],
 		);
 	}
@@ -63,10 +68,10 @@ final class Undo {
 	 */
 	public static function apply( Recorder $recorder, array $ops ): array {
 		$results = array();
-		$content = array();
+		$fields  = array();
 		foreach ( $ops as $op ) {
-			if ( 'post_content' === $op['field_key'] ) {
-				$content[] = $op;
+			if ( self::is_edit( $op['location']['was'] ) ) {
+				$fields[ $op['field_key'] ][] = $op;
 				continue;
 			}
 			$target = Operations::by_id( array( $op['location']['undoes'] ) )[ $op['location']['undoes'] ] ?? null;
@@ -77,15 +82,15 @@ final class Undo {
 			$reason               = self::undo_one( $recorder, $target );
 			$results[ $op['id'] ] = self::result( $reason, array( $target['id'] ) );
 		}
-		if ( $content ) {
+		foreach ( $fields as $list ) {
 			$ids    = array_map(
 				static function ( $op ) {
 					return $op['location']['undoes'];
 				},
-				$content
+				$list
 			);
-			$result = self::result( self::undo_content( $ids ), $ids );
-			foreach ( $content as $op ) {
+			$result = self::result( self::undo_field( $ids ), $ids );
+			foreach ( $list as $op ) {
 				$results[ $op['id'] ] = $result;
 			}
 		}
@@ -107,16 +112,12 @@ final class Undo {
 	}
 
 	/**
-	 * Reads the current value of a field.
+	 * Whether an operation edited a stored value.
 	 *
-	 * @param array $target Applied operation.
-	 * @return string|null
+	 * @param string $operation Operation.
 	 */
-	private static function live( array $target ) {
-		if ( 'post_content' === $target['field_key'] ) {
-			return Post_Writer::read( $target['object_id'] )['post_content'] ?? null;
-		}
-		return get_post( $target['object_id'] ) ? (string) get_post_meta( $target['object_id'], '_thumbnail_id', true ) : null;
+	private static function is_edit( string $operation ): bool {
+		return in_array( $operation, array( 'replace', 'remove' ), true );
 	}
 
 	/**
@@ -127,7 +128,7 @@ final class Undo {
 	 * @return string Reason code, or empty.
 	 */
 	private static function check( array $target, $live ): string {
-		$backup = Operations::backup( $target['batch_id'], 'post', $target['object_id'], $target['field_key'] );
+		$backup = Operations::backup( $target['batch_id'], $target['object_type'], $target['object_id'], $target['field_key'] );
 		if ( ! $backup ) {
 			return 'backup_expired';
 		}
@@ -138,7 +139,7 @@ final class Undo {
 	}
 
 	/**
-	 * Undoes one change that is not in content.
+	 * Undoes one change that did not edit a stored value.
 	 *
 	 * @param Recorder $recorder Shared tools.
 	 * @param array    $target   Applied operation.
@@ -149,41 +150,36 @@ final class Undo {
 			case 'regenerate':
 			case 'restore':
 				return Image_Files::undo( $recorder, $target );
-			case 'replace':
-			case 'remove':
-				$blocked = Post_Writer::blocked( $target['object_id'] );
-				$live    = self::live( $target );
-				if ( $live === $target['old_fragment'] ) {
-					return ''; // Already back, for example after an interrupted try.
-				}
-				$reason = '' !== $blocked ? $blocked : self::check( $target, $live );
-				return '' !== $reason ? $reason : Post_Repair::set_featured( $target['batch_id'], $target['object_id'], $target['old_fragment'] );
 			default:
 				return Image_Choices::undo( $target );
 		}
 	}
 
 	/**
-	 * Undoes changes in one post's content. Other changes from the same repair stay.
+	 * Undoes changes to one field. Other changes from the same repair stay.
 	 *
 	 * @param int[] $ids Applied operations.
 	 * @return string Reason code, or empty.
 	 */
-	private static function undo_content( array $ids ): string {
-		$first  = array_values( Operations::by_id( array_slice( $ids, 0, 1 ) ) )[0] ?? null;
-		$reason = $first ? Post_Writer::blocked( $first['object_id'] ) : 'not_reversible';
+	private static function undo_field( array $ids ): string {
+		$first = array_values( Operations::by_id( array_slice( $ids, 0, 1 ) ) )[0] ?? null;
+		$field = $first ? Item_Repair::field( $first ) : null;
+		if ( ! $field ) {
+			return $first ? 'changed_after_repair' : 'not_reversible';
+		}
+		$reason = $field->blocked();
 		if ( '' !== $reason ) {
 			return $reason;
 		}
-		$post    = $first['object_id'];
-		$applied = Operations::applied_to( $first['batch_id'], 'post', $post, 'post_content' );
-		$row     = Post_Writer::read( $post );
-		$backup  = Operations::backup( $first['batch_id'], 'post', $post, 'post_content' );
+		$object  = array( $first['object_type'], $first['object_id'], $first['field_key'] );
+		$applied = Operations::applied_to( $first['batch_id'], $object[0], $object[1], $object[2] );
+		$live    = $field->read();
+		$backup  = Operations::backup( $first['batch_id'], $object[0], $object[1], $object[2] );
 		$is_all  = ! array_diff( array_column( $applied, 'id' ), $ids );
-		if ( $backup && $is_all && $applied && $backup->previous_value === $row['post_content'] ) {
+		if ( $backup && $is_all && $applied && $backup->previous_value === $live ) {
 			return ''; // Already back, for example after an interrupted try.
 		}
-		$reason = self::check( $first, $row['post_content'] );
+		$reason = self::check( $first, $live );
 		if ( '' !== $reason ) {
 			return $reason;
 		}
@@ -192,7 +188,7 @@ final class Undo {
 		usort(
 			$applied,
 			static function ( $a, $b ) {
-				return $a['location']['start'] <=> $b['location']['start'];
+				return ( $a['location']['start'] ?? 0 ) <=> ( $b['location']['start'] ?? 0 );
 			}
 		);
 		$shift = 0;
@@ -200,27 +196,27 @@ final class Undo {
 		foreach ( $applied as $op ) {
 			if ( in_array( $op['id'], $ids, true ) ) {
 				$edits[] = array(
-					'start' => $op['location']['start'] + $shift,
+					'start' => ( $op['location']['start'] ?? 0 ) + $shift,
 					'old'   => $op['new_fragment'],
 					'new'   => $op['old_fragment'],
 				);
 			}
 			$shift += strlen( $op['new_fragment'] ) - strlen( $op['old_fragment'] );
 		}
-		$new = $edits ? Content_Editor::apply( $row['post_content'], $edits ) : null;
+		$new = $edits ? Content_Editor::apply( $live, $edits ) : null;
 		// A complete undo must give back the backup, byte for byte.
 		if ( null === $new || ( $is_all && $backup->previous_value !== $new && count( $applied ) === self::planned_changes( $first ) ) ) {
 			return 'changed_after_repair';
 		}
-		$reason = Post_Writer::save( $row, $new );
+		$reason = $field->write( $live, $new );
 		if ( '' === $reason ) {
-			Operations::set_applied( $first['batch_id'], 'post', $post, 'post_content', $new );
+			Operations::set_applied( $first['batch_id'], $object[0], $object[1], $object[2], $new );
 		}
 		return $reason;
 	}
 
 	/**
-	 * Counts all changes that a repair made to one post, including those undone since.
+	 * Counts all changes that a repair made to one field, including those undone since.
 	 *
 	 * @param array $op Applied operation.
 	 */

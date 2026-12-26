@@ -166,10 +166,10 @@ class Report_Test extends Scan_Test_Case {
 		$this->scan( 'quick' );
 		$rows = $this->csv();
 		$this->assertCount( 4, $rows );
-		$this->assertSame( array( 12 ), array_values( array_unique( array_map( 'count', $rows ) ) ) );
+		$this->assertSame( array( 13 ), array_values( array_unique( array_map( 'count', $rows ) ) ) );
 		$this->assertSame( "'=cmd.png", $rows[1][0] );
-		$this->assertSame( "'=HYPERLINK(\"http://x\",\"y\")", $rows[1][9] );
-		$this->assertSame( 'Commas, "quotes"\\', $rows[3][9] );
+		$this->assertSame( "'=HYPERLINK(\"http://x\",\"y\")", $rows[1][10] );
+		$this->assertSame( 'Commas, "quotes"\\', $rows[3][10] );
 		$this->assertCount( 3, $this->csv( array( 's' => 'café' ) ) );
 		foreach ( array( '+1', '-1', '@x', "\t=1", ' =1' ) as $cell ) {
 			$this->assertSame( "'" . $cell, Exporter::safe_cell( $cell ) );

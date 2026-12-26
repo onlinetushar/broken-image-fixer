@@ -4,7 +4,7 @@
 
 A free WordPress plugin to find broken images, see where they are used, and repair them safely.
 
-**Status: in development, not released.** Phases 1 to 4 (foundation, scanner, report and repairs) are complete. Elementor, WooCommerce and other integrations come next.
+**Status: in development, not released.** Phases 1 to 5 (foundation, scanner, report, repairs and integrations) are complete. Schedules, WP-CLI and frontend protection come next.
 
 - Requires WordPress 6.3+ and PHP 7.4+
 - No account, tracking, ads or paid version

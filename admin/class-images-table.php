@@ -47,6 +47,13 @@ final class Images_Table extends \WP_List_Table {
 	private $previews = array();
 
 	/**
+	 * One example of a place for each image, by place ID.
+	 *
+	 * @var array<int, object>
+	 */
+	private $examples = array();
+
+	/**
 	 * Sets up the table.
 	 *
 	 * @param array $filters Clean filters.
@@ -141,11 +148,13 @@ final class Images_Table extends \WP_List_Table {
 
 		$examples = array();
 		foreach ( $this->uses as $sources ) {
-			foreach ( $sources as $row ) {
-				$examples[] = (int) $row->example;
+			unset( $sources['media'] );
+			if ( $sources ) {
+				$examples[] = (int) reset( $sources )->example;
 			}
 		}
-		_prime_post_caches( array_merge( $examples, array_map( 'intval', wp_list_pluck( $this->items, 'attachment_id' ) ) ), false, false );
+		$this->examples = array_column( Report::places_by_id( $examples ), null, 'id' );
+		_prime_post_caches( array_merge( array_map( 'intval', array_column( $this->examples, 'object_id' ) ), array_map( 'intval', wp_list_pluck( $this->items, 'attachment_id' ) ) ), false, false );
 		$this->find_previews();
 	}
 
@@ -216,13 +225,12 @@ final class Images_Table extends \WP_List_Table {
 			return esc_html__( 'Media Library only', 'broken-image-fixer' );
 		}
 		$total = array_sum( wp_list_pluck( $sources, 'total' ) );
-		$post  = (int) reset( $sources )->example;
-		$title = get_the_title( $post );
-		$edit  = get_edit_post_link( $post );
+		$place = $this->examples[ reset( $sources )->example ] ?? null;
+		$item  = $place ? Items::describe( $place->object_type, (int) $place->object_id, $place->field_key ) : null;
 		/* translators: %s: number of places. */
 		$html  = '<strong>' . esc_html( sprintf( _n( '%s place', '%s places', $total, 'broken-image-fixer' ), number_format_i18n( $total ) ) ) . '</strong><br>';
-		$label = esc_html( '' !== $title ? $title : __( '(no title)', 'broken-image-fixer' ) );
-		$html .= $edit ? sprintf( '<a href="%s">%s</a>', esc_url( $edit ), $label ) : $label;
+		$label = esc_html( $item ? $item['title'] : __( 'Item no longer exists', 'broken-image-fixer' ) );
+		$html .= $item && $item['edit'] ? sprintf( '<a href="%s">%s</a>', esc_url( $item['edit'] ), $label ) : $label;
 		if ( $total > 1 ) {
 			$html .= ' ' . esc_html__( 'and others', 'broken-image-fixer' );
 		}

@@ -7,10 +7,12 @@
 
 namespace ContentOcean\BrokenImageFixer\Scanner;
 
+use ContentOcean\BrokenImageFixer\Integrations\Field;
 use ContentOcean\BrokenImageFixer\Repositories\Ignore_Rules;
 use ContentOcean\BrokenImageFixer\Repositories\Results;
 use ContentOcean\BrokenImageFixer\Utilities\Text;
 use ContentOcean\BrokenImageFixer\Utilities\Url_Resolver;
+use ContentOcean\BrokenImageFixer\Validators\External_Validator;
 use ContentOcean\BrokenImageFixer\Validators\Local_Validator;
 
 defined( 'ABSPATH' ) || exit;
@@ -33,6 +35,13 @@ final class Recorder {
 	 * @var Local_Validator
 	 */
 	public $validator;
+
+	/**
+	 * Checks of other websites, made when first needed and shared by everything in one request.
+	 *
+	 * @var External_Validator|null
+	 */
+	public static $external;
 
 	/**
 	 * Addresses of posts that use relative references.
@@ -90,7 +99,7 @@ final class Recorder {
 			if ( $seen && ( (int) $old['attachment_id'] || ! $reference['attachment'] ) ) {
 				continue;
 			}
-			$check = $this->validator->check( $reference['image'], $reference['attachment'], $reference['deleted'] );
+			$check = $this->check( $reference['image'], $reference['attachment'], $reference['deleted'], $old );
 			if ( $seen && ! $check['attachment'] ) {
 				continue;
 			}
@@ -114,7 +123,7 @@ final class Recorder {
 			}
 			$hash     = $reference['image']['hash'];
 			$location = (string) wp_json_encode( $use['location'] );
-			$key      = hash( 'sha256', implode( '|', array( $use['source'], $use['object_type'], $use['object_id'], $use['field'], $location, $hash ) ) );
+			$key      = self::place_key( $use['source'], $use, $hash );
 			if ( ! isset( $stored[ $hash ] ) ) {
 				throw new Scan_Error( 'database' );
 			}
@@ -136,6 +145,116 @@ final class Recorder {
 	}
 
 	/**
+	 * Checks an image without contacting other websites. What they answered earlier is kept.
+	 *
+	 * @param array      $image      Resolved image.
+	 * @param array|null $attachment Attachment record.
+	 * @param bool       $deleted    Whether it names a deleted attachment.
+	 * @param array|null $old        Stored row.
+	 */
+	public function check( array $image, $attachment, bool $deleted, $old ): array {
+		$check = $this->validator->check( $image, $attachment, $deleted );
+		$until = $old['check_expires'] ?? null;
+		if ( Url_Resolver::EXTERNAL === $image['kind'] && $until && ( $until > gmdate( 'Y-m-d H:i:s' ) || External_Validator::is_on() ) ) {
+			$check['status'] = $old['check_status'];
+			$check['detail'] = $old['detail'];
+		}
+		return $check;
+	}
+
+	/**
+	 * Checks of other websites.
+	 */
+	public function external(): External_Validator {
+		self::$external = self::$external ? self::$external : new External_Validator( $this->resolver );
+		return self::$external;
+	}
+
+	/**
+	 * Fingerprint of one place.
+	 *
+	 * @param string $source Kind of place.
+	 * @param array  $place  Occurrence details.
+	 * @param string $hash   Image hash.
+	 */
+	public static function place_key( string $source, array $place, string $hash ): string {
+		return hash( 'sha256', implode( '|', array( $source, $place['object_type'], $place['object_id'], $place['field'], (string) wp_json_encode( $place['location'] ), $hash ) ) );
+	}
+
+	/**
+	 * Reads the images in one field.
+	 *
+	 * @param Field       $field Field.
+	 * @param string|null $raw   Its value, or null to read it now.
+	 * @param string      $type  Post type, or empty.
+	 * @return array[] For field_references().
+	 */
+	public function read_field( Field $field, $raw, string $type ): array {
+		$raw   = null === $raw ? $field->read() : $raw;
+		$found = null === $raw || '' === $raw ? array() : $field->references( $raw );
+		$hash  = $found ? hash( 'sha256', $raw ) : '';
+		foreach ( $found as &$item ) {
+			$manual = '' !== $field->manual ? $field->manual : ( $item['manual'] ?? '' );
+			$item  += array(
+				'source' => $field->source,
+				'sizes'  => false,
+			);
+			// Kept beside the image: where it is, and whether the plugin can change it.
+			$item['use'] = array(
+				'object_type'  => $field->object_type,
+				'object_id'    => $field->object_id,
+				'post_type'    => $type,
+				'field'        => Text::shorten( $field->key ),
+				'location'     => $item['location'],
+				'content_hash' => $hash,
+				'repair'       => '' === $manual ? 'auto' : 'manual',
+			);
+		}
+		return $found;
+	}
+
+	/**
+	 * Turns images found in fields into references for record().
+	 *
+	 * @param array[] $found From read_field().
+	 * @return array{0: array[], 1: int[]} References, and the attachments whose generated files were checked too.
+	 * @throws Scan_Error When the database fails.
+	 */
+	public function field_references( array $found ): array {
+		global $wpdb;
+		$attachments = Attachments::load( array_column( $found, 'attachment' ) );
+		if ( '' !== $wpdb->last_error ) {
+			throw new Scan_Error( 'database' );
+		}
+		$references = array();
+		$library    = array();
+		foreach ( $found as $item ) {
+			$attachment = $attachments[ $item['attachment'] ] ?? null;
+			$image      = $this->reference_image( $item, $attachment, 'post' === $item['use']['object_type'] ? $item['use']['object_id'] : 0 );
+			if ( ! $image ) {
+				continue;
+			}
+			if ( $item['sizes'] && $attachment ) {
+				$library[ $attachment['id'] ] = $attachment;
+			}
+			$references[] = array(
+				'image'      => $image,
+				'attachment' => $attachment,
+				'deleted'    => $item['attachment'] > 0 && ! $attachment,
+				'use'        => array(
+					'source' => $item['source'],
+					'raw'    => '' !== $item['url'] ? $item['url'] : (string) $item['attachment'],
+				) + $item['use'],
+			);
+		}
+		// Themes show generated sizes of these images, so those files are checked too.
+		foreach ( $library as $attachment ) {
+			array_push( $references, ...$this->attachment_references( $attachment ) );
+		}
+		return array( $references, array_keys( $library ) );
+	}
+
+	/**
 	 * Finds the image behind one reference.
 	 *
 	 * @param array      $item       Reference from an extractor, with "url" and "attachment".
@@ -150,6 +269,9 @@ final class Recorder {
 		$base = '';
 		if ( ! preg_match( '#^\s*(?:[a-z][a-z0-9+.\-]*:|/|\#)#i', $item['url'] ) ) {
 			// Rare. The browser starts from the page's own address, so that address is needed.
+			if ( isset( $item['base'] ) || ! $post_id ) {
+				return $this->resolver->resolve( $item['url'], $item['base'] ?? '' );
+			}
 			$this->bases[ $post_id ] = $this->bases[ $post_id ] ?? (string) get_permalink( $post_id );
 			$base                    = $this->bases[ $post_id ];
 		}

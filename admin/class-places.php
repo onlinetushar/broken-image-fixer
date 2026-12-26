@@ -22,7 +22,7 @@ final class Places {
 	 * @param int $image_id Image ID.
 	 * @param int $limit    Rows.
 	 * @param int $offset   Rows to skip.
-	 * @return array<int, array{id: int, place: int, is_post: bool, ignored: bool, title: string, type: string, source: string, size: string, status: string, edit: string, view: string}>
+	 * @return array<int, array{id: int, place: int, is_use: bool, ignored: bool, manual: bool, title: string, type: string, source: string, detail: string, status: string, edit: string, view: string}>
 	 */
 	public static function page( int $image_id, int $limit, int $offset = 0 ): array {
 		$rows = Report::places( $image_id, $limit, $offset );
@@ -36,24 +36,23 @@ final class Places {
 	 * @param object $row Place row.
 	 */
 	private static function describe( $row ): array {
-		$id       = (int) $row->object_id;
-		$type     = get_post_type_object( $row->post_type );
-		$status   = get_post_status_object( (string) $row->post_status );
-		$sources  = Report::sources();
-		$location = (array) json_decode( $row->location_data, true );
-		$title    = trim( wp_strip_all_tags( (string) $row->post_title ) );
-		return array(
-			'id'      => $id,
+		$sources = Report::sources();
+		$item    = Items::describe( $row->object_type, (int) $row->object_id, $row->field_key, (array) json_decode( $row->location_data, true ) );
+		$item    = $item ? $item : array(
+			'title'  => __( 'Item no longer exists', 'broken-image-fixer' ),
+			'type'   => $row->post_type,
+			'status' => '',
+			'edit'   => '',
+			'view'   => '',
+			'detail' => '',
+		);
+		return $item + array(
+			'id'      => in_array( $row->object_type, array( 'post', 'attachment' ), true ) ? (int) $row->object_id : 0,
 			'place'   => (int) $row->id,
-			'is_post' => 'post' === $row->object_type,
+			'is_use'  => 'attachment' !== $row->object_type,
 			'ignored' => (bool) (int) $row->ignored,
-			'title'   => '' !== $title ? html_entity_decode( $title, ENT_QUOTES, 'UTF-8' ) : __( '(no title)', 'broken-image-fixer' ),
-			'type'    => $type ? $type->labels->singular_name : $row->post_type,
 			'source'  => $sources[ $row->source_type ] ?? $row->source_type,
-			'size'    => 'media' === $row->source_type ? (string) ( $location['size'] ?? '' ) : '',
-			'status'  => $status && 'attachment' !== $row->object_type ? $status->label : '',
-			'edit'    => (string) get_edit_post_link( $id, 'raw' ),
-			'view'    => $status && $status->public && 'attachment' !== $row->object_type ? (string) get_permalink( $id ) : '',
+			'manual'  => 'manual' === $row->repair_support,
 		);
 	}
 }

@@ -7,6 +7,8 @@
 
 namespace ContentOcean\BrokenImageFixer\Extractors;
 
+use ContentOcean\BrokenImageFixer\Utilities\Url_Resolver;
+
 defined( 'ABSPATH' ) || exit;
 
 /**
@@ -44,6 +46,38 @@ final class Css_Extractor {
 				: substr_replace( $css, strtr( $url, array( '(' => '%28', ')' => '%29', "'" => '%27', '"' => '%22', ' ' => '%20', '\\' => '%5C' ) ), $token['value_start'], $token['value_length'] ); // phpcs:ignore WordPress.Arrays
 		}
 		return $css;
+	}
+
+	/**
+	 * Lists the images in a stylesheet, leaving out fonts, imported stylesheets and script links.
+	 *
+	 * @param string $css CSS text.
+	 * @return array<int, array{url: string, start: int, length: int, value_start: int, value_length: int}> By position among all url() values.
+	 */
+	public static function images( string $css ): array {
+		if ( false === stripos( $css, 'url(' ) ) {
+			return array();
+		}
+		$fonts = array();
+		if ( preg_match_all( '/@font-face\s*\{[^}]*+\}/i', $css, $blocks, PREG_OFFSET_CAPTURE ) ) {
+			foreach ( $blocks[0] as $block ) {
+				$fonts[] = array( $block[1], $block[1] + strlen( $block[0] ) );
+			}
+		}
+		$found = array();
+		foreach ( self::tokens( $css ) as $i => $token ) {
+			$path = (string) preg_replace( '/[?#].*$/s', '', $token['url'] );
+			if ( ! in_array( strtolower( pathinfo( $path, PATHINFO_EXTENSION ) ), Url_Resolver::EXTENSIONS, true ) || 0 === strncasecmp( trim( $token['url'] ), 'data:', 5 ) ) {
+				continue;
+			}
+			foreach ( $fonts as $font ) {
+				if ( $token['start'] > $font[0] && $token['start'] < $font[1] ) {
+					continue 2;
+				}
+			}
+			$found[ $i ] = $token;
+		}
+		return $found;
 	}
 
 	/**

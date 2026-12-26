@@ -11,6 +11,7 @@ use ContentOcean\BrokenImageFixer\Rest_Controller;
 use ContentOcean\BrokenImageFixer\Scanner\Scan_Options;
 use ContentOcean\BrokenImageFixer\Scheduler;
 use ContentOcean\BrokenImageFixer\Settings;
+use ContentOcean\BrokenImageFixer\Validators\External_Validator;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -43,15 +44,15 @@ wp_add_inline_script(
 	<fieldset>
 		<legend><?php esc_html_e( 'Scan type', 'broken-image-fixer' ); ?></legend>
 		<label><input type="radio" name="type" value="quick" <?php checked( $cobif_default, 'quick' ); ?>> <strong><?php esc_html_e( 'Quick', 'broken-image-fixer' ); ?></strong>: <?php esc_html_e( 'published posts, pages and their featured images', 'broken-image-fixer' ); ?></label>
-		<label><input type="radio" name="type" value="full" <?php checked( $cobif_default, 'full' ); ?>> <strong><?php esc_html_e( 'Full', 'broken-image-fixer' ); ?></strong>: <?php esc_html_e( 'all content types and statuses, featured images and the whole Media Library', 'broken-image-fixer' ); ?></label>
+		<label><input type="radio" name="type" value="full" <?php checked( $cobif_default, 'full' ); ?>> <strong><?php esc_html_e( 'Full', 'broken-image-fixer' ); ?></strong>: <?php esc_html_e( 'all content, the whole Media Library, theme, widgets and supported plugins. You can leave parts out under Settings', 'broken-image-fixer' ); ?></label>
 		<label><input type="radio" name="type" value="custom" <?php checked( $cobif_default, 'custom' ); ?>> <strong><?php esc_html_e( 'Custom', 'broken-image-fixer' ); ?></strong>: <?php esc_html_e( 'choose what to scan', 'broken-image-fixer' ); ?></label>
 	</fieldset>
 	<div id="cobif-custom" class="cobif-columns"<?php echo 'custom' === $cobif_default ? '' : ' hidden'; ?>>
 		<fieldset>
 			<legend><?php esc_html_e( 'Where to look', 'broken-image-fixer' ); ?></legend>
-			<label><input type="checkbox" name="sources" value="content" checked> <?php esc_html_e( 'Images inside content', 'broken-image-fixer' ); ?></label>
-			<label><input type="checkbox" name="sources" value="featured" checked> <?php esc_html_e( 'Featured images', 'broken-image-fixer' ); ?></label>
-			<label><input type="checkbox" name="sources" value="media" checked> <?php esc_html_e( 'Media Library', 'broken-image-fixer' ); ?></label>
+			<?php foreach ( Scan_Options::sources() as $cobif_name => $cobif_label ) : ?>
+				<label><input type="checkbox" name="sources" value="<?php echo esc_attr( $cobif_name ); ?>" <?php checked( ! in_array( $cobif_name, (array) Settings::get( 'skip_sources' ), true ) ); ?>> <?php echo esc_html( $cobif_label ); ?></label>
+			<?php endforeach; ?>
 		</fieldset>
 		<fieldset>
 			<legend><?php esc_html_e( 'Content status', 'broken-image-fixer' ); ?></legend>
@@ -63,11 +64,19 @@ wp_add_inline_script(
 		<fieldset>
 			<legend><?php esc_html_e( 'Content types', 'broken-image-fixer' ); ?></legend>
 			<?php foreach ( Scan_Options::post_types() as $cobif_type => $cobif_label ) : ?>
-				<label><input type="checkbox" name="post_types" value="<?php echo esc_attr( $cobif_type ); ?>" checked> <?php echo esc_html( $cobif_label ); ?></label>
+				<label><input type="checkbox" name="post_types" value="<?php echo esc_attr( $cobif_type ); ?>" <?php checked( ! in_array( $cobif_type, (array) Settings::get( 'skip_types' ), true ) ); ?>> <?php echo esc_html( $cobif_label ); ?></label>
 			<?php endforeach; ?>
 		</fieldset>
 	</div>
-	<p class="description"><?php esc_html_e( 'Images on other websites are listed as "could not be verified". They are not contacted.', 'broken-image-fixer' ); ?></p>
+	<p class="description">
+		<?php
+		if ( External_Validator::is_on() ) {
+			esc_html_e( 'Full and Custom scans also ask other websites whether their images still exist. This is slow on purpose, so that no website is overloaded.', 'broken-image-fixer' );
+		} else {
+			esc_html_e( 'Images on other websites are listed, but those websites are not contacted. You can allow that under Settings.', 'broken-image-fixer' );
+		}
+		?>
+	</p>
 	<p><button type="submit" class="button button-primary button-hero"><?php esc_html_e( 'Start scan', 'broken-image-fixer' ); ?></button></p>
 </form>
 

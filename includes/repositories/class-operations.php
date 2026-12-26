@@ -247,11 +247,11 @@ final class Operations {
 	}
 
 	/**
-	 * Which posts still have a copy of their original content.
+	 * Which fields of some objects still have a copy of their original value.
 	 *
 	 * @param int   $batch_id Batch ID.
-	 * @param int[] $ids      Post IDs.
-	 * @return int[]
+	 * @param int[] $ids      Object IDs.
+	 * @return array<string, bool> Keys are "type|ID|field".
 	 */
 	public static function backed_up( int $batch_id, array $ids ): array {
 		global $wpdb;
@@ -259,7 +259,7 @@ final class Operations {
 			return array();
 		}
 		$marks = implode( ',', array_fill( 0, count( $ids ), '%d' ) );
-		return array_map( 'intval', $wpdb->get_col( $wpdb->prepare( "SELECT object_id FROM %i WHERE batch_id = %d AND object_type = 'post' AND field_key = 'post_content' AND object_id IN ($marks)", array_merge( array( Database::table( 'backups' ), $batch_id ), $ids ) ) ) );
+		return array_fill_keys( $wpdb->get_col( $wpdb->prepare( "SELECT CONCAT_WS('|', object_type, object_id, field_key) FROM %i WHERE batch_id = %d AND object_id IN ($marks)", array_merge( array( Database::table( 'backups' ), $batch_id ), $ids ) ) ), true );
 	}
 
 	/**

@@ -10,6 +10,7 @@ use ContentOcean\BrokenImageFixer\Admin\Ignore_Form;
 use ContentOcean\BrokenImageFixer\Repositories\Ignore_Rules;
 use ContentOcean\BrokenImageFixer\Repositories\Report;
 use ContentOcean\BrokenImageFixer\Repositories\Scans;
+use ContentOcean\BrokenImageFixer\Settings;
 use ContentOcean\BrokenImageFixer\System_Info;
 
 defined( 'ABSPATH' ) || exit;
@@ -41,6 +42,20 @@ Admin::repair_tools( array( 'filters' => Report::clean_filters( array() ) ) );
 		<p><?php esc_html_e( 'There are no broken images in the results.', 'broken-image-fixer' ); ?></p>
 	<?php endif; ?>
 </div>
+<?php if ( Settings::get( 'external' ) ) : ?>
+	<div class="cobif-card" id="cobif-answers">
+		<h2><?php esc_html_e( 'Answers from other websites', 'broken-image-fixer' ); ?></h2>
+		<?php if ( 'cleared' === $cobif_saved ) : ?>
+			<div class="notice notice-success inline" role="status"><p><?php esc_html_e( 'Done. The next Full or Custom scan asks again.', 'broken-image-fixer' ); ?></p></div>
+		<?php endif; ?>
+		<p><?php esc_html_e( 'Answers are kept so that websites are not asked too often. Clear them if you want the next Full or Custom scan to ask about every image again. The report stays as it is until then.', 'broken-image-fixer' ); ?></p>
+		<form action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>" method="post">
+			<input type="hidden" name="action" value="<?php echo esc_attr( Admin::CLEAR_ACTION ); ?>">
+			<?php wp_nonce_field( Admin::CLEAR_ACTION, '_wpnonce', false ); ?>
+			<button class="button"><?php esc_html_e( 'Clear kept answers', 'broken-image-fixer' ); ?></button>
+		</form>
+	</div>
+<?php endif; ?>
 <div class="cobif-card" id="cobif-ignored">
 	<h2><?php esc_html_e( 'Ignored images', 'broken-image-fixer' ); ?></h2>
 	<?php if ( 'saved' === $cobif_saved ) : ?>

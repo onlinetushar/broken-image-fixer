@@ -8,6 +8,7 @@
 namespace ContentOcean\BrokenImageFixer;
 
 use ContentOcean\BrokenImageFixer\Repositories\Results;
+use ContentOcean\BrokenImageFixer\Validators\External_Validator;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -95,6 +96,7 @@ final class Database {
 		delete_option( Results::SUMMARY_OPTION );
 		delete_option( Display::FLAG );
 		delete_option( Display::MAP );
+		delete_transient( External_Validator::PACE );
 	}
 
 	/**

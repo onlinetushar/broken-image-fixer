@@ -23,6 +23,11 @@ final class Report {
 	const EXTERNAL = 'external';
 
 	/**
+	 * Filter for every kind of place in products.
+	 */
+	const WOOCOMMERCE = 'woocommerce';
+
+	/**
 	 * Lists based on what the administrator did, not on the file's condition.
 	 */
 	const DECISIONS = array( 'ignored', 'fixed', 'hidden' );
@@ -44,10 +49,17 @@ final class Report {
 	 */
 	public static function sources(): array {
 		return array(
-			'content'  => __( 'Image in content', 'broken-image-fixer' ),
-			'css'      => __( 'CSS background in content', 'broken-image-fixer' ),
-			'featured' => __( 'Featured image', 'broken-image-fixer' ),
-			'media'    => __( 'Media Library', 'broken-image-fixer' ),
+			'content'         => __( 'Image in content', 'broken-image-fixer' ),
+			'css'             => __( 'CSS background in content', 'broken-image-fixer' ),
+			'featured'        => __( 'Featured image', 'broken-image-fixer' ),
+			'product_gallery' => __( 'WooCommerce product gallery', 'broken-image-fixer' ),
+			'elementor'       => __( 'Elementor', 'broken-image-fixer' ),
+			'acf'             => __( 'Advanced Custom Fields', 'broken-image-fixer' ),
+			'custom_field'    => __( 'Other custom field', 'broken-image-fixer' ),
+			'media'           => __( 'Media Library', 'broken-image-fixer' ),
+			'theme'           => __( 'Theme settings and styles', 'broken-image-fixer' ),
+			'widget'          => __( 'Widget', 'broken-image-fixer' ),
+			'file'            => __( 'Theme or plugin file', 'broken-image-fixer' ),
 		);
 	}
 
@@ -88,8 +100,8 @@ final class Report {
 		$host = (string) preg_replace( '#^(?:https?:)?//|[/?\#].*$#', '', $host );
 		$by   = $pick( 'by', array_keys( self::search_fields() ) );
 		return array(
-			'problem'   => $pick( 'problem', array_merge( Image_Status::BROKEN, array( Image_Status::UNVERIFIED, self::EXTERNAL ), self::DECISIONS ) ),
-			'source'    => $pick( 'source', array_keys( self::sources() ) ),
+			'problem'   => $pick( 'problem', array_merge( Image_Status::BROKEN, Image_Status::UNCLEAR, array( Image_Status::UNVERIFIED, self::EXTERNAL ), self::DECISIONS ) ),
+			'source'    => $pick( 'source', array_merge( array_keys( self::sources() ), array( self::WOOCOMMERCE ) ) ),
 			'post_type' => sanitize_key( $text( 'post_type' ) ),
 			'domain'    => $host,
 			'from'      => $day( 'from' ),
@@ -166,7 +178,7 @@ final class Report {
 		}
 		$marks = implode( ',', array_fill( 0, count( $ids ), '%d' ) );
 		$found = array();
-		foreach ( $wpdb->get_results( $wpdb->prepare( "SELECT image_id, source_type, COUNT(*) AS total, MIN(object_id) AS example FROM %i WHERE image_id IN ($marks) GROUP BY image_id, source_type", array_merge( array( Database::table( 'occurrences' ) ), $ids ) ) ) as $row ) {
+		foreach ( $wpdb->get_results( $wpdb->prepare( "SELECT image_id, source_type, COUNT(*) AS total, MIN(id) AS example FROM %i WHERE image_id IN ($marks) GROUP BY image_id, source_type", array_merge( array( Database::table( 'occurrences' ) ), $ids ) ) ) as $row ) {
 			$found[ (int) $row->image_id ][ $row->source_type ] = $row;
 		}
 		return $found;
@@ -183,7 +195,7 @@ final class Report {
 	}
 
 	/**
-	 * Reads places in order, with the current title of each item.
+	 * Reads places in order.
 	 *
 	 * @param int $image_id Image ID.
 	 * @param int $limit    Rows.
@@ -192,7 +204,7 @@ final class Report {
 	 */
 	public static function places( int $image_id, int $limit, int $offset = 0 ): array {
 		global $wpdb;
-		return $wpdb->get_results( $wpdb->prepare( 'SELECT o.*, p.post_title, p.post_status FROM (SELECT * FROM %i WHERE image_id = %d ORDER BY id LIMIT %d OFFSET %d) o LEFT JOIN %i p ON p.ID = o.object_id ORDER BY o.id', Database::table( 'occurrences' ), $image_id, $limit, $offset, $wpdb->posts ) );
+		return $wpdb->get_results( $wpdb->prepare( 'SELECT * FROM %i WHERE image_id = %d ORDER BY id LIMIT %d OFFSET %d', Database::table( 'occurrences' ), $image_id, $limit, $offset ) );
 	}
 
 	/**
@@ -216,7 +228,7 @@ final class Report {
 			return array();
 		}
 		$marks = implode( ',', array_fill( 0, count( $image_ids ), '%d' ) );
-		return $wpdb->get_results( $wpdb->prepare( "SELECT o.*, p.post_title FROM (SELECT id, image_id, source_type, post_type, object_id, raw_reference FROM %i WHERE image_id IN ($marks) AND (image_id > %d OR id > %d) ORDER BY image_id, id LIMIT %d) o LEFT JOIN %i p ON p.ID = o.object_id ORDER BY o.image_id, o.id", array_merge( array( Database::table( 'occurrences' ) ), array_values( $image_ids ), array( $after_image, $after_place, $limit, $wpdb->posts ) ) ) );
+		return $wpdb->get_results( $wpdb->prepare( "SELECT o.*, p.post_title, p.post_parent FROM (SELECT id, image_id, source_type, post_type, object_type, object_id, field_key, location_data, raw_reference FROM %i WHERE image_id IN ($marks) AND (image_id > %d OR id > %d) ORDER BY image_id, id LIMIT %d) o LEFT JOIN %i p ON p.ID = o.object_id AND o.object_type IN ('post', 'attachment') ORDER BY o.image_id, o.id", array_merge( array( Database::table( 'occurrences' ) ), array_values( $image_ids ), array( $after_image, $after_place, $limit, $wpdb->posts ) ) ) );
 	}
 
 	/**
@@ -296,16 +308,50 @@ final class Report {
 	}
 
 	/**
-	 * Lists the posts that use an image, leaving out ignored places.
+	 * Lists the items that use an image, leaving out ignored places.
 	 *
-	 * @param int $image_id Image ID.
-	 * @param int $after    Last post handled.
-	 * @param int $limit    Most to return.
+	 * @param int    $image_id    Image ID.
+	 * @param string $object_type post, site or file.
+	 * @param int    $after       Last item handled.
+	 * @param int    $limit       Most to return.
 	 * @return int[]
 	 */
-	public static function posts_using( int $image_id, int $after, int $limit ): array {
+	public static function items_using( int $image_id, string $object_type, int $after, int $limit ): array {
 		global $wpdb;
-		return array_map( 'intval', $wpdb->get_col( $wpdb->prepare( "SELECT DISTINCT object_id FROM %i WHERE image_id = %d AND object_type = 'post' AND ignored = 0 AND object_id > %d ORDER BY object_id LIMIT %d", Database::table( 'occurrences' ), $image_id, $after, $limit ) ) );
+		return array_map( 'intval', $wpdb->get_col( $wpdb->prepare( 'SELECT DISTINCT object_id FROM %i WHERE image_id = %d AND object_type = %s AND ignored = 0 AND object_id > %d ORDER BY object_id LIMIT %d', Database::table( 'occurrences' ), $image_id, $object_type, $after, $limit ) ) );
+	}
+
+	/**
+	 * Reads one place of an image in one item.
+	 *
+	 * @param int    $image_id    Image ID.
+	 * @param string $object_type Object type.
+	 * @param int    $object_id   Object ID.
+	 * @return object|null
+	 */
+	public static function place_in( int $image_id, string $object_type, int $object_id ) {
+		global $wpdb;
+		return $wpdb->get_row( $wpdb->prepare( 'SELECT * FROM %i WHERE image_id = %d AND object_type = %s AND object_id = %d ORDER BY id LIMIT 1', Database::table( 'occurrences' ), $image_id, $object_type, $object_id ) );
+	}
+
+	/**
+	 * Whether the plugin can change at least one use of an image.
+	 *
+	 * @param int $image_id Image ID.
+	 */
+	public static function can_edit( int $image_id ): bool {
+		global $wpdb;
+		return (bool) $wpdb->get_var( $wpdb->prepare( "SELECT id FROM %i WHERE image_id = %d AND object_type IN ('post', 'site') AND repair_support = 'auto' LIMIT 1", Database::table( 'occurrences' ), $image_id ) );
+	}
+
+	/**
+	 * Whether hiding or the placeholder can have any effect, because WordPress shows the image in a place it lets plugins change.
+	 *
+	 * @param int $image_id Image ID.
+	 */
+	public static function can_hide( int $image_id ): bool {
+		global $wpdb;
+		return (bool) $wpdb->get_var( $wpdb->prepare( "SELECT id FROM %i WHERE image_id = %d AND source_type NOT IN ('acf', 'custom_field', 'theme', 'file') LIMIT 1", Database::table( 'occurrences' ), $image_id ) );
 	}
 
 	/**
@@ -346,7 +392,9 @@ final class Report {
 		if ( '' !== $filters['source'] || '' !== $filters['post_type'] ) {
 			$match = 'SELECT 1 FROM %i o WHERE o.image_id = i.id';
 			array_push( $values, $uses );
-			if ( '' !== $filters['source'] ) {
+			if ( self::WOOCOMMERCE === $filters['source'] ) {
+				$match .= " AND o.post_type IN ('product', 'product_variation')";
+			} elseif ( '' !== $filters['source'] ) {
 				$match   .= ' AND o.source_type = %s';
 				$values[] = $filters['source'];
 			}

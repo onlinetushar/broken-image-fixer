@@ -11,7 +11,7 @@ Status words: Planned, In progress, Implemented, Tested, Blocked, Completed
 | 2. Core scanner | Completed |
 | 3. Reporting | Completed |
 | 4. Repair engine | Completed |
-| 5. Advanced integrations | Planned |
+| 5. Advanced integrations | Completed |
 | 6. Automation | Planned |
 | 7. Quality assurance | Planned |
 | 8. Release preparation | Planned |
@@ -43,7 +43,7 @@ Status words: Planned, In progress, Implemented, Tested, Blocked, Completed
 | Speed settings | Tested |
 | Rescan broken images | Tested, in Phase 4 |
 | Incremental scans | Planned, Phase 6 |
-| Checking images on other websites, page builders, widgets, theme files | Planned, Phase 5 |
+| Checking images on other websites, page builders, widgets, theme files | Tested, in Phase 5 |
 
 ## Phase 3 features
 
@@ -57,7 +57,7 @@ Status words: Planned, In progress, Implemented, Tested, Blocked, Completed
 | CSV export of the filtered list, JSON export of a scan summary | Tested |
 | Scan history on the Dashboard | Tested |
 | Settings: scan type selected first, images per page | Tested |
-| WooCommerce and Elementor filters and builder links | Planned, Phase 5 |
+| WooCommerce and Elementor filters and edit links | Tested, in Phase 5 |
 
 ## Phase 4 features
 
@@ -74,6 +74,24 @@ Status words: Planned, In progress, Implemented, Tested, Blocked, Completed
 | Bulk repairs by selection or for a whole filtered list, with pause, resume and stop | Tested |
 | Fix History, undo of a whole repair or single changes, CSV of results, download of original content | Tested |
 | Settings: placeholders, days to keep backups and history | Tested |
-| Repairs in Elementor, WooCommerce, widgets and custom fields | Planned, Phase 5 |
+| Repairs in Elementor, WooCommerce, widgets and ACF fields | Tested, in Phase 5 |
+
+## Phase 5 features
+
+| Feature | Status |
+|---|---|
+| WooCommerce product images, galleries, variations and descriptions | Tested with the real plugin |
+| Elementor images, galleries, carousels, backgrounds, text and new-style images | Tested with the free plugin |
+| Elementor Pro widgets and global classes | Not tested; unknown widgets are listed for manual repair |
+| ACF image, text editor and group fields | Tested with the free plugin |
+| ACF PRO gallery and repeater fields | Tested against the stored format only, not with ACF PRO |
+| Other custom fields: plain image addresses, and field names chosen in Settings | Tested, manual repair only |
+| Logo, header, background, Additional CSS and Site Editor styles | Tested |
+| Block, text, image and gallery widgets | Tested |
+| HTML widget | Implemented, not tried separately |
+| Patterns, templates, template parts and navigation saved in the database | Implemented; patterns tested |
+| Theme files and stylesheets, and plugin stylesheets | Tested, never changed |
+| Optional checks of images on other websites | Tested |
+| Settings: parts to leave out, own image domains, image fields, checks of other websites | Tested |
 
 Test evidence is in [TESTING.md](TESTING.md). Nothing has been published.

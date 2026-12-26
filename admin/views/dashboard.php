@@ -47,7 +47,7 @@ $cobif_types                              = array(
 	'custom' => __( 'Custom scan', 'broken-image-fixer' ),
 );
 $cobif_issues                             = Image_Status::labels();
-$cobif_issues[ Image_Status::UNVERIFIED ] = __( 'Could not be verified, on this site', 'broken-image-fixer' );
+$cobif_issues[ Image_Status::UNVERIFIED ] = __( 'Could not be verified', 'broken-image-fixer' );
 $cobif_issues[ Report::EXTERNAL ]         = __( 'On other websites, not checked', 'broken-image-fixer' );
 $cobif_counts                             = $cobif_sum['statuses'];
 $cobif_counts[ Report::EXTERNAL ]         = $cobif_sum['external'] ?? 0;
@@ -57,7 +57,7 @@ $cobif_cards                              = array(
 	array( __( 'Healthy images', 'broken-image-fixer' ), $cobif_sum['statuses'][ Image_Status::HEALTHY ] ?? 0 ),
 	array( __( 'Broken images', 'broken-image-fixer' ), $cobif_sum['broken'] ),
 	array( __( 'Places showing a broken image', 'broken-image-fixer' ), $cobif_sum['broken_uses'] ),
-	array( __( 'Posts and pages affected', 'broken-image-fixer' ), $cobif_sum['affected'] ),
+	array( __( 'Items affected', 'broken-image-fixer' ), $cobif_sum['affected'] ),
 	array( __( 'Fixed', 'broken-image-fixer' ), $cobif_sum['fixed'] ?? 0 ),
 	array( __( 'Ignored', 'broken-image-fixer' ), $cobif_sum['ignored'] ?? 0 ),
 );
@@ -80,7 +80,7 @@ $cobif_cards                              = array(
 			<?php endforeach; ?>
 		</tbody>
 	</table>
-	<p class="description"><?php esc_html_e( 'The last two rows are not counted as broken.', 'broken-image-fixer' ); ?></p>
+	<p class="description"><?php esc_html_e( 'Rows about answers from other websites, and images that could not be verified, are not counted as broken. Images missing on other websites are.', 'broken-image-fixer' ); ?></p>
 	<div class="cobif-actions">
 		<a class="button button-primary" href="<?php echo esc_url( Admin::url( 'images' ) ); ?>"><?php esc_html_e( 'View broken images', 'broken-image-fixer' ); ?></a>
 		<?php if ( $cobif_sum['broken'] ) : ?>

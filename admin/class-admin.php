@@ -9,6 +9,7 @@ namespace ContentOcean\BrokenImageFixer\Admin;
 
 use ContentOcean\BrokenImageFixer\Database;
 use ContentOcean\BrokenImageFixer\Plugin;
+use ContentOcean\BrokenImageFixer\Repositories\Results;
 use ContentOcean\BrokenImageFixer\Rest_Controller;
 use ContentOcean\BrokenImageFixer\System_Info;
 
@@ -21,6 +22,7 @@ final class Admin {
 
 	const SLUG            = 'broken-image-fixer';
 	const DOWNLOAD_ACTION = 'cobif_download_diagnostics';
+	const CLEAR_ACTION    = 'cobif_clear_answers';
 
 	/**
 	 * Registers hooks.
@@ -29,6 +31,7 @@ final class Admin {
 		add_action( 'admin_menu', array( $this, 'add_menu' ) );
 		add_action( 'admin_enqueue_scripts', array( $this, 'enqueue' ) );
 		add_action( 'admin_post_' . self::DOWNLOAD_ACTION, array( $this, 'download_diagnostics' ) );
+		add_action( 'admin_post_' . self::CLEAR_ACTION, array( $this, 'clear_answers' ) );
 		Exporter::register();
 		Ignore_Form::register();
 	}
@@ -196,6 +199,19 @@ final class Admin {
 			<?php esc_html_e( 'The plugin could not create its database tables. Ask your host to allow the WordPress database user to create tables, then reload this page to try again.', 'broken-image-fixer' ); ?>
 		</p></div>
 		<?php
+	}
+
+	/**
+	 * Forgets when other websites were asked, and returns to Tools.
+	 */
+	public function clear_answers(): void {
+		if ( ! current_user_can( Plugin::CAPABILITY ) ) {
+			wp_die( esc_html__( 'You are not allowed to do this.', 'broken-image-fixer' ), '', array( 'response' => 403 ) );
+		}
+		check_admin_referer( self::CLEAR_ACTION );
+		Results::expire_external();
+		wp_safe_redirect( add_query_arg( 'ignore', 'cleared', self::url( 'tools' ) ) . '#cobif-answers' );
+		exit;
 	}
 
 	/**

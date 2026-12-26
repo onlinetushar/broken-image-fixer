@@ -31,7 +31,16 @@ final class Settings {
 		'per_page'      => array( 10, 100 ),
 		'backup_days'   => array( 7, 365 ),
 		'log_days'      => array( 30, 730 ),
+		'ext_timeout'   => array( 1, 15 ),
+		'ext_parallel'  => array( 1, 5 ),
+		'ext_rate'      => array( 1, 300 ),
+		'ext_days'      => array( 1, 90 ),
 	);
+
+	/**
+	 * Most entries in each list.
+	 */
+	const MAX_LIST = 100;
 
 	/**
 	 * Default values.
@@ -49,6 +58,16 @@ final class Settings {
 			'placeholder_featured_id'  => 0,
 			'backup_days'              => 90,
 			'log_days'                 => 180,
+			'skip_types'               => array(),
+			'skip_sources'             => array(),
+			'image_fields'             => array(),
+			'local_hosts'              => array(),
+			'external'                 => false,
+			'ext_timeout'              => 5,
+			'ext_parallel'             => 2,
+			'ext_rate'                 => 60,
+			'ext_days'                 => 7,
+			'ext_skip'                 => array(),
 			'remove_data_on_uninstall' => false,
 		);
 	}
@@ -106,8 +125,50 @@ final class Settings {
 			$id            = absint( $input[ $key ] ?? 0 );
 			$clean[ $key ] = $id && wp_attachment_is_image( $id ) ? $id : 0;
 		}
+		$clean['skip_types']   = array_values( array_intersect( array_keys( Scan_Options::post_types() ), array_filter( (array) ( $input['skip_types'] ?? array() ), 'is_string' ) ) );
+		$clean['skip_sources'] = array_values( array_intersect( Scan_Options::SOURCES, array_filter( (array) ( $input['skip_sources'] ?? array() ), 'is_string' ) ) );
+		$clean['image_fields'] = self::lines(
+			$input['image_fields'] ?? '',
+			static function ( $name ) {
+				return strlen( $name ) <= 191 ? $name : '';
+			}
+		);
+		$clean['local_hosts']  = self::lines( $input['local_hosts'] ?? '', array( self::class, 'host' ) );
+		$clean['ext_skip']     = self::lines( $input['ext_skip'] ?? '', array( self::class, 'host' ) );
+		$clean['external']     = ! empty( $input['external'] );
+
 		$clean['log_days']                 = max( $clean['log_days'], $clean['backup_days'] ); // Undo needs the log.
 		$clean['remove_data_on_uninstall'] = ! empty( $input['remove_data_on_uninstall'] );
 		return $clean;
+	}
+
+	/**
+	 * Reads a list with one entry per line.
+	 *
+	 * @param mixed    $value Text, or a list that was saved before.
+	 * @param callable $check Returns the cleaned entry, or empty.
+	 * @return string[]
+	 */
+	private static function lines( $value, callable $check ): array {
+		$lines = is_array( $value ) ? $value : preg_split( '/[\r\n,]+/', is_string( $value ) ? $value : '' );
+		$found = array();
+		foreach ( $lines as $line ) {
+			$line = is_string( $line ) ? call_user_func( $check, sanitize_text_field( $line ) ) : '';
+			if ( '' !== $line ) {
+				$found[] = $line;
+			}
+		}
+		return array_slice( array_values( array_unique( $found ) ), 0, self::MAX_LIST );
+	}
+
+	/**
+	 * Reads a domain, also from a full address.
+	 *
+	 * @param string $value Domain or address.
+	 * @return string Empty when it is not one.
+	 */
+	public static function host( string $value ): string {
+		$host = strtolower( (string) preg_replace( '#^(?:https?:)?//|[/?\#].*$#i', '', trim( $value ) ) );
+		return preg_match( '/^(?=.{1,191}$)(?:[^\s.:@"\'<>]+\.)*[^\s.:@"\'<>]+(?::\d{1,5})?$/u', $host ) ? $host : '';
 	}
 }

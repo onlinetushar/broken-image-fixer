@@ -18,7 +18,7 @@
 
 	function item( place ) {
 		const node = document.createElement( 'li' );
-		const about = [ place.type, place.status, place.source + ( place.size ? ' (' + place.size + ')' : '' ) ].filter( Boolean ).join( ' · ' );
+		const about = [ place.type, place.status, place.source + ( place.detail ? ' (' + place.detail + ')' : '' ) ].filter( Boolean ).join( ' · ' );
 		const title = document.createElement( 'strong' );
 		title.textContent = place.title;
 		node.append( title, ' ' + about + ' ' );

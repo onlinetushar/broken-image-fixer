@@ -195,7 +195,7 @@ $cobif_can_pick  = $cobif_finished && ! $cobif_is_undo && in_array( true, array_
 							$cobif_links = array(
 								array( $cobif_change['edit'], __( 'Edit', 'broken-image-fixer' ) ),
 								array( $cobif_change['view'], __( 'View', 'broken-image-fixer' ) ),
-								array( $cobif_change['is_code'] ? $cobif_originals[ $cobif_change['object'] ] ?? '' : '', __( 'Download original content', 'broken-image-fixer' ) ),
+								array( $cobif_originals[ $cobif_change['id'] ] ?? '', __( 'Download original content', 'broken-image-fixer' ) ),
 							);
 							foreach ( $cobif_links as $cobif_link ) :
 								if ( $cobif_link[0] ) :
