@@ -50,7 +50,7 @@ final class Content_Source {
 	 * @param array    $config   Scan configuration.
 	 * @param int      $scan_id  Scan ID.
 	 * @param int[]    $ids      Post IDs.
-	 * @return array{found: int, checked: int, broken: int}
+	 * @return array{found: int, checked: int, broken: int, keys: string[]}
 	 * @throws Scan_Error When the database fails.
 	 */
 	public static function scan( Recorder $recorder, array $config, int $scan_id, array $ids ): array {
@@ -110,21 +110,10 @@ final class Content_Source {
 			throw new Scan_Error( 'database' );
 		}
 		$references = array();
-		$bases      = array();
 		$library    = array();
 		foreach ( $found as $item ) {
 			$attachment = $attachments[ $item['attachment'] ] ?? null;
-			if ( '' !== $item['url'] ) {
-				$base = '';
-				if ( ! preg_match( '#^\s*(?:[a-z][a-z0-9+.\-]*:|/|\#)#i', $item['url'] ) ) {
-					// Rare. The browser starts from the page's own address, so that address is needed.
-					$bases[ $item['post'] ] = $bases[ $item['post'] ] ?? (string) get_permalink( $item['post'] );
-					$base                   = $bases[ $item['post'] ];
-				}
-				$image = $recorder->resolver->resolve( $item['url'], $base );
-			} else {
-				$image = $attachment ? $recorder->attachment_image( $attachment ) : $recorder->resolver->from_attachment_id( $item['attachment'] );
-			}
+			$image      = $recorder->reference_image( $item, $attachment, $item['post'] );
 			if ( ! $image ) {
 				continue;
 			}
@@ -154,6 +143,10 @@ final class Content_Source {
 		}
 
 		$counts = $recorder->record( $scan_id, $references );
+		if ( $recorder->is_refresh ) {
+			Results::remove_except( 'post', $ids, $sources, $counts['keys'] );
+			return $counts;
+		}
 		Results::remove_unseen( 'post', $ids, $sources, $scan_id );
 		if ( $library ) {
 			Results::remove_unseen( 'attachment', array_keys( $library ), array( 'media' ), $scan_id );

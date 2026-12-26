@@ -9,6 +9,7 @@ namespace ContentOcean\BrokenImageFixer\Admin;
 
 use ContentOcean\BrokenImageFixer\Database;
 use ContentOcean\BrokenImageFixer\Plugin;
+use ContentOcean\BrokenImageFixer\Rest_Controller;
 use ContentOcean\BrokenImageFixer\System_Info;
 
 defined( 'ABSPATH' ) || exit;
@@ -29,6 +30,7 @@ final class Admin {
 		add_action( 'admin_enqueue_scripts', array( $this, 'enqueue' ) );
 		add_action( 'admin_post_' . self::DOWNLOAD_ACTION, array( $this, 'download_diagnostics' ) );
 		Exporter::register();
+		Ignore_Form::register();
 	}
 
 	/**
@@ -41,6 +43,7 @@ final class Admin {
 			'dashboard' => __( 'Dashboard', 'broken-image-fixer' ),
 			'scan'      => __( 'Scan', 'broken-image-fixer' ),
 			'images'    => __( 'Broken Images', 'broken-image-fixer' ),
+			'history'   => __( 'Fix History', 'broken-image-fixer' ),
 			'settings'  => __( 'Settings', 'broken-image-fixer' ),
 			'tools'     => __( 'Tools', 'broken-image-fixer' ),
 		);
@@ -59,6 +62,15 @@ final class Admin {
 			),
 			admin_url( 'upload.php' )
 		);
+	}
+
+	/**
+	 * Builds a link to one repair.
+	 *
+	 * @param int $id Batch ID.
+	 */
+	public static function batch_url( int $id ): string {
+		return add_query_arg( 'repair', $id, self::url( 'history' ) );
 	}
 
 	/**
@@ -93,9 +105,52 @@ final class Admin {
 			wp_enqueue_style( 'cobif-admin', plugins_url( 'admin/css/admin.css', COBIF_FILE ), array(), COBIF_VERSION );
 			wp_register_script( 'cobif-scan', plugins_url( 'admin/js/scan.js', COBIF_FILE ), array( 'wp-api-fetch', 'wp-i18n' ), COBIF_VERSION, true );
 			wp_register_script( 'cobif-report', plugins_url( 'admin/js/report.js', COBIF_FILE ), array( 'wp-api-fetch', 'wp-i18n' ), COBIF_VERSION, true );
+			wp_register_script( 'cobif-repair', plugins_url( 'admin/js/repair.js', COBIF_FILE ), array( 'wp-api-fetch', 'wp-i18n' ), COBIF_VERSION, true );
+			wp_set_script_translations( 'cobif-repair', 'broken-image-fixer' );
 			wp_set_script_translations( 'cobif-scan', 'broken-image-fixer' );
 			wp_set_script_translations( 'cobif-report', 'broken-image-fixer' );
 		}
+	}
+
+	/**
+	 * Loads what the repair buttons need, and prints the place for their messages.
+	 *
+	 * @param array $data  Extra values for the script.
+	 * @param bool  $media Whether an image can be chosen on this screen.
+	 */
+	public static function repair_tools( array $data = array(), bool $media = false ): void {
+		if ( $media ) {
+			wp_enqueue_media();
+		}
+		wp_enqueue_script( 'cobif-repair' );
+		wp_add_inline_script( 'cobif-repair', 'window.cobifRepair = ' . wp_json_encode( $data + array( 'root' => Rest_Controller::SPACE ), JSON_HEX_TAG | JSON_HEX_AMP ) . ';', 'before' );
+		?>
+		<noscript><div class="notice notice-error inline"><p><?php esc_html_e( 'Repairs need JavaScript. Please turn it on in your browser.', 'broken-image-fixer' ); ?></p></div></noscript>
+		<div id="cobif-message" class="notice notice-error inline" role="alert" hidden><p></p></div>
+		<?php
+	}
+
+	/**
+	 * Prints page links.
+	 *
+	 * @param string $url   Address of the first page.
+	 * @param int    $page  Current page.
+	 * @param int    $pages Number of pages.
+	 * @param string $label Name for screen readers.
+	 */
+	public static function print_pages( string $url, int $page, int $pages, string $label ): void {
+		if ( $pages < 2 ) {
+			return;
+		}
+		$links = paginate_links(
+			array(
+				'base'    => add_query_arg( 'paged', '%#%', $url ),
+				'format'  => '',
+				'current' => $page,
+				'total'   => $pages,
+			)
+		);
+		echo '<nav class="cobif-pages" aria-label="' . esc_attr( $label ) . '">' . wp_kses_post( (string) $links ) . '</nav>';
 	}
 
 	/**

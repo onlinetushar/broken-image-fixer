@@ -10,7 +10,7 @@
 $cobif_errors = array();
 set_error_handler(
 	static function ( $type, $message, $file, $line ) use ( &$cobif_errors ) {
-		if ( false !== strpos( $file, 'broken-image-fixer' ) ) {
+		if ( ( error_reporting() & $type ) && false !== strpos( $file, 'broken-image-fixer' ) ) { // phpcs:ignore WordPress.PHP.DiscouragedPHPFunctions -- Only reads it, to leave out messages silenced on purpose.
 			$cobif_errors[] = "$message in " . basename( $file ) . ":$line";
 		}
 		return false;
@@ -36,7 +36,7 @@ try {
 	$cobif_out['activated']         = null === activate_plugin( $cobif_plugin );
 	$cobif_out['tables_created']    = array() === $cobif_db::missing_tables();
 	$cobif_out['content_unchanged'] = md5( wp_json_encode( $wpdb->get_results( "SELECT * FROM $wpdb->posts" ) ) ) === $cobif_posts;
-	foreach ( array( 'dashboard', 'scan', 'images', 'settings', 'tools' ) as $cobif_tab ) {
+	foreach ( array( 'dashboard', 'scan', 'images', 'history', 'settings', 'tools' ) as $cobif_tab ) {
 		$_GET['tab'] = $cobif_tab;
 		ob_start();
 		( new $cobif_admin() )->render();
@@ -72,11 +72,59 @@ try {
 	\ContentOcean\BrokenImageFixer\Admin\Exporter::write_csv( $cobif_stream, $cobif_report::clean_filters( array() ) );
 	rewind( $cobif_stream );
 	$cobif_out['csv_lines'] = 2 === substr_count( stream_get_contents( $cobif_stream ), "\n" );
+
+	// Repairs and undo, with real files.
+	$cobif_repair = '\ContentOcean\BrokenImageFixer\Repairs\Repair_Runner';
+	$cobif_batch  = '\ContentOcean\BrokenImageFixer\Repositories\Batches';
+	$cobif_do     = static function ( $action, $input ) use ( $cobif_repair, $cobif_batch ) {
+		$id = $cobif_repair::create( $action, $input );
+		if ( is_wp_error( $id ) ) {
+			throw new Exception( esc_html( $action . ': ' . $id->get_error_message() ) );
+		}
+		$cobif_repair::run( $id, 5 );
+		$cobif_repair::approve( $id, $cobif_batch::get( $id )['plan_hash'] );
+		$cobif_repair::run( $id, 5 );
+		return $cobif_batch::get( $id );
+	};
+	$cobif_dir    = wp_upload_dir();
+	$cobif_file   = $cobif_dir['path'] . '/new.png';
+	imagepng( imagecreatetruecolor( 900, 600 ), $cobif_file );
+	$cobif_new = wp_insert_attachment( array( 'post_title' => 'new', 'post_mime_type' => 'image/png', 'post_status' => 'inherit' ), $cobif_file ); // phpcs:ignore WordPress.Arrays
+	wp_update_attachment_metadata( $cobif_new, wp_generate_attachment_metadata( $cobif_new, $cobif_file ) );
+	$cobif_block = "<!-- wp:image {\"id\":5} -->\n<figure class=\"wp-block-image\"><img src=\"/wp-content/uploads/2024/01/gone.jpg\" alt=\"\" class=\"wp-image-5\"/></figure>\n<!-- /wp:image -->";
+	$cobif_post  = wp_insert_post( wp_slash( array( 'post_title' => 'Block', 'post_status' => 'publish', 'post_content' => $cobif_block ) ) ); // phpcs:ignore WordPress.Arrays
+	$cobif_rows  = static function () use ( $wpdb ) {
+		return $wpdb->get_results( "SELECT * FROM $wpdb->posts WHERE post_type = 'post' ORDER BY ID" );
+	};
+	$cobif_scan  = static function () use ( $cobif_runner ) {
+		$cobif_runner::start( 'full' );
+		for ( $i = 0; $i < 20; $i++ ) {
+			$cobif_runner::run( 5 );
+		}
+	};
+	$cobif_scan();
+	$cobif_before = $cobif_rows();
+	foreach ( array( 'replace' => array( 'replacement' => $cobif_new ), 'remove' => array() ) as $cobif_name => $cobif_input ) { // phpcs:ignore WordPress.Arrays
+		$cobif_done                          = $cobif_do( $cobif_name, $cobif_input + array( 'filters' => array( 's' => 'gone' ) ) );
+		$cobif_text                          = get_post( $cobif_post )->post_content;
+		$cobif_out[ $cobif_name ]            = 2 === $cobif_done['succeeded'] && ( 'remove' === $cobif_name ? '' === $cobif_text : false !== strpos( $cobif_text, '{"id":' . $cobif_new . '}' ) && false !== strpos( $cobif_text, 'new.png' ) );
+		$cobif_done                          = $cobif_do( 'undo', array( 'batch' => $cobif_done['id'] ) );
+		$cobif_out[ "{$cobif_name}_undone" ] = 2 === $cobif_done['succeeded'] && $cobif_rows() == $cobif_before; // phpcs:ignore Universal.Operators.StrictComparisons -- Compares row objects.
+	}
+	$cobif_thumb = image_get_intermediate_size( $cobif_new, 'medium' );
+	$cobif_thumb = $cobif_dir['basedir'] . '/' . $cobif_thumb['path'];
+	unlink( $cobif_thumb );
+	$cobif_scan();
+	$cobif_do( 'regenerate', array( 'filters' => array( 'problem' => 'missing_thumbnail' ) ) );
+	$cobif_out['thumbnail_rebuilt'] = 300 === getimagesize( $cobif_thumb )[0];
+	$cobif_do( 'hide', array( 'filters' => array( 's' => 'gone' ) ) );
+	$cobif_shown         = \ContentOcean\BrokenImageFixer\Display::filter( $cobif_block );
+	$cobif_out['hidden'] = false === strpos( $cobif_shown, 'gone.jpg' ) && false !== strpos( $cobif_shown, 'display:none' );
 	deactivate_plugins( $cobif_plugin );
 	$cobif_out['data_kept_when_off'] = array() === $cobif_db::missing_tables();
 	update_option( 'cobif_settings', array( 'remove_data_on_uninstall' => true ) );
 	$cobif_out['deleted']      = true === delete_plugins( array( $cobif_plugin ) );
-	$cobif_out['data_removed'] = $cobif_db::TABLES === $cobif_db::missing_tables() && false === get_option( 'cobif_settings' );
+	$cobif_out['data_removed'] = $cobif_db::TABLES === $cobif_db::missing_tables() && false === get_option( 'cobif_settings' ) && false === get_option( 'cobif_display_map' ) && false === get_option( 'cobif_summary' );
 } catch ( Throwable $cobif_e ) {
 	$cobif_errors[] = get_class( $cobif_e ) . ': ' . $cobif_e->getMessage();
 }

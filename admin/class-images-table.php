@@ -7,6 +7,7 @@
 
 namespace ContentOcean\BrokenImageFixer\Admin;
 
+use ContentOcean\BrokenImageFixer\Repairs\Repair_Text;
 use ContentOcean\BrokenImageFixer\Repositories\Report;
 use ContentOcean\BrokenImageFixer\Scanner\Attachments;
 use ContentOcean\BrokenImageFixer\Scanner\Image_Status;
@@ -66,6 +67,7 @@ final class Images_Table extends \WP_List_Table {
 	 */
 	public function get_columns() {
 		return array(
+			'cb'         => '<input type="checkbox">',
 			'filename'   => __( 'Image', 'broken-image-fixer' ),
 			'problem'    => __( 'Problem', 'broken-image-fixer' ),
 			'source'     => __( 'Found in', 'broken-image-fixer' ),
@@ -85,6 +87,35 @@ final class Images_Table extends \WP_List_Table {
 			'uses'     => array( 'uses', true ),
 			'checked'  => array( 'checked', true ),
 		);
+	}
+
+	/**
+	 * Actions for selected images.
+	 */
+	protected function get_bulk_actions() {
+		$wanted = array(
+			'ignored' => array( 'unignore', 'recheck' ),
+			'fixed'   => array( 'recheck' ),
+			'hidden'  => array( 'show', 'recheck' ),
+		)[ $this->filters['problem'] ] ?? array( 'replace', 'remove', 'regenerate', 'hide', 'placeholder', 'ignore', 'recheck' );
+		if ( ! Settings::get( 'placeholder_id' ) ) {
+			$wanted = array_diff( $wanted, array( 'placeholder' ) );
+		}
+		$found = array();
+		foreach ( $wanted as $action ) {
+			$found[ $action ] = Repair_Text::action( $action );
+		}
+		return $found;
+	}
+
+	/**
+	 * Box to select an image.
+	 *
+	 * @param object $item Image row.
+	 */
+	protected function column_cb( $item ) {
+		/* translators: %s: file name. */
+		return sprintf( '<input type="checkbox" class="cobif-select" value="%d" aria-label="%s">', (int) $item->id, esc_attr( sprintf( __( 'Select %s', 'broken-image-fixer' ), self::name( $item ) ) ) );
 	}
 
 	/**
@@ -134,11 +165,12 @@ final class Images_Table extends \WP_List_Table {
 		$id      = (int) $item->id;
 		$name    = self::name( $item );
 		$actions = array(
+			'fix'    => sprintf( '<a href="%s">%s<span class="screen-reader-text"> %s</span></a>', esc_url( self::details_url( $id ) ), esc_html__( 'Fix', 'broken-image-fixer' ), esc_html( $name ) ),
 			'places' => sprintf( '<a href="%s" data-cobif-places="%d" aria-expanded="false">%s<span class="screen-reader-text"> %s</span></a>', esc_url( self::details_url( $id ) ), $id, esc_html__( 'Show places', 'broken-image-fixer' ), esc_html( $name ) ),
 		);
 		$edit    = $item->attachment_id ? get_edit_post_link( (int) $item->attachment_id ) : '';
 		if ( $edit ) {
-			$actions['attachment'] = sprintf( '<a href="%s">%s<span class="screen-reader-text"> %s</span></a>', esc_url( $edit ), esc_html__( 'Edit in Media Library', 'broken-image-fixer' ), esc_html( $name ) );
+			$actions['library'] = sprintf( '<a href="%s">%s<span class="screen-reader-text"> %s</span></a>', esc_url( $edit ), esc_html__( 'Edit in Media Library', 'broken-image-fixer' ), esc_html( $name ) );
 		}
 
 		$preview = isset( $this->previews[ $id ] )
@@ -243,11 +275,12 @@ final class Images_Table extends \WP_List_Table {
 	 */
 	public static function problem_html( $item ): string {
 		$broken = in_array( $item->check_status, Image_Status::BROKEN, true );
+		$works  = Image_Status::HEALTHY === $item->check_status;
 		$reason = Image_Status::reason( $item->detail );
 		return sprintf(
 			'<span class="cobif-problem %s"><span class="dashicons dashicons-%s" aria-hidden="true"></span> %s</span>%s',
-			$broken ? 'is-broken' : 'is-unsure',
-			$broken ? 'warning' : 'editor-help',
+			$broken ? 'is-broken' : ( $works ? 'is-healthy' : 'is-unsure' ),
+			$broken ? 'warning' : ( $works ? 'yes-alt' : 'editor-help' ),
 			esc_html( Image_Status::label( $item->check_status ) ),
 			$reason ? '<br><span class="description">' . esc_html( $reason ) . '</span>' : ''
 		);

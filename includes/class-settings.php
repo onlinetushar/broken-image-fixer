@@ -29,6 +29,8 @@ final class Settings {
 		'media_batch'   => array( 5, 500 ),
 		'batch_seconds' => array( 2, 20 ),
 		'per_page'      => array( 10, 100 ),
+		'backup_days'   => array( 7, 365 ),
+		'log_days'      => array( 30, 730 ),
 	);
 
 	/**
@@ -43,6 +45,10 @@ final class Settings {
 			'content_batch'            => 25,
 			'media_batch'              => 50,
 			'batch_seconds'            => 8,
+			'placeholder_id'           => 0,
+			'placeholder_featured_id'  => 0,
+			'backup_days'              => 90,
+			'log_days'                 => 180,
 			'remove_data_on_uninstall' => false,
 		);
 	}
@@ -96,6 +102,11 @@ final class Settings {
 		if ( in_array( $input['default_scan'] ?? '', Scan_Options::TYPES, true ) ) {
 			$clean['default_scan'] = $input['default_scan'];
 		}
+		foreach ( array( 'placeholder_id', 'placeholder_featured_id' ) as $key ) {
+			$id            = absint( $input[ $key ] ?? 0 );
+			$clean[ $key ] = $id && wp_attachment_is_image( $id ) ? $id : 0;
+		}
+		$clean['log_days']                 = max( $clean['log_days'], $clean['backup_days'] ); // Undo needs the log.
 		$clean['remove_data_on_uninstall'] = ! empty( $input['remove_data_on_uninstall'] );
 		return $clean;
 	}

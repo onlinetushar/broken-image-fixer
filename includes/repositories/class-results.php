@@ -24,6 +24,7 @@ defined( 'ABSPATH' ) || exit;
 final class Results {
 
 	const ROWS_PER_QUERY = 200;
+	const SUMMARY_OPTION = 'cobif_summary';
 
 	/**
 	 * Finds stored images.
@@ -76,9 +77,9 @@ final class Results {
 	public static function save_occurrences( array $rows ): void {
 		self::upsert(
 			'occurrences',
-			'(occurrence_hash, image_id, last_scan_id, source_type, object_type, object_id, post_type, field_key, location_data, raw_reference, content_hash, repair_support)',
-			'(%s, %d, %d, %s, %s, %d, %s, %s, %s, %s, %s, %s)',
-			'image_id = VALUES(image_id), last_scan_id = VALUES(last_scan_id), post_type = VALUES(post_type), raw_reference = VALUES(raw_reference), content_hash = VALUES(content_hash), repair_support = VALUES(repair_support)',
+			'(occurrence_hash, image_id, last_scan_id, source_type, object_type, object_id, post_type, field_key, location_data, raw_reference, content_hash, repair_support, ignored)',
+			'(%s, %d, %d, %s, %s, %d, %s, %s, %s, %s, %s, %s, %d)',
+			'image_id = VALUES(image_id), last_scan_id = VALUES(last_scan_id), post_type = VALUES(post_type), raw_reference = VALUES(raw_reference), content_hash = VALUES(content_hash), repair_support = VALUES(repair_support), ignored = VALUES(ignored)',
 			$rows
 		);
 	}
@@ -100,6 +101,159 @@ final class Results {
 			self::check_read();
 			self::delete_occurrences( $old );
 		}
+	}
+
+	/**
+	 * Removes uses that are gone from items read again after a repair.
+	 *
+	 * @param string   $object_type Object type.
+	 * @param int[]    $ids         Objects read in full.
+	 * @param string[] $sources     Sources read.
+	 * @param string[] $keys        Hashes of the uses that remain.
+	 */
+	public static function remove_except( string $object_type, array $ids, array $sources, array $keys ): void {
+		global $wpdb;
+		$id_marks     = implode( ',', array_fill( 0, count( $ids ), '%d' ) );
+		$source_marks = implode( ',', array_fill( 0, count( $sources ), '%s' ) );
+		$rows         = $wpdb->get_results( $wpdb->prepare( "SELECT id, occurrence_hash FROM %i WHERE object_type = %s AND object_id IN ($id_marks) AND source_type IN ($source_marks)", array_merge( array( Database::table( 'occurrences' ), $object_type ), $ids, $sources ) ) );
+		self::check_read();
+		$keep = array_flip( $keys );
+		$gone = array();
+		foreach ( $rows as $row ) {
+			if ( ! isset( $keep[ $row->occurrence_hash ] ) ) {
+				$gone[] = $row->id;
+			}
+		}
+		self::delete_occurrences( $gone );
+	}
+
+	/**
+	 * Lists images used by an item.
+	 *
+	 * @param string $object_type Object type.
+	 * @param int    $object_id   Object ID.
+	 * @return int[]
+	 */
+	public static function images_in( string $object_type, int $object_id ): array {
+		global $wpdb;
+		return array_map( 'intval', $wpdb->get_col( $wpdb->prepare( 'SELECT DISTINCT image_id FROM %i WHERE object_type = %s AND object_id = %d', Database::table( 'occurrences' ), $object_type, $object_id ) ) );
+	}
+
+	/**
+	 * Updates stored check results.
+	 *
+	 * @param int    $id         Image ID.
+	 * @param array  $row        Row from Recorder::image_row().
+	 * @param string $resolution New resolution.
+	 */
+	public static function save_check( int $id, array $row, string $resolution ): void {
+		global $wpdb;
+		$wpdb->update(
+			Database::table( 'images' ),
+			array(
+				'check_status'  => $row['status'],
+				'detail'        => $row['detail'],
+				'attachment_id' => $row['attachment'],
+				'resolution'    => $resolution,
+				'last_checked'  => gmdate( 'Y-m-d H:i:s' ),
+			),
+			array( 'id' => $id )
+		);
+	}
+
+	/**
+	 * Changes one decision column of an image.
+	 *
+	 * @param int    $id     Image ID.
+	 * @param string $column resolution or display_mode.
+	 * @param string $value  New value.
+	 */
+	public static function set_choice( int $id, string $column, string $value ): void {
+		global $wpdb;
+		if ( in_array( $column, array( 'resolution', 'display_mode' ), true ) ) {
+			$wpdb->update( Database::table( 'images' ), array( $column => $value ), array( 'id' => $id ) );
+		}
+	}
+
+	/**
+	 * Marks every use of an image in one field of an item as ignored, or not.
+	 *
+	 * @param object $place   Place row.
+	 * @param bool   $ignored Whether to ignore.
+	 */
+	public static function set_place_ignored( $place, bool $ignored ): void {
+		global $wpdb;
+		$wpdb->query( $wpdb->prepare( 'UPDATE %i SET ignored = %d WHERE object_type = %s AND object_id = %d AND field_key = %s AND image_id = %d', Database::table( 'occurrences' ), $ignored ? 1 : 0, $place->object_type, $place->object_id, $place->field_key, $place->image_id ) );
+		self::count_uses_of( array( (int) $place->image_id ) );
+	}
+
+	/**
+	 * Brings the saved use counts of some images up to date.
+	 *
+	 * @param int[] $ids Image IDs.
+	 */
+	public static function count_uses_of( array $ids ): void {
+		foreach ( array_unique( $ids ) as $id ) {
+			self::count_uses( $id - 1, $id );
+		}
+	}
+
+	/**
+	 * Counts the uses of each image in one item, leaving out ignored places.
+	 *
+	 * @param string $object_type Object type.
+	 * @param int    $object_id   Object ID.
+	 * @return array<int, int> Uses by image ID. Zero when every place is ignored.
+	 */
+	public static function uses_in( string $object_type, int $object_id ): array {
+		global $wpdb;
+		$found = array();
+		foreach ( $wpdb->get_results( $wpdb->prepare( 'SELECT image_id, SUM(ignored = 0) AS total FROM %i WHERE object_type = %s AND object_id = %d GROUP BY image_id', Database::table( 'occurrences' ), $object_type, $object_id ) ) as $row ) {
+			$found[ (int) $row->image_id ] = (int) $row->total;
+		}
+		return $found;
+	}
+
+	/**
+	 * Updates totals and marks images as fixed, or open again, after one item changed.
+	 *
+	 * Only the difference is added, because counting every use of a logo after each post would be very slow.
+	 *
+	 * @param array<int, int> $before From uses_in(), before the change.
+	 * @param array<int, int> $after  From uses_in(), after the change.
+	 */
+	public static function settle( array $before, array $after ): void {
+		global $wpdb;
+		$images = Database::table( 'images' );
+		$uses   = Database::table( 'occurrences' );
+		$ids    = array();
+		foreach ( array_keys( $before + $after ) as $id ) {
+			$old = $before[ $id ] ?? 0;
+			$new = $after[ $id ] ?? 0;
+			if ( $old === $new && isset( $before[ $id ], $after[ $id ] ) ) {
+				continue;
+			}
+			$ids[] = $id;
+			$wpdb->query( $wpdb->prepare( 'UPDATE %i SET occurrence_count = GREATEST(0, CAST(occurrence_count AS SIGNED) + %d), content_count = GREATEST(0, CAST(content_count AS SIGNED) + %d) WHERE id = %d', $images, $new - $old, ( $new ? 1 : 0 ) - ( $old ? 1 : 0 ), $id ) );
+		}
+		if ( ! $ids ) {
+			return;
+		}
+		$marks = implode( ',', array_fill( 0, count( $ids ), '%d' ) );
+		// Counting a few uses is quick, and corrects any difference left by an interrupted worker.
+		self::count_uses_of( array_map( 'intval', $wpdb->get_col( $wpdb->prepare( "SELECT id FROM %i WHERE id IN ($marks) AND occurrence_count < 50", array_merge( array( $images ), $ids ) ) ) ) );
+		$wpdb->query( $wpdb->prepare( "UPDATE %i SET resolution = 'fixed' WHERE id IN ($marks) AND resolution = 'open' AND check_status <> %s AND occurrence_count = 0 AND NOT EXISTS (SELECT 1 FROM %i WHERE %i.image_id = %i.id)", array_merge( array( $images ), $ids, array( Image_Status::HEALTHY, $uses, $uses, $images ) ) ) );
+		$wpdb->query( $wpdb->prepare( "UPDATE %i SET resolution = 'open' WHERE id IN ($marks) AND resolution = 'fixed' AND check_status <> %s AND occurrence_count > 0", array_merge( array( $images ), $ids, array( Image_Status::HEALTHY ) ) ) );
+	}
+
+
+	/**
+	 * Works out the dashboard figures again and saves them.
+	 */
+	public static function refresh_summary(): array {
+		$summary = self::summary();
+		update_option( self::SUMMARY_OPTION, $summary, false );
+		return $summary;
 	}
 
 	/**
@@ -163,6 +317,7 @@ final class Results {
 
 	/**
 	 * Saves how often each image in a group is used. Media Library records are not uses in content.
+	 * Ignored places are left out, so an image ignored everywhere leaves the report.
 	 *
 	 * @param int $after First image ID, exclusive.
 	 * @param int $end   Last image ID, inclusive.
@@ -171,7 +326,7 @@ final class Results {
 		global $wpdb;
 		$images = Database::table( 'images' );
 		$uses   = Database::table( 'occurrences' );
-		$wpdb->query( $wpdb->prepare( "UPDATE %i SET occurrence_count = (SELECT COUNT(*) FROM %i WHERE %i.image_id = %i.id), content_count = (SELECT COUNT(DISTINCT object_id) FROM %i WHERE %i.image_id = %i.id AND source_type <> 'media') WHERE id > %d AND id <= %d", $images, $uses, $uses, $images, $uses, $uses, $images, $after, $end ) );
+		$wpdb->query( $wpdb->prepare( "UPDATE %i SET occurrence_count = (SELECT COUNT(*) FROM %i WHERE %i.image_id = %i.id AND ignored = 0), content_count = (SELECT COUNT(DISTINCT object_id) FROM %i WHERE %i.image_id = %i.id AND source_type <> 'media' AND ignored = 0) WHERE id > %d AND id <= %d", $images, $uses, $uses, $images, $uses, $uses, $images, $after, $end ) );
 		self::check_read();
 	}
 
@@ -196,22 +351,30 @@ final class Results {
 	/**
 	 * Current figures for the dashboard, from every image still in use.
 	 *
-	 * @return array{external: int, images: int, uses: int, statuses: array<string, int>, broken: int, broken_uses: int, affected: int}
+	 * @return array{ignored: int, fixed: int, external: int, images: int, uses: int, statuses: array<string, int>, broken: int, broken_uses: int, affected: int}
 	 */
 	public static function summary(): array {
 		global $wpdb;
 		$images   = Database::table( 'images' );
 		$uses     = Database::table( 'occurrences' );
 		$statuses = array();
-		foreach ( $wpdb->get_results( $wpdb->prepare( "SELECT check_status, COUNT(*) AS total FROM %i WHERE occurrence_count > 0 AND resolution = 'open' GROUP BY check_status", $images ) ) as $row ) {
+		$rule     = Report::source_rule( 'i' );
+		$groups   = array(
+			'ignored' => 0,
+			'fixed'   => 0,
+		);
+		foreach ( $wpdb->get_results( $wpdb->prepare( "SELECT resolution, COUNT(*) AS total FROM %i WHERE resolution IN ('ignored', 'fixed') GROUP BY resolution", $images ) ) as $row ) {
+			$groups[ $row->resolution ] = (int) $row->total;
+		}
+		foreach ( $wpdb->get_results( $wpdb->prepare( "SELECT i.check_status, COUNT(*) AS total FROM %i i WHERE i.occurrence_count > 0 AND i.resolution = 'open'$rule[0] GROUP BY i.check_status", array_merge( array( $images ), $rule[1] ) ) ) as $row ) {
 			$statuses[ $row->check_status ] = (int) $row->total;
 		}
 		$marks    = implode( ',', array_fill( 0, count( Image_Status::BROKEN ), '%s' ) );
-		$affected = $wpdb->get_row( $wpdb->prepare( "SELECT COUNT(*) AS uses, COUNT(DISTINCT o.object_id) AS items FROM %i i JOIN %i o ON o.image_id = i.id WHERE i.check_status IN ($marks) AND i.resolution = 'open' AND o.source_type <> 'media'", array_merge( array( $images, $uses ), Image_Status::BROKEN ) ) );
+		$affected = $wpdb->get_row( $wpdb->prepare( "SELECT COUNT(*) AS uses, COUNT(DISTINCT o.object_id) AS items FROM %i i JOIN %i o ON o.image_id = i.id WHERE i.check_status IN ($marks) AND i.resolution = 'open' AND o.source_type <> 'media' AND o.ignored = 0$rule[2]", array_merge( array( $images, $uses ), Image_Status::BROKEN, $rule[3] ) ) );
 		$total    = (int) $wpdb->get_var( $wpdb->prepare( "SELECT COUNT(*) FROM %i WHERE source_type <> 'media'", $uses ) );
-		$external = (int) $wpdb->get_var( $wpdb->prepare( "SELECT COUNT(*) FROM %i WHERE check_status = %s AND resolution = 'open' AND occurrence_count > 0 AND detail = 'external'", $images, Image_Status::UNVERIFIED ) );
+		$external = (int) $wpdb->get_var( $wpdb->prepare( "SELECT COUNT(*) FROM %i i WHERE i.check_status = %s AND i.resolution = 'open' AND i.occurrence_count > 0 AND i.detail = 'external'$rule[0]", array_merge( array( $images, Image_Status::UNVERIFIED ), $rule[1] ) ) );
 		self::check_read();
-		return array(
+		return $groups + array(
 			'external'    => $external,
 			'images'      => array_sum( $statuses ),
 			'uses'        => $total,

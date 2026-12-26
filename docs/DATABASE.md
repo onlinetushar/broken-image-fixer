@@ -56,16 +56,21 @@ Keys: unique `ref_hash`; `(check_status, resolution, id)`; `(host, id)`; `(filen
 | raw_reference | text | Exact original text |
 | content_hash | char(64) | Detects edits since the scan |
 | repair_support | varchar(10) | Auto or manual |
+| ignored | tinyint | 1 when this place is ignored |
 
-Keys: unique `occurrence_hash`; `(image_id, id)`; `(object_type, object_id)`; `(source_type, image_id)`; `(post_type, image_id)`; `last_scan_id`
+Keys: unique `occurrence_hash`; `(image_id, id)`; `(object_type, object_id)`; `(source_type, image_id)`; `(post_type, image_id)`; `last_scan_id`; `(ignored, image_id)`
 
 ### `batches`: one approved repair or undo job
-`id`, `batch_uuid` (unique), `action`, `status`, `params` (JSON), `plan_hash`, `total`, `succeeded`, `failed`, `skipped`, `cursor_id`, `lock_token`, `lock_expires`, `created_by`, `created_at`, `finished_at`
+`id`, `batch_uuid` (unique), `action`, `status`, `params` (JSON), `plan_hash`, `total`, `succeeded`, `failed`, `skipped`, `state` (JSON: position, tries, backup size, error), `cursor_id`, `lock_token`, `lock_expires`, `created_by`, `created_at`, `updated_at`, `finished_at`
+
+Statuses: planning, ready (waiting for approval), running, paused, completed, cancelled, failed. A plan that was never approved is deleted when its owner makes another, or by daily cleanup.
 
 ### `operations`: one change inside a batch
-`id`, `batch_id`, `idempotency_key` (unique), `image_id`, `object_type`, `object_id`, `field_key`, `operation`, `status`, `old_fragment`, `new_fragment`, `reversible`, `message_code`, `created_by`, `created_at`, `applied_at`, `undone_at`
+`id`, `batch_id`, `idempotency_key` (unique), `image_id`, `object_type`, `object_id`, `field_key`, `location_data` (JSON: position and images), `content_hash` (content when planned), `operation`, `status`, `old_fragment`, `new_fragment`, `reversible`, `message_code`, `created_by`, `created_at`, `applied_at`, `undone_at`
 
-Keys: `(batch_id, status, id)`; `image_id`; `(object_type, object_id)`
+Statuses: planned, applied, skipped, conflict, failed, cancelled, undone.
+
+Keys: `(batch_id, status, id)`; `(batch_id, object_type, object_id)`; `image_id`; `(object_type, object_id)`
 
 ### `backups`: the original value
 `id`, `batch_id`, `object_type`, `object_id`, `field_key`, `previous_value` (longtext), `previous_checksum`, `applied_checksum`, `created_at`, `expires_at`
@@ -81,7 +86,7 @@ Key: unique `(rule_type, rule_hash)`
 
 ## Rules
 - Full-field restore needs the current checksum to match `applied_checksum`. Otherwise it is a conflict for manual review.
-- Undoing one change from a batch reverses only that fragment, and only when it can be found exactly. Later changes to the same field must be undone first.
+- Undoing one change from a batch reverses only that fragment, and only when it can be found exactly. Later repairs or edits to the same field must be undone first.
 - After an object is fully rescanned, its old occurrences that were not seen again are removed.
 - A cancelled scan never deletes older results.
 - Images with no remaining uses are kept until retention cleanup.
@@ -90,7 +95,7 @@ Key: unique `(rule_type, rule_hash)`
 - Text indexes stay at 191 characters or less, for older MySQL index limits.
 
 ## Options
-Small settings, schema version and activation state only. Scan results never go in options.
+Settings, schema version, activation state, the Dashboard figures (`cobif_summary`), and the compact list of hidden images (`cobif_display_map`, at most 5,000). `cobif_display_on` is the only one loaded on every page, and exists only while an image is hidden. Other results never go in options.
 
 ## Upgrades, multisite and uninstall
 - `dbDelta()` for table changes, with versioned, repeatable data migrations.
@@ -99,4 +104,4 @@ Small settings, schema version and activation state only. Scan results never go 
 - Uninstall removes data **only** if "Remove plugin data on uninstall" is on.
 
 ## Suggested retention
-Scan history: last 10 scans. Repair logs: 180 days. Backups: 90 days. Before a large repair, the preview estimates backup size.
+Scan history: last 10 scans. Repair logs: 180 days. Backups: 90 days. Repair logs and backups can be changed under Settings. Before a repair, the preview estimates backup size.

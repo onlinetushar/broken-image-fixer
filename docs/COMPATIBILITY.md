@@ -1,6 +1,6 @@
 # Compatibility matrix
 
-**Status: planned for 1.0.** Working today, detection only: Classic Editor content, saved HTML in blocks, inline CSS backgrounds, featured images and the Media Library. Images on other websites are listed but not checked. No repair is built yet.
+**Status: planned for 1.0.** Working today, detection only: Classic Editor content, saved HTML in blocks, inline CSS backgrounds, featured images and the Media Library. Images on other websites are listed but not checked. **Repairs work today** for Classic Editor content, image, gallery, cover and media-text blocks, gallery and caption shortcodes, inline CSS backgrounds, featured images, missing thumbnails and missing original files. The other rows belong to Phase 5.
 
 **Yes** = planned · **Limited** = known formats only · **Manual** = shows the location and an edit link
 
@@ -44,7 +44,8 @@ JPG, PNG, GIF, WebP and AVIF are detected. Checking AVIF or WebP contents, or re
 5. Some external servers block automated checks, so their images may stay unverified.
 6. Undo is refused when content changed after the repair.
 7. File restoration has limited undo: files the plugin created can be removed if unchanged. An approved overwrite is reversible only while its backup exists.
-8. WP-Cron needs site visits or a real server cron.
-9. Saving a post may trigger other plugins, such as social sharing or notifications.
-10. On multisite, some site administrators cannot save certain HTML. Those repairs are skipped.
-11. Elementor, WooCommerce and ACF PRO versions still need choosing and testing. ACF gallery tests need a valid ACF PRO copy.
+8. Hide and placeholder choices apply to post content, widgets, featured images and Media Library images shown by the theme. Images that a theme prints by itself are not covered. A page cache must be cleared.
+9. WP-Cron needs site visits or a real server cron.
+10. Saving a post may trigger other plugins, such as social sharing or notifications.
+11. On multisite, some site administrators cannot save certain HTML. Those repairs are skipped.
+12. Elementor, WooCommerce and ACF PRO versions still need choosing and testing. ACF gallery tests need a valid ACF PRO copy.

@@ -7,17 +7,20 @@
 
 namespace ContentOcean\BrokenImageFixer;
 
+use ContentOcean\BrokenImageFixer\Repairs\Repair_Runner;
+use ContentOcean\BrokenImageFixer\Repositories\Batches;
 use ContentOcean\BrokenImageFixer\Repositories\Scans;
 use ContentOcean\BrokenImageFixer\Scanner\Runner;
 
 defined( 'ABSPATH' ) || exit;
 
 /**
- * Continues scans through WordPress scheduled tasks when no browser tab is open.
+ * Continues scans and approved repairs through WordPress scheduled tasks when no browser tab is open.
  */
 final class Scheduler {
 
 	const HOOK     = 'cobif_run_batch';
+	const CLEANUP  = 'cobif_cleanup';
 	const INTERVAL = 'cobif_minute';
 
 	/**
@@ -27,6 +30,7 @@ final class Scheduler {
 		// phpcs:ignore WordPress.WP.CronInterval -- Used only while a scan is active, for short batches.
 		add_filter( 'cron_schedules', array( self::class, 'add_interval' ) );
 		add_action( self::HOOK, array( self::class, 'run' ) );
+		add_action( self::CLEANUP, array( Cleanup::class, 'run' ) );
 	}
 
 	/**
@@ -63,8 +67,24 @@ final class Scheduler {
 	 * Runs one background turn. No visitor waits for it, so it may take longer than a browser batch.
 	 */
 	public static function run(): void {
-		if ( 'idle' === Runner::run( 3 * (float) Settings::get( 'batch_seconds' ) ) ) {
+		$seconds = 3 * (float) Settings::get( 'batch_seconds' );
+		if ( 'idle' !== Runner::run( $seconds ) ) {
+			return;
+		}
+		$batch = Batches::running();
+		if ( $batch ) {
+			Repair_Runner::run( $batch['id'], $seconds );
+		} else {
 			self::stop_background();
+		}
+	}
+
+	/**
+	 * Schedules daily cleanup. Needed only once repairs have been made.
+	 */
+	public static function start_cleanup(): void {
+		if ( ! wp_next_scheduled( self::CLEANUP ) ) {
+			wp_schedule_event( time() + DAY_IN_SECONDS, 'daily', self::CLEANUP );
 		}
 	}
 
@@ -82,11 +102,11 @@ final class Scheduler {
 	}
 
 	/**
-	 * Restores the event for a running scan, for example after the plugin was turned off and on.
+	 * Restores the event for a running scan or repair, for example after the plugin was turned off and on.
 	 */
 	public static function repair(): void {
 		$scan = Scans::active();
-		if ( $scan && in_array( $scan['status'], array( 'running', 'cancelling' ), true ) ) {
+		if ( Batches::running() || ( $scan && in_array( $scan['status'], array( 'running', 'cancelling' ), true ) ) ) {
 			self::start_background();
 		}
 	}

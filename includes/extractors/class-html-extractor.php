@@ -100,23 +100,34 @@ final class Html_Extractor {
 	}
 
 	/**
-	 * Splits srcset as browsers do. Addresses may contain commas.
+	 * Lists the addresses in a srcset.
 	 *
 	 * @param string $value Attribute value.
 	 * @return string[]
 	 */
 	public static function srcset( string $value ): array {
-		$urls   = array();
-		$offset = 0;
+		return array_column( self::srcset_entries( $value ), 0 );
+	}
+
+	/**
+	 * Splits srcset as browsers do. Addresses may contain commas.
+	 *
+	 * @param string $value Attribute value.
+	 * @return array<int, array{0: string, 1: string}> Address and size.
+	 */
+	public static function srcset_entries( string $value ): array {
+		$entries = array();
+		$offset  = 0;
 		while ( preg_match( '/\G[\s,]*([^\s,]\S*)/', $value, $match, 0, $offset ) ) {
 			$offset += strlen( $match[0] );
 			$url     = rtrim( $match[1], ',' );
-			$urls[]  = $url;
+			$size    = array( '' );
 			if ( $url === $match[1] && preg_match( '/\G(?:[^,(]|\([^)]*\)?)*/', $value, $size, 0, $offset ) ) {
 				$offset += strlen( $size[0] );
 			}
+			$entries[] = array( $url, trim( $size[0] ) );
 		}
-		return $urls;
+		return $entries;
 	}
 
 	/**

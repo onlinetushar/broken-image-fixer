@@ -7,6 +7,7 @@
 
 namespace ContentOcean\BrokenImageFixer\Scanner;
 
+use ContentOcean\BrokenImageFixer\Repositories\Ignore_Rules;
 use ContentOcean\BrokenImageFixer\Repositories\Results;
 use ContentOcean\BrokenImageFixer\Utilities\Text;
 use ContentOcean\BrokenImageFixer\Utilities\Url_Resolver;
@@ -34,6 +35,20 @@ final class Recorder {
 	public $validator;
 
 	/**
+	 * Addresses of posts that use relative references.
+	 *
+	 * @var array<int, string>
+	 */
+	private $bases = array();
+
+	/**
+	 * Whether items are being read again after a repair. Images already stored are then not checked again.
+	 *
+	 * @var bool
+	 */
+	public $is_refresh = false;
+
+	/**
 	 * Prepares the tools shared by all batches in one request.
 	 */
 	public function __construct() {
@@ -52,7 +67,7 @@ final class Recorder {
 	 *
 	 * @param int     $scan_id    Scan ID.
 	 * @param array[] $references References.
-	 * @return array{found: int, checked: int, broken: int}
+	 * @return array{found: int, checked: int, broken: int, keys: string[]}
 	 * @throws Scan_Error When the database fails.
 	 */
 	public function record( int $scan_id, array $references ): array {
@@ -71,7 +86,7 @@ final class Recorder {
 		$broken  = 0;
 		foreach ( $unique as $hash => $reference ) {
 			$old  = $stored[ $hash ] ?? null;
-			$seen = $old && (int) $old['last_scan_id'] === $scan_id;
+			$seen = $old && ( $this->is_refresh || (int) $old['last_scan_id'] === $scan_id );
 			if ( $seen && ( (int) $old['attachment_id'] || ! $reference['attachment'] ) ) {
 				continue;
 			}
@@ -84,12 +99,14 @@ final class Recorder {
 			$broken   += ( $is_broken ? 1 : 0 ) - ( $seen && in_array( $old['check_status'], Image_Status::BROKEN, true ) ? 1 : 0 );
 			$changed[] = self::image_row( $reference['image'], $check, $old );
 		}
+		$changed = self::apply_ignore_rules( $changed );
 		if ( $changed ) {
 			Results::save_images( $changed, $scan_id );
 			$stored = Results::images( array_keys( $unique ) );
 		}
 
-		$uses = array();
+		$uses   = array();
+		$places = array();
 		foreach ( $references as $reference ) {
 			$use = $reference['use'];
 			if ( ! $use ) {
@@ -101,7 +118,12 @@ final class Recorder {
 			if ( ! isset( $stored[ $hash ] ) ) {
 				throw new Scan_Error( 'database' );
 			}
-			$uses[ $key ] = array( $key, (int) $stored[ $hash ]['id'], $scan_id, $use['source'], $use['object_type'], $use['object_id'], $use['post_type'], $use['field'], $location, Text::clean( $use['raw'] ), $use['content_hash'], $use['repair'] );
+			$places[ $key ] = Ignore_Rules::place_hash( $use['object_type'], $use['object_id'], $use['field'], $hash );
+			$uses[ $key ]   = array( $key, (int) $stored[ $hash ]['id'], $scan_id, $use['source'], $use['object_type'], $use['object_id'], $use['post_type'], $use['field'], $location, Text::clean( $use['raw'] ), $use['content_hash'], $use['repair'] );
+		}
+		$ignored = Ignore_Rules::matching( 'place', $places );
+		foreach ( $uses as $key => $use ) {
+			$uses[ $key ][] = isset( $ignored[ $places[ $key ] ] ) ? 1 : 0;
 		}
 		Results::save_occurrences( array_values( $uses ) );
 
@@ -109,7 +131,50 @@ final class Recorder {
 			'found'   => count( $uses ),
 			'checked' => $checked,
 			'broken'  => $broken,
+			'keys'    => array_keys( $uses ),
 		);
+	}
+
+	/**
+	 * Finds the image behind one reference.
+	 *
+	 * @param array      $item       Reference from an extractor, with "url" and "attachment".
+	 * @param array|null $attachment Record from Attachments::load().
+	 * @param int        $post_id    Post it was found in.
+	 * @return array|null
+	 */
+	public function reference_image( array $item, $attachment, int $post_id ) {
+		if ( '' === $item['url'] ) {
+			return $attachment ? $this->attachment_image( $attachment ) : $this->resolver->from_attachment_id( $item['attachment'] );
+		}
+		$base = '';
+		if ( ! preg_match( '#^\s*(?:[a-z][a-z0-9+.\-]*:|/|\#)#i', $item['url'] ) ) {
+			// Rare. The browser starts from the page's own address, so that address is needed.
+			$this->bases[ $post_id ] = $this->bases[ $post_id ] ?? (string) get_permalink( $post_id );
+			$base                    = $this->bases[ $post_id ];
+		}
+		return $this->resolver->resolve( $item['url'], $base );
+	}
+
+	/**
+	 * Marks images that a rule tells us to leave alone.
+	 *
+	 * @param array[] $rows Image rows.
+	 * @return array[]
+	 */
+	private static function apply_ignore_rules( array $rows ): array {
+		$urls  = Ignore_Rules::matching( 'url', array_column( $rows, 'hash' ) );
+		$hosts = array();
+		foreach ( $rows as $row ) {
+			$hosts[ $row['host'] ] = hash( 'sha256', $row['host'] );
+		}
+		$domains = Ignore_Rules::matching( 'domain', $hosts );
+		foreach ( $rows as &$row ) {
+			if ( isset( $urls[ $row['hash'] ] ) || isset( $domains[ $hosts[ $row['host'] ] ] ) ) {
+				$row['resolution'] = 'ignored';
+			}
+		}
+		return $rows;
 	}
 
 	/**
@@ -159,15 +224,14 @@ final class Recorder {
 	 */
 	public static function image_row( array $image, array $check, $old ): array {
 		$resolution = $old['resolution'] ?? 'open';
-		$is_broken  = in_array( $check['status'], Image_Status::BROKEN, true );
 		return array_merge(
 			$image,
 			array(
 				'status'     => $check['status'],
 				'detail'     => $check['detail'],
 				'attachment' => ! $check['attachment'] && Image_Status::HEALTHY === $check['status'] ? (int) ( $old['attachment_id'] ?? 0 ) : $check['attachment'],
-				// A repaired image that breaks again needs attention again.
-				'resolution' => 'fixed' === $resolution && $is_broken ? 'open' : $resolution,
+				// A repaired image that is used again and still does not work needs attention again.
+				'resolution' => 'fixed' === $resolution && Image_Status::HEALTHY !== $check['status'] ? 'open' : $resolution,
 			)
 		);
 	}

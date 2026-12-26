@@ -164,6 +164,10 @@
 	color: #d63638;
 }
 
+.cobif-problem.is-healthy .dashicons {
+	color: #007017;
+}
+
 .cobif-problem.is-unsure .dashicons {
 	color: #996800;
 }
@@ -195,9 +199,132 @@
 	overflow-x: auto;
 }
 
+#cobif-all {
+	clear: both;
+}
+
+.cobif-pick {
+	width: 28px;
+}
+
+.cobif-ideas {
+	display: grid;
+	grid-template-columns: repeat(auto-fill, minmax(170px, 1fr));
+	gap: 12px;
+}
+
+.cobif-ideas li {
+	display: flex;
+	flex-direction: column;
+	align-items: flex-start;
+	gap: 6px;
+	margin: 0;
+	padding: 12px;
+	border: 1px solid #dcdcde;
+	border-radius: 4px;
+}
+
+.cobif-ideas .button {
+	margin-top: auto;
+}
+
+.cobif-ideas img,
+.cobif-picker img {
+	object-fit: cover;
+}
+
+.cobif-picker img {
+	display: block;
+	margin-bottom: 8px;
+}
+
+.cobif-choices div {
+	display: grid;
+	grid-template-columns: 220px 1fr;
+	gap: 4px 16px;
+	align-items: center;
+	padding: 8px 0;
+	border-top: 1px solid #f0f0f1;
+}
+
+.cobif-choices .button {
+	width: 100%;
+	height: auto;
+	white-space: normal;
+}
+
+.cobif-choices dd {
+	margin: 0;
+}
+
+.cobif-facts {
+	padding-inline-start: 20px;
+	list-style: disc;
+}
+
+.cobif-results {
+	float: none;
+	margin-bottom: 8px;
+}
+
+.cobif-results li + li::before {
+	content: "| ";
+	color: #646970;
+}
+
+.cobif-changes {
+	table-layout: fixed;
+}
+
+.cobif-changes td {
+	overflow-wrap: anywhere;
+}
+
+.cobif-code {
+	max-height: 180px;
+	margin: 0;
+	overflow: auto;
+	white-space: pre-wrap;
+}
+
+.cobif-code code {
+	padding: 0;
+	background: none;
+	font-size: 12px;
+}
+
+.cobif-links {
+	display: block;
+}
+
+.cobif-links a {
+	margin-inline-end: 8px;
+}
+
+.cobif-options legend h3 {
+	margin: 8px 0;
+}
+
 @media screen and (max-width: 782px) {
-	/* WordPress sizes only the third cell onwards, expecting a checkbox column first. */
-	.cobif-report .wp-list-table tr .column-primary ~ td,
+	.cobif-choices div {
+		grid-template-columns: 1fr;
+	}
+
+	.cobif-changes thead {
+		display: none;
+	}
+
+	.cobif-changes td {
+		display: block;
+		width: auto;
+	}
+
+	.cobif-changes td[data-label]::before {
+		content: attr(data-label);
+		display: block;
+		font-weight: 600;
+	}
+
 	.cobif-report .wp-list-table .cobif-detail td {
 		flex: 0 0 100%;
 		box-sizing: border-box;

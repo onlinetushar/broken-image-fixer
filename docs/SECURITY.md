@@ -16,6 +16,9 @@ This is the design for the plugin. The public vulnerability-reporting policy wil
 | Unsafe CSV | Cells starting with `=`, `+`, `-`, `@`, tab or return are neutralised |
 | Data exposure | No server paths or secrets in responses or diagnostics |
 | Repeated requests | Unique operation keys and database locks |
+| Approving something else | Only the person who made a plan can approve it, with the exact fingerprint shown. A plan that failed cannot be resumed |
+| Lost permission | Repairs run as the approver. Their access is checked again before every turn and every item |
+| Overwriting a file | New files are placed only where none exists. Replacing a damaged file needs a separate tick, and a copy up to 1 MB is kept |
 
 ## External image checks
 Off until an administrator enables them. The setting explains that other servers will see this site's IP address and the image address.

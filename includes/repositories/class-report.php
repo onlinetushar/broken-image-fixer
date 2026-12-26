@@ -23,6 +23,11 @@ final class Report {
 	const EXTERNAL = 'external';
 
 	/**
+	 * Lists based on what the administrator did, not on the file's condition.
+	 */
+	const DECISIONS = array( 'ignored', 'fixed', 'hidden' );
+
+	/**
 	 * Sort choices and their columns. Nothing else can reach ORDER BY.
 	 */
 	const SORT = array(
@@ -83,7 +88,7 @@ final class Report {
 		$host = (string) preg_replace( '#^(?:https?:)?//|[/?\#].*$#', '', $host );
 		$by   = $pick( 'by', array_keys( self::search_fields() ) );
 		return array(
-			'problem'   => $pick( 'problem', array_merge( Image_Status::BROKEN, array( Image_Status::UNVERIFIED, self::EXTERNAL ) ) ),
+			'problem'   => $pick( 'problem', array_merge( Image_Status::BROKEN, array( Image_Status::UNVERIFIED, self::EXTERNAL ), self::DECISIONS ) ),
 			'source'    => $pick( 'source', array_keys( self::sources() ) ),
 			'post_type' => sanitize_key( $text( 'post_type' ) ),
 			'domain'    => $host,
@@ -232,6 +237,78 @@ final class Report {
 	}
 
 	/**
+	 * Leaves out images found only in kinds of place that the administrator ignores.
+	 *
+	 * @param string $images Table alias for images.
+	 * @return array{0: string, 1: array, 2: string, 3: array} SQL and values for images, then for a joined "o" table of places.
+	 */
+	public static function source_rule( string $images ): array {
+		$sources = Ignore_Rules::sources();
+		if ( ! $sources ) {
+			return array( '', array(), '', array() );
+		}
+		$marks = implode( ',', array_fill( 0, count( $sources ), '%s' ) );
+		return array( " AND EXISTS (SELECT 1 FROM %i s WHERE s.image_id = $images.id AND s.ignored = 0 AND s.source_type NOT IN ($marks))", array_merge( array( Database::table( 'occurrences' ) ), $sources ), " AND o.source_type NOT IN ($marks)", $sources );
+	}
+
+	/**
+	 * Keeps the images that match the filters.
+	 *
+	 * @param array $filters Clean filters.
+	 * @param int[] $ids     Image IDs.
+	 * @return int[]
+	 */
+	public static function matching( array $filters, array $ids ): array {
+		global $wpdb;
+		if ( ! $ids ) {
+			return array();
+		}
+		list( $where, $values ) = self::where( $filters );
+		return array_map( 'intval', $wpdb->get_col( $wpdb->prepare( "SELECT i.id FROM %i i WHERE $where AND i.id IN (" . implode( ',', array_fill( 0, count( $ids ), '%d' ) ) . ')', array_merge( array( Database::table( 'images' ) ), $values, $ids ) ) ) );
+	}
+
+	/**
+	 * Reads images by ID, in order.
+	 *
+	 * @param int[] $ids Image IDs.
+	 * @return object[]
+	 */
+	public static function images( array $ids ): array {
+		global $wpdb;
+		if ( ! $ids ) {
+			return array();
+		}
+		return $wpdb->get_results( $wpdb->prepare( 'SELECT * FROM %i WHERE id IN (' . implode( ',', array_fill( 0, count( $ids ), '%d' ) ) . ') ORDER BY id', array_merge( array( Database::table( 'images' ) ), $ids ) ) );
+	}
+
+	/**
+	 * Reads places by ID.
+	 *
+	 * @param int[] $ids Place IDs.
+	 * @return object[]
+	 */
+	public static function places_by_id( array $ids ): array {
+		global $wpdb;
+		if ( ! $ids ) {
+			return array();
+		}
+		return $wpdb->get_results( $wpdb->prepare( 'SELECT * FROM %i WHERE id IN (' . implode( ',', array_fill( 0, count( $ids ), '%d' ) ) . ') ORDER BY id', array_merge( array( Database::table( 'occurrences' ) ), $ids ) ) );
+	}
+
+	/**
+	 * Lists the posts that use an image, leaving out ignored places.
+	 *
+	 * @param int $image_id Image ID.
+	 * @param int $after    Last post handled.
+	 * @param int $limit    Most to return.
+	 * @return int[]
+	 */
+	public static function posts_using( int $image_id, int $after, int $limit ): array {
+		global $wpdb;
+		return array_map( 'intval', $wpdb->get_col( $wpdb->prepare( "SELECT DISTINCT object_id FROM %i WHERE image_id = %d AND object_type = 'post' AND ignored = 0 AND object_id > %d ORDER BY object_id LIMIT %d", Database::table( 'occurrences' ), $image_id, $after, $limit ) ) );
+	}
+
+	/**
 	 * Builds the shared filter.
 	 *
 	 * @param array $filters Clean filters.
@@ -243,7 +320,16 @@ final class Report {
 		$where  = array( "i.resolution = 'open'", 'i.occurrence_count > 0' );
 		$values = array();
 
-		if ( self::EXTERNAL === $filters['problem'] || Image_Status::UNVERIFIED === $filters['problem'] ) {
+		if ( in_array( $filters['problem'], self::DECISIONS, true ) ) {
+			$where  = array(
+				array(
+					'ignored' => "(i.resolution = 'ignored' OR i.id IN (SELECT image_id FROM %i WHERE ignored = 1))",
+					'fixed'   => "i.resolution = 'fixed'",
+					'hidden'  => "i.display_mode <> 'normal'",
+				)[ $filters['problem'] ],
+			);
+			$values = 'ignored' === $filters['problem'] ? array( $uses ) : array();
+		} elseif ( self::EXTERNAL === $filters['problem'] || Image_Status::UNVERIFIED === $filters['problem'] ) {
 			$where[]  = 'i.check_status = %s AND i.detail ' . ( self::EXTERNAL === $filters['problem'] ? '=' : '<>' ) . " 'external'";
 			$values[] = Image_Status::UNVERIFIED;
 		} else {
@@ -252,6 +338,11 @@ final class Report {
 			$values   = $statuses;
 		}
 
+		if ( ! in_array( $filters['problem'], self::DECISIONS, true ) ) {
+			$rule      = self::source_rule( 'i' );
+			$where[0] .= $rule[0];
+			$values    = array_merge( $rule[1], $values );
+		}
 		if ( '' !== $filters['source'] || '' !== $filters['post_type'] ) {
 			$match = 'SELECT 1 FROM %i o WHERE o.image_id = i.id';
 			array_push( $values, $uses );

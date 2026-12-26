@@ -6,8 +6,11 @@
  */
 
 use ContentOcean\BrokenImageFixer\Admin\Admin;
+use ContentOcean\BrokenImageFixer\Admin\Changes;
 use ContentOcean\BrokenImageFixer\Admin\Exporter;
+use ContentOcean\BrokenImageFixer\Repositories\Batches;
 use ContentOcean\BrokenImageFixer\Repositories\Report;
+use ContentOcean\BrokenImageFixer\Repositories\Results;
 use ContentOcean\BrokenImageFixer\Repositories\Scans;
 use ContentOcean\BrokenImageFixer\Scanner\Image_Status;
 
@@ -37,7 +40,7 @@ if ( $cobif_active ) :
 	return;
 endif;
 
-$cobif_sum                                = $cobif_last['summary'];
+$cobif_sum                                = get_option( Results::SUMMARY_OPTION, $cobif_last['summary'] );
 $cobif_types                              = array(
 	'quick'  => __( 'Quick scan', 'broken-image-fixer' ),
 	'full'   => __( 'Full scan', 'broken-image-fixer' ),
@@ -55,6 +58,8 @@ $cobif_cards                              = array(
 	array( __( 'Broken images', 'broken-image-fixer' ), $cobif_sum['broken'] ),
 	array( __( 'Places showing a broken image', 'broken-image-fixer' ), $cobif_sum['broken_uses'] ),
 	array( __( 'Posts and pages affected', 'broken-image-fixer' ), $cobif_sum['affected'] ),
+	array( __( 'Fixed', 'broken-image-fixer' ), $cobif_sum['fixed'] ?? 0 ),
+	array( __( 'Ignored', 'broken-image-fixer' ), $cobif_sum['ignored'] ?? 0 ),
 );
 ?>
 <div class="cobif-card">
@@ -83,6 +88,16 @@ $cobif_cards                              = array(
 		<?php endif; ?>
 	</div>
 </div>
+<?php
+$cobif_repairs = Batches::history( 5 );
+if ( $cobif_repairs ) :
+	?>
+	<div class="cobif-card">
+		<h2><?php esc_html_e( 'Recent repairs', 'broken-image-fixer' ); ?></h2>
+		<?php Changes::print_history( $cobif_repairs ); ?>
+		<p><a class="button" href="<?php echo esc_url( Admin::url( 'history' ) ); ?>"><?php esc_html_e( 'View Fix History', 'broken-image-fixer' ); ?></a></p>
+	</div>
+<?php endif; ?>
 <div class="cobif-card">
 	<h2><?php esc_html_e( 'Last scan', 'broken-image-fixer' ); ?></h2>
 	<p>

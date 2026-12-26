@@ -10,7 +10,7 @@ Status words: Planned, In progress, Implemented, Tested, Blocked, Completed
 | 1. Foundation | Completed |
 | 2. Core scanner | Completed |
 | 3. Reporting | Completed |
-| 4. Repair engine | Planned |
+| 4. Repair engine | Completed |
 | 5. Advanced integrations | Planned |
 | 6. Automation | Planned |
 | 7. Quality assurance | Planned |
@@ -41,7 +41,8 @@ Status words: Planned, In progress, Implemented, Tested, Blocked, Completed
 | Browser and background processing, with a warning when scheduled tasks look unreliable | Tested |
 | Progress screen and dashboard figures | Tested |
 | Speed settings | Tested |
-| Rescan broken images and incremental scans | Planned, Phases 4 and 6 |
+| Rescan broken images | Tested, in Phase 4 |
+| Incremental scans | Planned, Phase 6 |
 | Checking images on other websites, page builders, widgets, theme files | Planned, Phase 5 |
 
 ## Phase 3 features
@@ -56,8 +57,23 @@ Status words: Planned, In progress, Implemented, Tested, Blocked, Completed
 | CSV export of the filtered list, JSON export of a scan summary | Tested |
 | Scan history on the Dashboard | Tested |
 | Settings: scan type selected first, images per page | Tested |
-| Checkboxes, bulk actions, fix buttons, and Ignored and Fixed filters | Planned, Phase 4 |
-| Suggested replacement images | Planned, Phase 4 |
 | WooCommerce and Elementor filters and builder links | Planned, Phase 5 |
+
+## Phase 4 features
+
+| Feature | Status |
+|---|---|
+| Preview, approval, backup, check and undo for every repair | Tested |
+| Replace or remove an image in content and as a featured image, everywhere or in chosen places | Tested |
+| Suggested replacements from the Media Library, never chosen automatically | Tested |
+| Rebuild missing thumbnails | Tested |
+| Restore a missing or damaged file from an upload | Tested |
+| Hide from visitors, or show a placeholder | Tested |
+| Ignore an image, one place, a domain or a kind of place | Tested |
+| Check broken images again without a full scan | Tested |
+| Bulk repairs by selection or for a whole filtered list, with pause, resume and stop | Tested |
+| Fix History, undo of a whole repair or single changes, CSV of results, download of original content | Tested |
+| Settings: placeholders, days to keep backups and history | Tested |
+| Repairs in Elementor, WooCommerce, widgets and custom fields | Planned, Phase 5 |
 
 Test evidence is in [TESTING.md](TESTING.md). Nothing has been published.

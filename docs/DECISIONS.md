@@ -34,4 +34,12 @@
 | CSV has one line per place, not per image | Editors need the list of articles to fix |
 | Give CSS backgrounds in content their own source, `css` | Lets the filter use an index |
 | Show only tabs and settings that work | The brief forbids placeholder buttons. Each tab appears with its feature |
+| Change a whole tag or block, not one address | An image's ID, size, link and responsive list must change together, or the block editor reports an error |
+| Every action except "Check again" has a preview, even Ignore | One habit for every fix, and nothing happens by accident |
+| Undoing part of a repair is allowed in any order | Each change stores its own text and position. It is refused only if the content was edited or repaired since |
+| Remove the `srcset` when replacing an image | WordPress adds a correct one when the page is shown |
+| Leave the wrapper tags of a removed image unless they were made for it | Deleting layout boxes could change a page's design |
+| Unknown blocks are never edited when their settings mention the image | Their rules are unknown, so the item is listed for manual repair |
+| Limit hidden images to 5,000 | The list is read on every page view that has images |
+| Adjust use counts by difference after each post | Recounting a logo used 100,000 times after every post limited repairs to 8 a second. Now several times faster |
 | On network activation, prepare other sites when an administrator first visits them | Avoids timeouts on large networks |

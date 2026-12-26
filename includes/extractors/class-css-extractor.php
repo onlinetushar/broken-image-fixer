@@ -21,7 +21,39 @@ final class Css_Extractor {
 	 * @return string[]
 	 */
 	public static function urls( string $css ): array {
-		$urls   = array();
+		return array_column( self::tokens( $css ), 'url' );
+	}
+
+	/**
+	 * Swaps url() values, leaving everything else as written.
+	 *
+	 * @param string                  $css     CSS text.
+	 * @param array<int, string|null> $changes New address by position. Null puts "none" in place of the whole url().
+	 */
+	public static function replace( string $css, array $changes ): string {
+		$tokens = self::tokens( $css );
+		krsort( $changes );
+		foreach ( $changes as $i => $url ) {
+			if ( ! isset( $tokens[ $i ] ) ) {
+				continue;
+			}
+			$token = $tokens[ $i ];
+			// Encoding these characters keeps the address valid inside any kind of quotes, or none.
+			$css = null === $url
+				? substr_replace( $css, 'none', $token['start'], $token['length'] )
+				: substr_replace( $css, strtr( $url, array( '(' => '%28', ')' => '%29', "'" => '%27', '"' => '%22', ' ' => '%20', '\\' => '%5C' ) ), $token['value_start'], $token['value_length'] ); // phpcs:ignore WordPress.Arrays
+		}
+		return $css;
+	}
+
+	/**
+	 * Finds every url() with its position.
+	 *
+	 * @param string $css CSS text.
+	 * @return array<int, array{url: string, start: int, length: int, value_start: int, value_length: int}>
+	 */
+	private static function tokens( string $css ): array {
+		$found  = array();
 		$offset = 0;
 		$length = strlen( $css );
 		// Each step consumes one whole comment, string or url(), so text inside them is never misread.
@@ -36,10 +68,16 @@ final class Css_Extractor {
 			if ( 0 !== strncasecmp( $match[0][0], 'url', 3 ) ) {
 				continue;
 			}
-			$last   = end( $match );
-			$urls[] = self::unescape( $last[0] );
+			$last    = end( $match );
+			$found[] = array(
+				'url'          => self::unescape( $last[0] ),
+				'start'        => $match[0][1],
+				'length'       => strlen( $match[0][0] ),
+				'value_start'  => $last[1],
+				'value_length' => strlen( $last[0] ),
+			);
 		}
-		return $urls;
+		return $found;
 	}
 
 	/**

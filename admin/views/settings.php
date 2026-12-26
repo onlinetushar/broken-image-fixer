@@ -5,9 +5,16 @@
  * @package ContentOcean\BrokenImageFixer
  */
 
+use ContentOcean\BrokenImageFixer\Admin\Admin;
 use ContentOcean\BrokenImageFixer\Settings;
 
 defined( 'ABSPATH' ) || exit;
+
+Admin::repair_tools( array(), true );
+$cobif_pictures = array(
+	'placeholder_id'          => array( __( 'Placeholder image', 'broken-image-fixer' ), __( 'Shown to visitors in place of images you choose under Broken Images. Your content is not edited.', 'broken-image-fixer' ) ),
+	'placeholder_featured_id' => array( __( 'Placeholder for featured images', 'broken-image-fixer' ), __( 'Optional. The image above is used when this is empty.', 'broken-image-fixer' ) ),
+);
 ?>
 <form action="options.php" method="post" class="cobif-card">
 	<?php settings_fields( Settings::GROUP ); ?>
@@ -27,6 +34,24 @@ defined( 'ABSPATH' ) || exit;
 			<th scope="row"><label for="cobif-per_page"><?php esc_html_e( 'Images per page in the report', 'broken-image-fixer' ); ?></label></th>
 			<td><input type="number" class="small-text" id="cobif-per_page" name="<?php echo esc_attr( Settings::OPTION ); ?>[per_page]" value="<?php echo esc_attr( Settings::get( 'per_page' ) ); ?>" min="<?php echo esc_attr( Settings::LIMITS['per_page'][0] ); ?>" max="<?php echo esc_attr( Settings::LIMITS['per_page'][1] ); ?>"></td>
 		</tr>
+	</table>
+	<h2><?php esc_html_e( 'Placeholders', 'broken-image-fixer' ); ?></h2>
+	<table class="form-table" role="presentation">
+		<?php
+		foreach ( $cobif_pictures as $cobif_key => $cobif_text ) :
+			$cobif_current = (int) Settings::get( $cobif_key );
+			?>
+			<tr>
+				<th scope="row" id="cobif-<?php echo esc_attr( $cobif_key ); ?>"><?php echo esc_html( $cobif_text[0] ); ?></th>
+				<td class="cobif-picker">
+					<input type="hidden" name="<?php echo esc_attr( Settings::OPTION . '[' . $cobif_key . ']' ); ?>" value="<?php echo esc_attr( (string) $cobif_current ); ?>">
+					<img src="<?php echo esc_url( (string) wp_get_attachment_image_url( $cobif_current, 'thumbnail' ) ); ?>" alt="<?php esc_attr_e( 'Current choice', 'broken-image-fixer' ); ?>" width="96" height="96"<?php echo $cobif_current ? '' : ' hidden'; ?>>
+					<button type="button" class="button" data-cobif-pick aria-describedby="cobif-<?php echo esc_attr( $cobif_key ); ?>"><?php esc_html_e( 'Choose image', 'broken-image-fixer' ); ?></button>
+					<button type="button" class="button" data-cobif-clear aria-describedby="cobif-<?php echo esc_attr( $cobif_key ); ?>"<?php echo $cobif_current ? '' : ' hidden'; ?>><?php esc_html_e( 'Remove', 'broken-image-fixer' ); ?></button>
+					<p class="description"><?php echo esc_html( $cobif_text[1] ); ?></p>
+				</td>
+			</tr>
+		<?php endforeach; ?>
 	</table>
 	<h2><?php esc_html_e( 'Scan speed', 'broken-image-fixer' ); ?></h2>
 	<p><?php esc_html_e( 'The defaults suit most sites. Batches shrink automatically when the server is slow.', 'broken-image-fixer' ); ?></p>
@@ -51,6 +76,22 @@ defined( 'ABSPATH' ) || exit;
 	</table>
 	<h2><?php esc_html_e( 'Data management', 'broken-image-fixer' ); ?></h2>
 	<table class="form-table" role="presentation">
+		<?php
+		$cobif_days = array(
+			'backup_days' => array( __( 'Keep backups for (days)', 'broken-image-fixer' ), __( 'Needed to undo a repair. Applies to new repairs.', 'broken-image-fixer' ) ),
+			'log_days'    => array( __( 'Keep Fix History for (days)', 'broken-image-fixer' ), __( 'Never shorter than backups are kept.', 'broken-image-fixer' ) ),
+		);
+		foreach ( $cobif_days as $cobif_key => $cobif_text ) :
+			$cobif_limit = Settings::LIMITS[ $cobif_key ];
+			?>
+			<tr>
+				<th scope="row"><label for="cobif-<?php echo esc_attr( $cobif_key ); ?>"><?php echo esc_html( $cobif_text[0] ); ?></label></th>
+				<td>
+					<input type="number" class="small-text" id="cobif-<?php echo esc_attr( $cobif_key ); ?>" name="<?php echo esc_attr( Settings::OPTION . '[' . $cobif_key . ']' ); ?>" value="<?php echo esc_attr( Settings::get( $cobif_key ) ); ?>" min="<?php echo esc_attr( $cobif_limit[0] ); ?>" max="<?php echo esc_attr( $cobif_limit[1] ); ?>" aria-describedby="cobif-<?php echo esc_attr( $cobif_key ); ?>-help">
+					<p class="description" id="cobif-<?php echo esc_attr( $cobif_key ); ?>-help"><?php echo esc_html( $cobif_text[1] ); ?></p>
+				</td>
+			</tr>
+		<?php endforeach; ?>
 		<tr>
 			<th scope="row"><?php esc_html_e( 'When the plugin is deleted', 'broken-image-fixer' ); ?></th>
 			<td>

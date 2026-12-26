@@ -8,7 +8,7 @@ msgstr ""
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "MIME-Version: 1.0\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
-"POT-Creation-Date: 2026-12-26T14:40:39+00:00\n"
+"POT-Creation-Date: 2026-12-26T16:26:15+00:00\n"
 "Project-Id-Version: Broken Image Fixer 1.0.0\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/broken-image-fixer\n"
 "X-Domain: broken-image-fixer\n"
@@ -16,9 +16,9 @@ msgstr ""
 
 #. Plugin Name of the plugin
 #: broken-image-fixer.php:3
-#: admin/class-admin.php:78
-#: admin/class-admin.php:79
-#: admin/class-admin.php:117
+#: admin/class-admin.php:90
+#: admin/class-admin.php:91
+#: admin/class-admin.php:172
 msgid "Broken Image Fixer"
 msgstr ""
 
@@ -32,350 +32,649 @@ msgstr ""
 msgid "ContentOcean"
 msgstr ""
 
-#: admin/class-admin.php:41
+#: admin/class-admin.php:43
 msgid "Dashboard"
 msgstr ""
 
-#: admin/class-admin.php:42
+#: admin/class-admin.php:44
 msgid "Scan"
 msgstr ""
 
-#: admin/class-admin.php:43
+#: admin/class-admin.php:45
 msgid "Broken Images"
 msgstr ""
 
-#: admin/class-admin.php:44
+#: admin/class-admin.php:46
+msgid "Fix History"
+msgstr ""
+
+#: admin/class-admin.php:47
 msgid "Settings"
 msgstr ""
 
-#: admin/class-admin.php:45
+#: admin/class-admin.php:48
 msgid "Tools"
 msgstr ""
 
-#: admin/class-admin.php:106
+#: admin/class-admin.php:128
+msgid "Repairs need JavaScript. Please turn it on in your browser."
+msgstr ""
+
+#: admin/class-admin.php:161
 msgid "You are not allowed to use this page."
 msgstr ""
 
-#: admin/class-admin.php:118
+#: admin/class-admin.php:173
 msgid "Broken Image Fixer sections"
 msgstr ""
 
-#: admin/class-admin.php:141
+#: admin/class-admin.php:196
 msgid "The plugin could not create its database tables. Ask your host to allow the WordPress database user to create tables, then reload this page to try again."
 msgstr ""
 
-#: admin/class-admin.php:151
-#: admin/class-exporter.php:210
+#: admin/class-admin.php:206
+#: admin/class-exporter.php:279
+#: admin/class-ignore-form.php:36
 msgid "You are not allowed to do this."
 msgstr ""
 
-#: admin/class-exporter.php:76
-msgid "File name"
+#: admin/class-changes.php:63
+#: admin/class-images-table.php:224
+#: admin/class-places.php:50
+msgid "(no title)"
 msgstr ""
 
-#: admin/class-exporter.php:77
-msgid "Image address"
+#: admin/class-changes.php:67
+msgid "Item no longer exists"
 msgstr ""
 
-#: admin/class-exporter.php:78
-#: admin/class-images-table.php:70
+#: admin/class-changes.php:96
+msgid "Content"
+msgstr ""
+
+#: admin/class-changes.php:97
+#: includes/repositories/class-report.php:49
+msgid "Featured image"
+msgstr ""
+
+#: admin/class-changes.php:98
+msgid "Image files"
+msgstr ""
+
+#: admin/class-changes.php:99
+msgid "What visitors see"
+msgstr ""
+
+#: admin/class-changes.php:100
+msgid "Report"
+msgstr ""
+
+#: admin/class-changes.php:118
+msgid "No featured image"
+msgstr ""
+
+#. translators: 1: file name, 2: attachment ID.
+#: admin/class-changes.php:122
+#, php-format
+msgid "%1$s (ID %2$s)"
+msgstr ""
+
+#: admin/class-changes.php:122
+#: admin/class-images-table.php:259
+msgid "Deleted Media Library item"
+msgstr ""
+
+#: admin/class-changes.php:130
+msgid "Damaged file"
+msgstr ""
+
+#: admin/class-changes.php:132
+msgid "Missing"
+msgstr ""
+
+#: admin/class-changes.php:135
+msgid "The image as it is stored"
+msgstr ""
+
+#: admin/class-changes.php:136
+msgid "Nothing"
+msgstr ""
+
+#: admin/class-changes.php:137
+msgid "Your placeholder image"
+msgstr ""
+
+#: admin/class-changes.php:141
+#: admin/views/dashboard.php:62
 #: admin/views/images.php:47
-msgid "Problem"
+msgid "Ignored"
 msgstr ""
 
-#: admin/class-exporter.php:79
-msgid "Reason"
+#: admin/class-changes.php:141
+msgid "Listed as a problem"
 msgstr ""
 
-#: admin/class-exporter.php:80
-#: includes/repositories/class-report.php:58
-msgid "Attachment ID"
+#: admin/class-changes.php:155
+msgid "Removed"
 msgstr ""
 
-#: admin/class-exporter.php:81
-#: admin/class-images-table.php:73
-msgid "Last checked"
+#: admin/class-changes.php:155
+msgid "Nothing here"
 msgstr ""
 
-#: admin/class-exporter.php:82
-#: admin/class-images-table.php:71
-#: admin/views/image.php:47
-#: admin/views/images.php:48
-msgid "Found in"
+#: admin/class-changes.php:171
+#: admin/views/history.php:37
+msgid "Repairs"
 msgstr ""
 
-#: admin/class-exporter.php:83
-#: admin/views/images.php:49
-msgid "Content type"
+#: admin/class-changes.php:174
+msgid "Repair"
 msgstr ""
 
-#: admin/class-exporter.php:84
-msgid "Content ID"
+#: admin/class-changes.php:175
+msgid "Date"
 msgstr ""
 
-#: admin/class-exporter.php:85
-#: admin/views/image.php:45
-msgid "Title"
+#: admin/class-changes.php:176
+msgid "Status"
 msgstr ""
 
-#: admin/class-exporter.php:86
-msgid "Address as written"
+#: admin/class-changes.php:177
+#: includes/repairs/class-repair-text.php:95
+msgid "Done"
+msgstr ""
+
+#: admin/class-changes.php:178
+msgid "Skipped or needs review"
+msgstr ""
+
+#: admin/class-changes.php:179
+#: includes/repairs/class-repair-text.php:98
+msgid "Failed"
+msgstr ""
+
+#: admin/class-changes.php:180
+msgid "Approved by"
+msgstr ""
+
+#: admin/class-changes.php:194
+#: admin/views/dashboard.php:153
+msgid "Unknown"
 msgstr ""
 
 #: admin/class-exporter.php:87
-msgid "Edit link"
+#: includes/class-rest-controller.php:217
+msgid "This repair no longer exists."
 msgstr ""
 
-#: admin/class-exporter.php:147
-#: includes/class-rest-controller.php:104
-msgid "This scan no longer exists."
+#: admin/class-exporter.php:101
+#: admin/views/repair.php:172
+msgid "Item"
 msgstr ""
 
-#: admin/class-images-table.php:69
+#: admin/class-exporter.php:101
+msgid "Item ID"
+msgstr ""
+
+#: admin/class-exporter.php:101
+#: admin/class-images-table.php:71
 msgid "Image"
 msgstr ""
 
+#: admin/class-exporter.php:101
+msgid "Changed"
+msgstr ""
+
+#: admin/class-exporter.php:101
+#: admin/views/dashboard.php:136
+#: admin/views/repair.php:175
+#: admin/views/repair.php:212
+msgid "Result"
+msgstr ""
+
+#: admin/class-exporter.php:101
+#: admin/class-exporter.php:148
+msgid "Reason"
+msgstr ""
+
+#: admin/class-exporter.php:101
+#: admin/views/repair.php:173
+#: admin/views/repair.php:210
+msgid "Before"
+msgstr ""
+
+#: admin/class-exporter.php:101
+#: admin/views/repair.php:174
+#: admin/views/repair.php:211
+msgid "After"
+msgstr ""
+
+#: admin/class-exporter.php:101
+#: admin/class-exporter.php:156
+msgid "Edit link"
+msgstr ""
+
+#: admin/class-exporter.php:126
+msgid "This backup no longer exists."
+msgstr ""
+
+#: admin/class-exporter.php:145
+msgid "File name"
+msgstr ""
+
+#: admin/class-exporter.php:146
+msgid "Image address"
+msgstr ""
+
+#: admin/class-exporter.php:147
 #: admin/class-images-table.php:72
-msgid "Used in"
+#: admin/views/images.php:51
+msgid "Problem"
+msgstr ""
+
+#: admin/class-exporter.php:149
+#: includes/repositories/class-report.php:63
+msgid "Attachment ID"
+msgstr ""
+
+#: admin/class-exporter.php:150
+#: admin/class-images-table.php:75
+msgid "Last checked"
+msgstr ""
+
+#: admin/class-exporter.php:151
+#: admin/class-images-table.php:73
+#: admin/views/image.php:139
+#: admin/views/images.php:52
+msgid "Found in"
+msgstr ""
+
+#: admin/class-exporter.php:152
+#: admin/views/images.php:53
+msgid "Content type"
+msgstr ""
+
+#: admin/class-exporter.php:153
+msgid "Content ID"
+msgstr ""
+
+#: admin/class-exporter.php:154
+#: admin/views/image.php:137
+msgid "Title"
+msgstr ""
+
+#: admin/class-exporter.php:155
+msgid "Address as written"
+msgstr ""
+
+#: admin/class-exporter.php:216
+#: includes/class-rest-controller.php:271
+msgid "This scan no longer exists."
 msgstr ""
 
 #: admin/class-images-table.php:74
+msgid "Used in"
+msgstr ""
+
+#: admin/class-images-table.php:76
 msgid "Suggested fix"
 msgstr ""
 
-#: admin/class-images-table.php:125
+#. translators: %s: file name.
+#: admin/class-images-table.php:118
+#, php-format
+msgid "Select %s"
+msgstr ""
+
+#: admin/class-images-table.php:156
 msgid "No images match these filters."
 msgstr ""
 
-#: admin/class-images-table.php:137
+#: admin/class-images-table.php:168
+msgid "Fix"
+msgstr ""
+
+#: admin/class-images-table.php:169
 msgid "Show places"
 msgstr ""
 
-#: admin/class-images-table.php:141
+#: admin/class-images-table.php:173
 msgid "Edit in Media Library"
 msgstr ""
 
-#: admin/class-images-table.php:184
+#: admin/class-images-table.php:216
 msgid "Media Library only"
 msgstr ""
 
 #. translators: %s: number of places.
-#: admin/class-images-table.php:191
+#: admin/class-images-table.php:223
 #, php-format
 msgid "%s place"
 msgid_plural "%s places"
 msgstr[0] ""
 msgstr[1] ""
 
-#: admin/class-images-table.php:192
-#: admin/class-places.php:47
-msgid "(no title)"
-msgstr ""
-
-#: admin/class-images-table.php:195
+#: admin/class-images-table.php:227
 msgid "and others"
 msgstr ""
 
-#: admin/class-images-table.php:227
-msgid "Deleted Media Library item"
-msgstr ""
-
-#: admin/views/dashboard.php:22
+#: admin/views/dashboard.php:25
 msgid "A scan has been started and is not finished."
 msgstr ""
 
-#: admin/views/dashboard.php:23
-#: admin/views/images.php:53
+#: admin/views/dashboard.php:26
+#: admin/views/images.php:57
 msgid "View progress"
 msgstr ""
 
-#: admin/views/dashboard.php:31
+#: admin/views/dashboard.php:34
 msgid "Find broken images on your site"
 msgstr ""
 
-#: admin/views/dashboard.php:32
+#: admin/views/dashboard.php:35
 msgid "Your site has not been scanned. Scanning only reads your content. Nothing is changed."
 msgstr ""
 
-#: admin/views/dashboard.php:33
+#: admin/views/dashboard.php:36
 #: admin/views/images.php:32
 msgid "Set up a scan"
 msgstr ""
 
-#: admin/views/dashboard.php:42
+#: admin/views/dashboard.php:45
 msgid "Quick scan"
 msgstr ""
 
-#: admin/views/dashboard.php:43
+#: admin/views/dashboard.php:46
 msgid "Full scan"
 msgstr ""
 
-#: admin/views/dashboard.php:44
+#: admin/views/dashboard.php:47
 msgid "Custom scan"
 msgstr ""
 
-#: admin/views/dashboard.php:47
-#: admin/views/images.php:44
+#: admin/views/dashboard.php:50
+#: admin/views/images.php:45
 msgid "Could not be verified, on this site"
 msgstr ""
 
-#: admin/views/dashboard.php:48
-#: admin/views/images.php:45
+#: admin/views/dashboard.php:51
+#: admin/views/images.php:46
 msgid "On other websites, not checked"
 msgstr ""
 
-#: admin/views/dashboard.php:53
+#: admin/views/dashboard.php:56
 msgid "Unique images"
 msgstr ""
 
-#: admin/views/dashboard.php:54
+#: admin/views/dashboard.php:57
 msgid "Healthy images"
 msgstr ""
 
-#: admin/views/dashboard.php:55
+#: admin/views/dashboard.php:58
 #: admin/views/scan.php:83
 msgid "Broken images"
 msgstr ""
 
-#: admin/views/dashboard.php:56
+#: admin/views/dashboard.php:59
 msgid "Places showing a broken image"
 msgstr ""
 
-#: admin/views/dashboard.php:57
+#: admin/views/dashboard.php:60
 msgid "Posts and pages affected"
 msgstr ""
 
 #: admin/views/dashboard.php:61
+#: admin/views/images.php:49
+msgid "Fixed"
+msgstr ""
+
+#: admin/views/dashboard.php:66
 msgid "Results"
 msgstr ""
 
-#: admin/views/dashboard.php:63
+#: admin/views/dashboard.php:68
 msgid "The last scan was cancelled, so these figures may be incomplete."
 msgstr ""
 
-#: admin/views/dashboard.php:70
+#: admin/views/dashboard.php:75
 msgid "Issues by type"
 msgstr ""
 
-#: admin/views/dashboard.php:78
+#: admin/views/dashboard.php:83
 msgid "The last two rows are not counted as broken."
 msgstr ""
 
-#: admin/views/dashboard.php:80
+#: admin/views/dashboard.php:85
+#: admin/views/history.php:30
+#: admin/views/repair.php:134
+#: admin/views/repair.php:145
 msgid "View broken images"
 msgstr ""
 
-#: admin/views/dashboard.php:82
+#: admin/views/dashboard.php:87
 msgid "Export as CSV"
 msgstr ""
 
-#: admin/views/dashboard.php:87
+#: admin/views/dashboard.php:96
+msgid "Recent repairs"
+msgstr ""
+
+#: admin/views/dashboard.php:98
+msgid "View Fix History"
+msgstr ""
+
+#: admin/views/dashboard.php:102
 msgid "Last scan"
 msgstr ""
 
 #. translators: 1: scan type, 2: date and time, 3: number of items, 4: working time in seconds.
-#: admin/views/dashboard.php:93
+#: admin/views/dashboard.php:108
 #, php-format
 msgid "%1$s, finished %2$s. Items read: %3$s. Working time: %4$s seconds."
 msgstr ""
 
 #. translators: %s: list of IDs.
-#: admin/views/dashboard.php:106
+#: admin/views/dashboard.php:121
 #, php-format
 msgid "Some items could not be read and were skipped. IDs: %s"
 msgstr ""
 
-#: admin/views/dashboard.php:111
+#: admin/views/dashboard.php:126
 msgid "Start new scan"
 msgstr ""
 
-#: admin/views/dashboard.php:115
-#: admin/views/dashboard.php:116
+#: admin/views/dashboard.php:130
+#: admin/views/dashboard.php:131
 msgid "Scan history"
 msgstr ""
 
-#: admin/views/dashboard.php:119
+#: admin/views/dashboard.php:134
 msgid "Finished"
 msgstr ""
 
-#: admin/views/dashboard.php:120
-#: admin/views/image.php:46
+#: admin/views/dashboard.php:135
+#: admin/views/image.php:138
 msgid "Type"
 msgstr ""
 
-#: admin/views/dashboard.php:121
-msgid "Result"
-msgstr ""
-
-#: admin/views/dashboard.php:122
+#: admin/views/dashboard.php:137
 #: admin/views/scan.php:80
 msgid "Items read"
 msgstr ""
 
-#: admin/views/dashboard.php:123
+#: admin/views/dashboard.php:138
 msgid "Broken images in this scan"
 msgstr ""
 
-#: admin/views/dashboard.php:124
+#: admin/views/dashboard.php:139
 msgid "Started by"
 msgstr ""
 
-#: admin/views/dashboard.php:125
+#: admin/views/dashboard.php:140
 msgid "Summary"
 msgstr ""
 
-#: admin/views/dashboard.php:135
+#: admin/views/dashboard.php:150
 msgid "Cancelled"
 msgstr ""
 
-#: admin/views/dashboard.php:135
+#: admin/views/dashboard.php:150
+#: includes/repairs/class-repair-text.php:80
 msgid "Completed"
 msgstr ""
 
-#: admin/views/dashboard.php:138
-msgid "Unknown"
-msgstr ""
-
-#: admin/views/dashboard.php:139
+#: admin/views/dashboard.php:154
 msgid "Download JSON"
 msgstr ""
 
-#: admin/views/dashboard.php:145
+#: admin/views/dashboard.php:160
 msgid "Shows the last 10 scans."
 msgstr ""
 
-#: admin/views/image.php:21
-#: admin/views/images.php:43
+#: admin/views/history.php:28
+msgid "No repairs yet"
+msgstr ""
+
+#: admin/views/history.php:29
+msgid "Every repair you approve is listed here, with what changed and a way to undo it."
+msgstr ""
+
+#. translators: 1: number of days, 2: number of days.
+#: admin/views/history.php:41
+#, php-format
+msgid "Open a repair to see each change or undo it. Backups are kept for %1$s days and this list for %2$s days. You can change both under Settings."
+msgstr ""
+
+#: admin/views/history.php:46
+msgid "Repairs pages"
+msgstr ""
+
+#: admin/views/image.php:26
+#: admin/views/images.php:44
 msgid "All broken images"
 msgstr ""
 
-#: admin/views/image.php:23
+#: admin/views/image.php:28
 msgid "This image is no longer in the results."
 msgstr ""
 
+#: admin/views/image.php:64
+msgid "Hidden from visitors."
+msgstr ""
+
+#: admin/views/image.php:64
+msgid "Visitors see your placeholder image instead."
+msgstr ""
+
+#: admin/views/image.php:67
+msgid "Ignored. It is left out of the report."
+msgstr ""
+
+#: admin/views/image.php:72
+msgid "Fix this image"
+msgstr ""
+
+#: admin/views/image.php:73
+msgid "You will see a preview first. Nothing changes until you approve it."
+msgstr ""
+
+#: admin/views/image.php:75
+msgid "Possible matches in your Media Library"
+msgstr ""
+
+#: admin/views/image.php:82
+#: admin/js/repair.js:41
+#: admin/js/repair.js:106
+msgid "Use this image"
+msgstr ""
+
+#: admin/views/image.php:90
+msgid "Choose another image"
+msgstr ""
+
+#: admin/views/image.php:96
+msgid "Restore the file"
+msgstr ""
+
+#: admin/views/image.php:97
+msgid "If you still have the original, for example in an old backup, upload it here. It goes back to the same address, so every place that uses it works again."
+msgstr ""
+
+#. translators: %s: file name.
+#: admin/views/image.php:103
+#, php-format
+msgid "File for %s"
+msgstr ""
+
+#. translators: 1: width, 2: height.
+#: admin/views/image.php:112
+#, php-format
+msgid "The original measured %1$s × %2$s pixels."
+msgstr ""
+
+#: admin/views/image.php:117
+msgid "Replace the damaged file that is there now. This can be undone."
+msgstr ""
+
+#: admin/views/image.php:117
+msgid "Replace the damaged file that is there now. It is too large to keep a copy, so this cannot be undone."
+msgstr ""
+
+#: admin/views/image.php:119
+#: includes/repairs/class-repair-text.php:27
+msgid "Restore file"
+msgstr ""
+
 #. translators: %s: number of places.
-#: admin/views/image.php:40
+#: admin/views/image.php:128
 #, php-format
 msgid "Found in %s place"
 msgid_plural "Found in %s places"
 msgstr[0] ""
 msgstr[1] ""
 
-#: admin/views/image.php:48
+#: admin/views/image.php:132
+msgid "To replace, remove or ignore the image in some places only, select them here and then use the buttons above. With nothing selected, all places are included."
+msgstr ""
+
+#: admin/views/image.php:136
+#: admin/views/repair.php:170
+msgid "Select"
+msgstr ""
+
+#: admin/views/image.php:140
 msgid "Links"
 msgstr ""
 
-#: admin/views/image.php:58
+#. translators: 1: title, 2: kind of place.
+#: admin/views/image.php:147
+#, php-format
+msgid "Select %1$s, %2$s"
+msgstr ""
+
+#: admin/views/image.php:154
+msgid "Ignored here"
+msgstr ""
+
+#: admin/views/image.php:155
+#: admin/views/tools.php:65
+#: includes/repairs/class-repair-text.php:32
+msgid "Stop ignoring"
+msgstr ""
+
+#: admin/views/image.php:160
+#: admin/views/repair.php:196
 #: admin/js/report.js:26
 msgid "Edit"
 msgstr ""
 
-#: admin/views/image.php:61
+#: admin/views/image.php:163
+#: admin/views/repair.php:197
 #: admin/js/report.js:29
 msgid "View"
 msgstr ""
 
-#: admin/views/image.php:69
+#: admin/views/image.php:170
 msgid "Places pages"
 msgstr ""
 
@@ -388,55 +687,212 @@ msgid "Broken images are listed here after a scan."
 msgstr ""
 
 #: admin/views/images.php:48
+msgid "Hidden or replaced by the placeholder"
+msgstr ""
+
+#: admin/views/images.php:52
 msgid "Anywhere"
 msgstr ""
 
-#: admin/views/images.php:49
+#: admin/views/images.php:53
 msgid "All types"
 msgstr ""
 
-#: admin/views/images.php:53
+#: admin/views/images.php:57
 msgid "A scan is not finished, so this list may still change."
 msgstr ""
 
-#: admin/views/images.php:67
+#: admin/views/images.php:71
 msgid "Domain"
 msgstr ""
 
-#: admin/views/images.php:68
+#: admin/views/images.php:72
 msgid "First found from"
 msgstr ""
 
-#: admin/views/images.php:69
+#: admin/views/images.php:73
 msgid "First found to"
 msgstr ""
 
-#: admin/views/images.php:70
+#: admin/views/images.php:74
 msgid "Search in"
 msgstr ""
 
-#: admin/views/images.php:77
+#: admin/views/images.php:81
 msgid "Search for"
 msgstr ""
 
-#: admin/views/images.php:79
+#: admin/views/images.php:83
 msgid "Apply"
 msgstr ""
 
-#: admin/views/images.php:81
+#: admin/views/images.php:85
 msgid "Clear filters"
 msgstr ""
 
-#: admin/views/images.php:84
+#: admin/views/images.php:88
 msgid "Export this list as CSV"
 msgstr ""
 
-#: admin/views/images.php:91
+#: admin/views/images.php:95
 msgid "No broken images found"
 msgstr ""
 
-#: admin/views/images.php:92
+#: admin/views/images.php:96
 msgid "This covers what has been scanned so far. A full scan checks the most."
+msgstr ""
+
+#: admin/views/repair.php:25
+msgid "All repairs"
+msgstr ""
+
+#: admin/views/repair.php:27
+msgid "This repair no longer exists. A preview is removed when you start another one."
+msgstr ""
+
+#. translators: %s: repair number.
+#: admin/views/repair.php:54
+#, php-format
+msgid "Reverses repair #%s"
+msgstr ""
+
+#: admin/views/repair.php:65
+#: admin/views/scan.php:87
+msgid "Pause"
+msgstr ""
+
+#: admin/views/repair.php:66
+#: admin/views/scan.php:88
+msgid "Resume"
+msgstr ""
+
+#: admin/views/repair.php:67
+msgid "Stop"
+msgstr ""
+
+#: admin/views/repair.php:68
+#: admin/views/repair.php:123
+msgid "Cancel"
+msgstr ""
+
+#: admin/views/repair.php:70
+msgid "Keep this page open for the fastest repair. If you close it, the repair continues more slowly when WordPress runs its scheduled tasks. Stopping keeps the changes already made, and you can undo them."
+msgstr ""
+
+#: admin/views/repair.php:77
+msgid "New image"
+msgstr ""
+
+#. translators: %s: number of changes.
+#: admin/views/repair.php:84
+#, php-format
+msgid "%s change will be made."
+msgid_plural "%s changes will be made."
+msgstr[0] ""
+msgstr[1] ""
+
+#. translators: %s: number of items.
+#: admin/views/repair.php:91
+#, php-format
+msgid "%s item will be left alone. The reason is shown below."
+msgid_plural "%s items will be left alone. The reasons are shown below."
+msgstr[0] ""
+msgstr[1] ""
+
+#. translators: 1: size such as 2 MB, 2: number of days.
+#: admin/views/repair.php:99
+#, php-format
+msgid "You can undo this. The original content (about %1$s) is kept for %2$s days."
+msgstr ""
+
+#: admin/views/repair.php:102
+msgid "The “last modified” date of your posts stays the same."
+msgstr ""
+
+#: admin/views/repair.php:103
+msgid "Posts are saved the normal WordPress way. Other plugins that react to a saved post, such as social sharing or email alerts, may run."
+msgstr ""
+
+#: admin/views/repair.php:105
+msgid "You can undo this under Fix History."
+msgstr ""
+
+#: admin/views/repair.php:108
+msgid "If your site uses a page cache, clear it afterwards so that visitors see the change."
+msgstr ""
+
+#: admin/views/repair.php:112
+msgid "This changes many items. Make a full backup of your site first, for example with your host. The plugin keeps its own copies, but a full backup is safer."
+msgstr ""
+
+#. translators: %s: number of changes.
+#: admin/views/repair.php:119
+#, php-format
+msgid "Make %s change"
+msgid_plural "Make %s changes"
+msgstr[0] ""
+msgstr[1] ""
+
+#: admin/views/repair.php:123
+msgid "Go back"
+msgstr ""
+
+#: admin/views/repair.php:126
+msgid "Only the person who made this preview can approve it."
+msgstr ""
+
+#: admin/views/repair.php:130
+msgid "Work now"
+msgstr ""
+
+#: admin/views/repair.php:131
+msgid "Still need attention"
+msgstr ""
+
+#: admin/views/repair.php:132
+msgid "Could not be checked"
+msgstr ""
+
+#: admin/views/repair.php:143
+msgid "Undo all changes"
+msgstr ""
+
+#: admin/views/repair.php:146
+msgid "Export results as CSV"
+msgstr ""
+
+#: admin/views/repair.php:159
+msgid "Preview"
+msgstr ""
+
+#: admin/views/repair.php:159
+msgid "Changes"
+msgstr ""
+
+#: admin/views/repair.php:161
+msgid "Show changes by result"
+msgstr ""
+
+#: admin/views/repair.php:162
+msgid "All"
+msgstr ""
+
+#. translators: %s: title.
+#: admin/views/repair.php:183
+#, php-format
+msgid "Select the change in %s"
+msgstr ""
+
+#: admin/views/repair.php:198
+msgid "Download original content"
+msgstr ""
+
+#: admin/views/repair.php:223
+msgid "Undo selected changes"
+msgstr ""
+
+#: admin/views/repair.php:225
+msgid "Changes pages"
 msgstr ""
 
 #: admin/views/scan.php:36
@@ -456,7 +912,7 @@ msgid "Scan type"
 msgstr ""
 
 #: admin/views/scan.php:45
-#: admin/views/settings.php:20
+#: admin/views/settings.php:27
 msgid "Quick"
 msgstr ""
 
@@ -465,7 +921,7 @@ msgid "published posts, pages and their featured images"
 msgstr ""
 
 #: admin/views/scan.php:46
-#: admin/views/settings.php:21
+#: admin/views/settings.php:28
 msgid "Full"
 msgstr ""
 
@@ -474,7 +930,7 @@ msgid "all content types and statuses, featured images and the whole Media Libra
 msgstr ""
 
 #: admin/views/scan.php:47
-#: admin/views/settings.php:22
+#: admin/views/settings.php:29
 msgid "Custom"
 msgstr ""
 
@@ -495,7 +951,7 @@ msgid "Featured images"
 msgstr ""
 
 #: admin/views/scan.php:54
-#: includes/repositories/class-report.php:45
+#: includes/repositories/class-report.php:50
 msgid "Media Library"
 msgstr ""
 
@@ -539,14 +995,6 @@ msgstr ""
 msgid "Unique images checked"
 msgstr ""
 
-#: admin/views/scan.php:87
-msgid "Pause"
-msgstr ""
-
-#: admin/views/scan.php:88
-msgid "Resume"
-msgstr ""
-
 #: admin/views/scan.php:89
 msgid "Run next batch"
 msgstr ""
@@ -579,79 +1027,202 @@ msgstr ""
 msgid "Site visits do not run WordPress scheduled tasks here. Unless your server already runs them, a scan stops when you close this page. Keep the page open, or ask your host to run this command every minute:"
 msgstr ""
 
-#: admin/views/settings.php:14
+#: admin/views/settings.php:15
+msgid "Placeholder image"
+msgstr ""
+
+#: admin/views/settings.php:15
+msgid "Shown to visitors in place of images you choose under Broken Images. Your content is not edited."
+msgstr ""
+
+#: admin/views/settings.php:16
+msgid "Placeholder for featured images"
+msgstr ""
+
+#: admin/views/settings.php:16
+msgid "Optional. The image above is used when this is empty."
+msgstr ""
+
+#: admin/views/settings.php:21
 msgid "General"
 msgstr ""
 
-#: admin/views/settings.php:17
+#: admin/views/settings.php:24
 msgid "Scan type selected first"
 msgstr ""
 
-#: admin/views/settings.php:27
+#: admin/views/settings.php:34
 msgid "Images per page in the report"
 msgstr ""
 
-#: admin/views/settings.php:31
+#: admin/views/settings.php:38
+msgid "Placeholders"
+msgstr ""
+
+#: admin/views/settings.php:48
+msgid "Current choice"
+msgstr ""
+
+#: admin/views/settings.php:49
+msgid "Choose image"
+msgstr ""
+
+#: admin/views/settings.php:50
+msgid "Remove"
+msgstr ""
+
+#: admin/views/settings.php:56
 msgid "Scan speed"
 msgstr ""
 
-#: admin/views/settings.php:32
+#: admin/views/settings.php:57
 msgid "The defaults suit most sites. Batches shrink automatically when the server is slow."
 msgstr ""
 
-#: admin/views/settings.php:36
+#: admin/views/settings.php:61
 msgid "Posts per batch"
 msgstr ""
 
-#: admin/views/settings.php:36
+#: admin/views/settings.php:61
 msgid "How many posts to read at first."
 msgstr ""
 
-#: admin/views/settings.php:37
+#: admin/views/settings.php:62
 msgid "Media items per batch"
 msgstr ""
 
-#: admin/views/settings.php:37
+#: admin/views/settings.php:62
 msgid "How many Media Library images to check at first."
 msgstr ""
 
-#: admin/views/settings.php:38
+#: admin/views/settings.php:63
 msgid "Seconds per request"
 msgstr ""
 
-#: admin/views/settings.php:38
+#: admin/views/settings.php:63
 msgid "Lower this if scans time out. Background tasks may use up to three times this long."
 msgstr ""
 
-#: admin/views/settings.php:52
+#: admin/views/settings.php:77
 msgid "Data management"
 msgstr ""
 
-#: admin/views/settings.php:55
+#: admin/views/settings.php:81
+msgid "Keep backups for (days)"
+msgstr ""
+
+#: admin/views/settings.php:81
+msgid "Needed to undo a repair. Applies to new repairs."
+msgstr ""
+
+#: admin/views/settings.php:82
+msgid "Keep Fix History for (days)"
+msgstr ""
+
+#: admin/views/settings.php:82
+msgid "Never shorter than backups are kept."
+msgstr ""
+
+#: admin/views/settings.php:96
 msgid "When the plugin is deleted"
 msgstr ""
 
-#: admin/views/settings.php:59
+#: admin/views/settings.php:100
 msgid "Remove all plugin data"
 msgstr ""
 
-#: admin/views/settings.php:61
+#: admin/views/settings.php:102
 msgid "Deletes scan results, repair history, backups and settings. This cannot be undone. Your posts and images are not affected. Turning the plugin off never deletes data."
 msgstr ""
 
-#: admin/views/tools.php:14
+#: admin/views/tools.php:31
+msgid "Check broken images again"
+msgstr ""
+
+#. translators: %s: number of images.
+#: admin/views/tools.php:36
+#, php-format
+msgid "Looks again for the file of %s broken image. Use this after you put files back on the server. It is faster than a scan and changes nothing on your site."
+msgid_plural "Looks again for the files of %s broken images. Use this after you put files back on the server. It is faster than a scan and changes nothing on your site."
+msgstr[0] ""
+msgstr[1] ""
+
+#: admin/views/tools.php:39
+msgid "Check all broken images again"
+msgstr ""
+
+#: admin/views/tools.php:41
+msgid "There are no broken images in the results."
+msgstr ""
+
+#: admin/views/tools.php:45
+msgid "Ignored images"
+msgstr ""
+
+#: admin/views/tools.php:47
+msgid "Saved."
+msgstr ""
+
+#: admin/views/tools.php:49
+msgid "Enter a domain such as old.example.com. Your site’s own domain cannot be ignored."
+msgstr ""
+
+#. translators: 1: number of images, 2: number of places.
+#: admin/views/tools.php:54
+#, php-format
+msgid "Ignored one by one: %1$s images, and %2$s single places."
+msgstr ""
+
+#: admin/views/tools.php:56
+msgid "View ignored images"
+msgstr ""
+
+#: admin/views/tools.php:61
+msgid "Ignored domains"
+msgstr ""
+
+#: admin/views/tools.php:73
+msgid "Ignore every image from this domain"
+msgstr ""
+
+#: admin/views/tools.php:75
+msgid "Ignore domain"
+msgstr ""
+
+#: admin/views/tools.php:81
+msgid "Leave out images that are found only here"
+msgstr ""
+
+#: admin/views/tools.php:86
+msgid "Save"
+msgstr ""
+
+#: admin/views/tools.php:90
 msgid "System information"
 msgstr ""
 
-#: admin/views/tools.php:15
+#: admin/views/tools.php:91
 msgid "Useful when asking for help. It does not include your site address, server paths, users or passwords."
 msgstr ""
 
-#: admin/views/tools.php:30
+#: admin/views/tools.php:106
 msgid "Download system information"
 msgstr ""
 
-#: includes/class-rest-controller.php:113
+#: includes/class-rest-controller.php:153
+#: includes/repairs/class-repair-runner.php:406
+msgid "The repair has already changed. The latest status is shown."
+msgstr ""
+
+#: includes/class-rest-controller.php:173
+msgid "Choose a file to upload."
+msgstr ""
+
+#: includes/class-rest-controller.php:179
+msgid "The upload failed."
+msgstr ""
+
+#: includes/class-rest-controller.php:280
 msgid "The scan has already changed. The latest status is shown."
 msgstr ""
 
@@ -743,27 +1314,367 @@ msgstr ""
 msgid "Plugin tables"
 msgstr ""
 
-#: includes/repositories/class-report.php:42
+#: includes/repairs/class-image-files.php:383
+msgid "This image cannot be restored from a file. Choose another image instead."
+msgstr ""
+
+#: includes/repairs/class-image-files.php:386
+msgid "You are not allowed to change this image."
+msgstr ""
+
+#. translators: %s: file extension.
+#: includes/repairs/class-image-files.php:393
+#, php-format
+msgid "The file must be a real %s image, because that is the type the site expects."
+msgstr ""
+
+#: includes/repairs/class-image-files.php:397
+msgid "The file is damaged or is not an image."
+msgstr ""
+
+#: includes/repairs/class-image-files.php:401
+msgid "The uploads folder for this image cannot be used."
+msgstr ""
+
+#: includes/repairs/class-image-files.php:405
+msgid "A file already exists there. Confirm that it may be replaced."
+msgstr ""
+
+#: includes/repairs/class-image-files.php:427
+msgid "The repair record could not be saved, so nothing was changed."
+msgstr ""
+
+#: includes/repairs/class-image-files.php:441
+#: includes/repairs/class-repair-text.php:131
+msgid "The file could not be saved. Check that the uploads folder is writable."
+msgstr ""
+
+#: includes/repairs/class-repair-runner.php:57
+msgid "Choose an action."
+msgstr ""
+
+#: includes/repairs/class-repair-runner.php:67
+msgid "This repair cannot be undone."
+msgstr ""
+
+#: includes/repairs/class-repair-runner.php:82
+msgid "Select at least one image or place first."
+msgstr ""
+
+#: includes/repairs/class-repair-runner.php:85
+msgid "Too many items were selected at once."
+msgstr ""
+
+#: includes/repairs/class-repair-runner.php:95
+msgid "Choose a placeholder image under Settings first."
+msgstr ""
+
+#: includes/repairs/class-repair-runner.php:106
+msgid "The repair could not be saved. Check that the plugin tables are present under Tools."
+msgstr ""
+
+#: includes/repairs/class-repair-runner.php:129
+#: includes/repairs/class-repair-runner.php:144
+msgid "This plan can no longer be approved. Please start again."
+msgstr ""
+
+#: includes/repairs/class-repair-runner.php:429
+msgid "Another repair is in progress. Wait for it to finish, or pause it under Fix History."
+msgstr ""
+
+#: includes/repairs/class-repair-runner.php:439
+msgid "A scan is running. Pause it or let it finish, then try again."
+msgstr ""
+
+#: includes/repairs/class-repair-text.php:24
+msgid "Replace image"
+msgstr ""
+
+#: includes/repairs/class-repair-text.php:25
+msgid "Remove image from content"
+msgstr ""
+
+#: includes/repairs/class-repair-text.php:26
+msgid "Rebuild missing thumbnails"
+msgstr ""
+
+#: includes/repairs/class-repair-text.php:28
+msgid "Hide from visitors"
+msgstr ""
+
+#: includes/repairs/class-repair-text.php:29
+msgid "Show placeholder to visitors"
+msgstr ""
+
+#: includes/repairs/class-repair-text.php:30
+msgid "Show normally again"
+msgstr ""
+
+#: includes/repairs/class-repair-text.php:31
+msgid "Ignore"
+msgstr ""
+
+#: includes/repairs/class-repair-text.php:33
+msgid "Check again"
+msgstr ""
+
+#: includes/repairs/class-repair-text.php:34
+msgid "Undo"
+msgstr ""
+
+#: includes/repairs/class-repair-text.php:54
+msgid "Puts the new image in place of the broken one. Captions, descriptions, links and alignment are kept."
+msgstr ""
+
+#: includes/repairs/class-repair-text.php:55
+msgid "Takes the broken image, and any caption that belongs to it, out of your content. Media Library items and files are not deleted."
+msgstr ""
+
+#: includes/repairs/class-repair-text.php:56
+msgid "Makes the missing sizes again from the larger image. Files that exist are not touched."
+msgstr ""
+
+#: includes/repairs/class-repair-text.php:57
+msgid "Visitors no longer see the broken image. Your content is not edited."
+msgstr ""
+
+#: includes/repairs/class-repair-text.php:58
+msgid "Visitors see your placeholder image instead. Your content is not edited."
+msgstr ""
+
+#: includes/repairs/class-repair-text.php:59
+msgid "Visitors see the image as it is stored again."
+msgstr ""
+
+#: includes/repairs/class-repair-text.php:60
+msgid "Takes the image out of the report, now and in later scans. Nothing on your site changes."
+msgstr ""
+
+#: includes/repairs/class-repair-text.php:61
+msgid "Puts the image back in the report."
+msgstr ""
+
+#: includes/repairs/class-repair-text.php:62
+msgid "Looks at the files again. Nothing on your site changes."
+msgstr ""
+
+#: includes/repairs/class-repair-text.php:63
+msgid "Put your uploaded file back at the address the site already uses."
+msgstr ""
+
+#: includes/repairs/class-repair-text.php:64
+msgid "Puts back what was there before the repair. Anything edited since then is left alone."
+msgstr ""
+
+#: includes/repairs/class-repair-text.php:76
+msgid "Preparing preview"
+msgstr ""
+
+#: includes/repairs/class-repair-text.php:77
+msgid "Waiting for your approval"
+msgstr ""
+
+#: includes/repairs/class-repair-text.php:78
+msgid "In progress"
+msgstr ""
+
+#: includes/repairs/class-repair-text.php:79
+msgid "Paused"
+msgstr ""
+
+#: includes/repairs/class-repair-text.php:81
+msgid "Stopped"
+msgstr ""
+
+#: includes/repairs/class-repair-text.php:82
+msgid "Stopped by an error"
+msgstr ""
+
+#: includes/repairs/class-repair-text.php:94
+msgid "Planned"
+msgstr ""
+
+#: includes/repairs/class-repair-text.php:96
+msgid "Skipped"
+msgstr ""
+
+#: includes/repairs/class-repair-text.php:97
+msgid "Needs your review"
+msgstr ""
+
+#: includes/repairs/class-repair-text.php:99
+msgid "Not started"
+msgstr ""
+
+#: includes/repairs/class-repair-text.php:100
+msgid "Undone"
+msgstr ""
+
+#: includes/repairs/class-repair-text.php:111
+msgid "This item no longer exists."
+msgstr ""
+
+#: includes/repairs/class-repair-text.php:112
+msgid "You are not allowed to edit this item."
+msgstr ""
+
+#: includes/repairs/class-repair-text.php:113
+msgid "Someone is editing this item now. Try again when they have finished."
+msgstr ""
+
+#: includes/repairs/class-repair-text.php:114
+msgid "The image was not found here any more. The content may have changed since the scan."
+msgstr ""
+
+#: includes/repairs/class-repair-text.php:115
+msgid "This image is only in the Media Library, so there is no content to change."
+msgstr ""
+
+#: includes/repairs/class-repair-text.php:116
+msgid "This kind of block cannot be changed safely by the plugin. Please edit it yourself."
+msgstr ""
+
+#: includes/repairs/class-repair-text.php:117
+msgid "Nothing needs to change here."
+msgstr ""
+
+#: includes/repairs/class-repair-text.php:118
+msgid "The content changed after the preview, so it was left alone."
+msgstr ""
+
+#: includes/repairs/class-repair-text.php:119
+msgid "This was edited after the repair. Undoing it could lose newer work, so it was left alone. If a later repair changed it, undo that one first."
+msgstr ""
+
+#: includes/repairs/class-repair-text.php:120
+msgid "WordPress or another plugin would also change other parts of this content, so it was left alone."
+msgstr ""
+
+#: includes/repairs/class-repair-text.php:121
+msgid "The content was not saved exactly as planned, so the original was put back."
+msgstr ""
+
+#: includes/repairs/class-repair-text.php:122
+msgid "A backup could not be saved, so nothing was changed."
+msgstr ""
+
+#: includes/repairs/class-repair-text.php:123
+msgid "The backup has been removed, so this can no longer be undone."
+msgstr ""
+
+#: includes/repairs/class-repair-text.php:124
+msgid "This change cannot be undone, or was undone already."
+msgstr ""
+
+#: includes/repairs/class-repair-text.php:125
+msgid "This is not a missing thumbnail that can be rebuilt."
+msgstr ""
+
+#: includes/repairs/class-repair-text.php:126
+msgid "No thumbnail is missing any more."
+msgstr ""
+
+#: includes/repairs/class-repair-text.php:127
+msgid "There is no suitable larger image to rebuild from."
+msgstr ""
+
+#: includes/repairs/class-repair-text.php:128
+msgid "The remaining image is smaller than the missing size."
+msgstr ""
+
+#: includes/repairs/class-repair-text.php:129
+msgid "This server cannot make images in this format."
+msgstr ""
+
+#: includes/repairs/class-repair-text.php:130
+msgid "The server could not resize the image."
+msgstr ""
+
+#: includes/repairs/class-repair-text.php:132
+msgid "A file with this name already exists, so it was left alone."
+msgstr ""
+
+#: includes/repairs/class-repair-text.php:133
+msgid "The file is outside the uploads folder, so it was left alone."
+msgstr ""
+
+#: includes/repairs/class-repair-text.php:134
+msgid "Some sizes could not be rebuilt."
+msgstr ""
+
+#: includes/repairs/class-repair-text.php:135
+msgid "Already done."
+msgstr ""
+
+#: includes/repairs/class-repair-text.php:136
+msgid "This image works, so it is not hidden."
+msgstr ""
+
+#: includes/repairs/class-repair-text.php:137
+msgid "Its whole domain is ignored. Change that under Tools."
+msgstr ""
+
+#: includes/repairs/class-repair-text.php:138
+msgid "The limit of 5,000 hidden images has been reached, to keep your site fast."
+msgstr ""
+
+#: includes/repairs/class-repair-text.php:139
+msgid "No placeholder image is chosen under Settings."
+msgstr ""
+
+#: includes/repairs/class-repair-text.php:140
+msgid "The server stopped several times while working on this item."
+msgstr ""
+
+#: includes/repairs/class-repair-text.php:141
+msgid "Something went wrong. Your site’s error log may show why."
+msgstr ""
+
+#: includes/repairs/class-repair-text.php:142
+msgid "The new image no longer works. Please start again with another one."
+msgstr ""
+
+#: includes/repairs/class-repair-text.php:143
+msgid "The person who approved this repair may no longer use the plugin."
+msgstr ""
+
+#: includes/repairs/class-replacement.php:45
+msgid "Choose an image from the Media Library."
+msgstr ""
+
+#: includes/repairs/class-replacement.php:51
+msgid "That image is broken too. Choose another one."
+msgstr ""
+
+#: includes/repairs/class-suggestions.php:35
+msgid "The same picture, in a size that still exists."
+msgstr ""
+
+#: includes/repairs/class-suggestions.php:41
+msgid "The same file name in the same folder on this site."
+msgstr ""
+
+#: includes/repairs/class-suggestions.php:52
+msgid "A similar file name. Check that it is the right picture."
+msgstr ""
+
+#: includes/repositories/class-report.php:47
 msgid "Image in content"
 msgstr ""
 
-#: includes/repositories/class-report.php:43
+#: includes/repositories/class-report.php:48
 msgid "CSS background in content"
 msgstr ""
 
-#: includes/repositories/class-report.php:44
-msgid "Featured image"
-msgstr ""
-
-#: includes/repositories/class-report.php:56
+#: includes/repositories/class-report.php:61
 msgid "File name or address"
 msgstr ""
 
-#: includes/repositories/class-report.php:57
+#: includes/repositories/class-report.php:62
 msgid "Post title"
 msgstr ""
 
-#: includes/repositories/class-report.php:59
+#: includes/repositories/class-report.php:64
 msgid "Post ID"
 msgstr ""
 
@@ -901,11 +1812,15 @@ msgstr ""
 msgid "Open the page and check the image yourself."
 msgstr ""
 
-#: includes/scanner/class-runner.php:86
+#: includes/scanner/class-runner.php:64
+msgid "A repair is in progress. Wait for it to finish, or pause it under Fix History."
+msgstr ""
+
+#: includes/scanner/class-runner.php:90
 msgid "The scan could not be saved. Check that the plugin tables are present under Tools."
 msgstr ""
 
-#: includes/scanner/class-runner.php:463
+#: includes/scanner/class-runner.php:467
 msgid "A scan is already in progress. Resume or cancel it first."
 msgstr ""
 
@@ -919,6 +1834,69 @@ msgstr ""
 
 #: includes/scanner/class-scan-options.php:86
 msgid "Choose at least one content type and one status."
+msgstr ""
+
+#: admin/js/repair.js:41
+msgid "Choose the new image"
+msgstr ""
+
+#: admin/js/repair.js:73
+msgid "Select at least one change first."
+msgstr ""
+
+#: admin/js/repair.js:106
+msgid "Choose a placeholder"
+msgstr ""
+
+#. translators: %s: number of images.
+#: admin/js/repair.js:148
+#, js-format
+msgid "%s image on this page is selected."
+msgid_plural "%s images on this page are selected."
+msgstr[0] ""
+msgstr[1] ""
+
+#. translators: %s: number of images.
+#: admin/js/repair.js:150
+#, js-format
+msgid "All %s images in this list are selected."
+msgstr ""
+
+#. translators: %s: number of images.
+#: admin/js/repair.js:152
+#, js-format
+msgid "Select all %s images in this list"
+msgstr ""
+
+#: admin/js/repair.js:154
+msgid "Select only this page"
+msgstr ""
+
+#: admin/js/repair.js:177
+msgid "Choose an action first."
+msgstr ""
+
+#: admin/js/repair.js:179
+msgid "Select at least one image first."
+msgstr ""
+
+#. translators: 1: number done, 2: total.
+#: admin/js/repair.js:222
+#, js-format
+msgid "%1$s of %2$s done"
+msgstr ""
+
+#. translators: %s: number of changes.
+#: admin/js/repair.js:225
+#, js-format
+msgid "Preparing a preview. %s change so far. Nothing is changed yet."
+msgid_plural "Preparing a preview. %s changes so far. Nothing is changed yet."
+msgstr[0] ""
+msgstr[1] ""
+
+#: admin/js/repair.js:273
+#: admin/js/scan.js:185
+msgid "The connection was interrupted. Progress is saved. Trying again…"
 msgstr ""
 
 #: admin/js/report.js:55
@@ -1035,8 +2013,4 @@ msgstr ""
 
 #: admin/js/scan.js:122
 msgid "Several attempts failed. Your site’s error log may show why. Choose Resume to try again from the same place."
-msgstr ""
-
-#: admin/js/scan.js:185
-msgid "The connection was interrupted. Progress is saved. Trying again…"
 msgstr ""

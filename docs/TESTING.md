@@ -2,6 +2,33 @@
 
 ## Results
 
+### Phase 4, 26 December 2026
+
+| Check | Environment | Result |
+|---|---|---|
+| PHPUnit, single site | WordPress 7.2, PHP 8.6.1, MariaDB 13.1.2 | 95 passed, 1 skipped (multisite only) |
+| PHPUnit, multisite | Same | 96 passed |
+| Coding standards and PHP 7.4+ compatibility | PHPCS | No issues |
+| Plugin Check command | WordPress 7.2 | No errors found |
+| Release ZIP lifecycle, including replace, remove, undo, thumbnail rebuild and hide | WordPress 6.3.15 / PHP 7.4.33 and WordPress 7.2 / PHP 8.5.13, SQLite | Passed |
+| Blocks after repair, checked by the real block editor: image, linked image, gallery, cover, fixed-background cover, media-text | WordPress 7.2 in Chrome | Valid after replace and after remove. Undo gave back the exact original text |
+| Repair screens in Chrome: select a whole list, preview, approve, undo one change, chosen places, Media Library picker, restore a file, rebuild, placeholder, check again, ignore a domain, 390px width | WordPress 7.2, MariaDB | Passed, no JavaScript or PHP errors |
+
+**Large repair** on the benchmark site (100,000 posts), each turn a new PHP process limited to 128 MB, on a fast Mac. Shared hosting will be slower.
+
+| Measure | Result |
+|---|---|
+| Changes | 16,250 images removed, then all put back |
+| Making the preview | about 15 seconds |
+| Speed, removing and undoing | about 230 to 450 changes a second |
+| Most extra memory in one turn | 39.6 MB (target: under 64 MB) |
+| Longest turn | 8.3 seconds (target: under 10) |
+| Posts after the undo | Identical to the start: content and modified date |
+
+Two slow queries were found and fixed on the way. The first version managed only 8 changes a second.
+
+**Not tested yet:** rebuilding with Imagick (GD was used), WebP and AVIF rebuilds, offloaded media, other plugins that act when a post is saved, and screen readers.
+
 ### Phase 3, 26 December 2026
 
 | Check | Environment | Result |
@@ -76,6 +103,7 @@ bin/build-zip.sh
 bin/smoke.sh 6.3 7.4
 bin/benchmark.sh seed && bin/benchmark.sh scan   # large, about 2 minutes
 bin/benchmark.sh report
+bin/benchmark.sh repair
 bin/dev-env.sh stop
 ```
 

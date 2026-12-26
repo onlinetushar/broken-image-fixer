@@ -8,6 +8,8 @@
 namespace ContentOcean\BrokenImageFixer\Admin;
 
 use ContentOcean\BrokenImageFixer\Plugin;
+use ContentOcean\BrokenImageFixer\Repositories\Batches;
+use ContentOcean\BrokenImageFixer\Repositories\Operations;
 use ContentOcean\BrokenImageFixer\Repositories\Report;
 use ContentOcean\BrokenImageFixer\Repositories\Scans;
 use ContentOcean\BrokenImageFixer\Scanner\Image_Status;
@@ -19,8 +21,10 @@ defined( 'ABSPATH' ) || exit;
  */
 final class Exporter {
 
-	const CSV_ACTION  = 'cobif_export_csv';
-	const JSON_ACTION = 'cobif_export_scan';
+	const CSV_ACTION      = 'cobif_export_csv';
+	const JSON_ACTION     = 'cobif_export_scan';
+	const REPAIR_ACTION   = 'cobif_export_repair';
+	const ORIGINAL_ACTION = 'cobif_download_original';
 
 	/**
 	 * Registers hooks.
@@ -28,6 +32,8 @@ final class Exporter {
 	public static function register(): void {
 		add_action( 'admin_post_' . self::CSV_ACTION, array( self::class, 'csv' ) );
 		add_action( 'admin_post_' . self::JSON_ACTION, array( self::class, 'json' ) );
+		add_action( 'admin_post_' . self::REPAIR_ACTION, array( self::class, 'repair' ) );
+		add_action( 'admin_post_' . self::ORIGINAL_ACTION, array( self::class, 'original' ) );
 	}
 
 	/**
@@ -48,16 +54,79 @@ final class Exporter {
 		self::check( self::CSV_ACTION );
 		// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Checked above.
 		$filters = Report::clean_filters( wp_unslash( $_GET ) );
+		self::write_csv( self::stream( 'broken-images-' . wp_date( 'Y-m-d' ) . '.csv' ), $filters );
+		exit;
+	}
+
+	/**
+	 * Prepares a CSV download.
+	 *
+	 * @param string $name File name.
+	 * @return resource Open stream.
+	 */
+	private static function stream( string $name ) {
 		if ( function_exists( 'set_time_limit' ) ) {
 			set_time_limit( 0 ); // phpcs:ignore Squiz.PHP.DiscouragedFunctions -- A large report can take longer than one page view.
 		}
 		while ( ob_get_level() ) {
 			ob_end_clean();
 		}
-		self::headers( 'text/csv', 'broken-images-' . wp_date( 'Y-m-d' ) . '.csv' );
+		self::headers( 'text/csv', $name );
 		// phpcs:ignore WordPress.WP.AlternativeFunctions -- Streams to the browser, so memory use stays small.
-		$out = fopen( 'php://output', 'w' );
-		self::write_csv( $out, $filters );
+		return fopen( 'php://output', 'w' );
+	}
+
+	/**
+	 * Sends the results of one repair.
+	 */
+	public static function repair(): void {
+		self::check( self::REPAIR_ACTION );
+		// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Checked above.
+		$batch = Batches::get( isset( $_GET['repair'] ) ? absint( $_GET['repair'] ) : 0 );
+		if ( ! $batch ) {
+			wp_die( esc_html__( 'This repair no longer exists.', 'broken-image-fixer' ), '', array( 'response' => 404 ) );
+		}
+		self::write_repair( self::stream( 'repair-' . $batch['id'] . '.csv' ), $batch['id'] );
+		exit;
+	}
+
+	/**
+	 * Writes one line per change, in small groups.
+	 *
+	 * @param resource $out Open stream.
+	 * @param int      $id  Batch ID.
+	 */
+	public static function write_repair( $out, int $id ): void {
+		fwrite( $out, "\xEF\xBB\xBF" ); // phpcs:ignore WordPress.WP.AlternativeFunctions -- Lets spreadsheet programs read non-English text.
+		self::line( $out, array( __( 'Item', 'broken-image-fixer' ), __( 'Item ID', 'broken-image-fixer' ), __( 'Image', 'broken-image-fixer' ), __( 'Changed', 'broken-image-fixer' ), __( 'Result', 'broken-image-fixer' ), __( 'Reason', 'broken-image-fixer' ), __( 'Before', 'broken-image-fixer' ), __( 'After', 'broken-image-fixer' ), __( 'Edit link', 'broken-image-fixer' ) ) );
+		$after = 0;
+		while ( true ) {
+			$changes = Changes::describe( Operations::page( $id, '', $after, 200 ) );
+			if ( ! $changes ) {
+				break;
+			}
+			foreach ( $changes as $change ) {
+				$after = $change['id'];
+				self::line( $out, array( $change['title'], $change['object'] ? $change['object'] : '', $change['image'], $change['place'], $change['status_text'], $change['reason'], $change['before'], $change['after'], $change['edit'] ) );
+			}
+			flush();
+		}
+	}
+
+	/**
+	 * Sends the content of one item as it was before a repair, for manual review.
+	 */
+	public static function original(): void {
+		self::check( self::ORIGINAL_ACTION );
+		// phpcs:disable WordPress.Security.NonceVerification.Recommended -- Checked above.
+		$post   = isset( $_GET['post'] ) ? absint( $_GET['post'] ) : 0;
+		$backup = current_user_can( 'edit_post', $post ) ? Operations::backup( isset( $_GET['repair'] ) ? absint( $_GET['repair'] ) : 0, 'post', $post, 'post_content' ) : null;
+		// phpcs:enable WordPress.Security.NonceVerification.Recommended
+		if ( ! $backup ) {
+			wp_die( esc_html__( 'This backup no longer exists.', 'broken-image-fixer' ), '', array( 'response' => 404 ) );
+		}
+		self::headers( 'text/plain', 'original-' . $post . '.txt' );
+		echo $backup->previous_value; // phpcs:ignore WordPress.Security.EscapeOutput -- A plain text download of the stored original, which must not be altered.
 		exit;
 	}
 

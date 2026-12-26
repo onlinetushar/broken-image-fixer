@@ -67,7 +67,9 @@ Every repair follows the same path:
 
 Background repairs run as the administrator who approved them, after checking that their permissions still apply. This avoids the content stripping found in research. If saving would strip content for that user, the item is skipped with an explanation.
 
-By default, repairs keep the article's "last modified" date. Normal WordPress save hooks still run, so caches clear, but other plugins that react to saves will also run. The preview says so.
+Changes to one post are saved together, with one backup. A worker that dies is detected, and its item is not repeated. An item that stops the server three times is marked as failed.
+
+Repairs keep the article's "last modified" date. Normal WordPress save hooks still run, so caches clear, but other plugins that react to saves will also run. The preview says so.
 
 ### Thumbnails
 WordPress does not notice a thumbnail deleted from disk. We compare the attachment record with the disk and rebuild only missing files, using the exact recorded name and size. Files are written to a temporary name first and never replace an existing file.
@@ -76,6 +78,8 @@ WordPress does not notice a thumbnail deleted from disk. We compare the attachme
 Uploads go through WordPress media checks, then type, content and path checks. An existing file is never replaced without separate confirmation.
 
 ## Frontend protection
+Per-image hide and placeholder choices work today, and run on the server. The automatic fallback script below belongs to Phase 5.
+
 Off by default. When off, no script, style or query is added. When on, one small local script handles image errors, tries a fallback once, and then stops. Per-image hide and placeholder choices use a compact cached map, not a table query per image.
 
 ## Large-site strategy

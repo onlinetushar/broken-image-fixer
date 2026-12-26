@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Seeds a throwaway site and times a full scan. Each turn is a new PHP process with a 128 MB limit.
-# Usage: BENCH_POSTS=100000 BENCH_MEDIA=60000 bin/benchmark.sh seed | scan | report
+# Usage: BENCH_POSTS=100000 BENCH_MEDIA=60000 bin/benchmark.sh seed | scan | report | repair
 # Needs bin/dev-env.sh start, and a site in .dev/site whose wp-config reads COBIF_DB.
 set -euo pipefail
 root="$(cd "$(dirname "$0")/.." && pwd)"
@@ -15,6 +15,16 @@ case "${1:-scan}" in
 		BENCH_MEMORY=1G wp eval-file "$root/tests/performance/seed.php"
 		;;
 	report) BENCH_MEMORY=512M wp eval-file "$root/tests/performance/report.php" ;;
+	repair)
+		# Removes every broken image, then undoes it. Changes only the benchmark site.
+		for step in remove undo; do
+			while :; do
+				out="$(wp eval-file "$root/tests/performance/repair.php" "$step")"
+				echo "$out"
+				grep -q finished <<<"$out" && break
+			done
+		done
+		;;
 	scan)
 		: > "$root/.dev/bench.log"
 		while :; do

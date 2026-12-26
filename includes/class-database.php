@@ -7,6 +7,8 @@
 
 namespace ContentOcean\BrokenImageFixer;
 
+use ContentOcean\BrokenImageFixer\Repositories\Results;
+
 defined( 'ABSPATH' ) || exit;
 
 /**
@@ -14,7 +16,7 @@ defined( 'ABSPATH' ) || exit;
  */
 final class Database {
 
-	const SCHEMA_VERSION = 2;
+	const SCHEMA_VERSION = 3;
 	const VERSION_OPTION = 'cobif_schema_version';
 	const ERROR_OPTION   = 'cobif_schema_error';
 	const TABLES         = array( 'scans', 'images', 'occurrences', 'batches', 'operations', 'backups', 'ignored' );
@@ -90,6 +92,9 @@ final class Database {
 		delete_option( self::VERSION_OPTION );
 		delete_option( self::ERROR_OPTION );
 		delete_option( Settings::OPTION );
+		delete_option( Results::SUMMARY_OPTION );
+		delete_option( Display::FLAG );
+		delete_option( Display::MAP );
 	}
 
 	/**
@@ -213,13 +218,15 @@ CREATE TABLE {$occurrences} (
   raw_reference text NOT NULL,
   content_hash char(64) NOT NULL DEFAULT '',
   repair_support varchar(10) NOT NULL DEFAULT 'manual',
+  ignored tinyint(1) unsigned NOT NULL DEFAULT '0',
   PRIMARY KEY  (id),
   UNIQUE KEY occurrence_hash (occurrence_hash),
   KEY image_id (image_id,id),
   KEY object (object_type,object_id),
   KEY source_image (source_type,image_id),
   KEY post_type_image (post_type,image_id),
-  KEY last_scan_id (last_scan_id)
+  KEY last_scan_id (last_scan_id),
+  KEY ignored_image (ignored,image_id)
 ) {$charset};
 CREATE TABLE {$batches} (
   id bigint(20) unsigned NOT NULL AUTO_INCREMENT,
@@ -227,6 +234,7 @@ CREATE TABLE {$batches} (
   action varchar(30) NOT NULL DEFAULT '',
   status varchar(20) NOT NULL DEFAULT '',
   params longtext NOT NULL,
+  state longtext DEFAULT NULL,
   plan_hash char(64) NOT NULL DEFAULT '',
   total int(10) unsigned NOT NULL DEFAULT '0',
   succeeded int(10) unsigned NOT NULL DEFAULT '0',
@@ -237,6 +245,7 @@ CREATE TABLE {$batches} (
   lock_expires datetime DEFAULT NULL,
   created_by bigint(20) unsigned NOT NULL DEFAULT '0',
   created_at datetime DEFAULT NULL,
+  updated_at datetime DEFAULT NULL,
   finished_at datetime DEFAULT NULL,
   PRIMARY KEY  (id),
   UNIQUE KEY batch_uuid (batch_uuid),
@@ -251,6 +260,8 @@ CREATE TABLE {$operations} (
   object_type varchar(20) NOT NULL DEFAULT '',
   object_id bigint(20) unsigned NOT NULL DEFAULT '0',
   field_key varchar(191) NOT NULL DEFAULT '',
+  location_data text DEFAULT NULL,
+  content_hash char(64) NOT NULL DEFAULT '',
   operation varchar(30) NOT NULL DEFAULT '',
   status varchar(20) NOT NULL DEFAULT '',
   old_fragment longtext NOT NULL,
@@ -264,6 +275,7 @@ CREATE TABLE {$operations} (
   PRIMARY KEY  (id),
   UNIQUE KEY idempotency_key (idempotency_key),
   KEY batch_status (batch_id,status,id),
+  KEY batch_object (batch_id,object_type,object_id),
   KEY image_id (image_id),
   KEY object (object_type,object_id)
 ) {$charset};

@@ -8,6 +8,7 @@
 namespace ContentOcean\BrokenImageFixer\Scanner;
 
 use ContentOcean\BrokenImageFixer\Database;
+use ContentOcean\BrokenImageFixer\Repositories\Batches;
 use ContentOcean\BrokenImageFixer\Repositories\Results;
 use ContentOcean\BrokenImageFixer\Repositories\Scans;
 use ContentOcean\BrokenImageFixer\Scheduler;
@@ -58,6 +59,9 @@ final class Runner {
 		}
 		if ( Scans::active() ) {
 			return self::already_active();
+		}
+		if ( Batches::running() ) {
+			return new \WP_Error( 'cobif_repair_active', __( 'A repair is in progress. Wait for it to finish, or pause it under Fix History.', 'broken-image-fixer' ), array( 'status' => 409 ) );
 		}
 
 		$totals = array();
@@ -149,7 +153,7 @@ final class Runner {
 
 				if ( $done ) {
 					$scan = array_merge( $scan, Results::scan_counts( $id ) );
-					Scans::finish( $scan, $token, 'cancelling' === $status ? 'cancelled' : 'completed', Results::summary() );
+					Scans::finish( $scan, $token, 'cancelling' === $status ? 'cancelled' : 'completed', Results::refresh_summary() );
 					Scheduler::stop_background();
 					return 'worked';
 				}
@@ -180,7 +184,7 @@ final class Runner {
 	 * @param int $id Scan ID.
 	 */
 	public static function step( int $id ): bool {
-		if ( ! Scans::change_status( $id, array( 'paused' ), 'running' ) ) {
+		if ( Batches::running() || ! Scans::change_status( $id, array( 'paused' ), 'running' ) ) {
 			return false;
 		}
 		self::run( (float) Settings::get( 'batch_seconds' ), 1 );
@@ -207,7 +211,7 @@ final class Runner {
 	 * @param int $id Scan ID.
 	 */
 	public static function resume( int $id ): bool {
-		$changed = Scans::change_status( $id, array( 'paused', 'failed' ), 'running' );
+		$changed = ! Batches::running() && Scans::change_status( $id, array( 'paused', 'failed' ), 'running' );
 		if ( $changed ) {
 			Scheduler::start_background();
 		}

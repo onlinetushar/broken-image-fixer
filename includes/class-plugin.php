@@ -25,6 +25,7 @@ final class Plugin {
 	public static function boot(): void {
 		add_filter( 'wpmu_drop_tables', array( Database::class, 'add_to_dropped_tables' ), 10, 2 );
 		Scheduler::register();
+		Display::register();
 		add_action( 'rest_api_init', array( Rest_Controller::class, 'register' ) );
 
 		if ( is_admin() ) {

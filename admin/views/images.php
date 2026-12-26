@@ -36,6 +36,7 @@ if ( ! $cobif_active && ! Scans::latest_finished() ) :
 endif;
 
 wp_enqueue_script( 'cobif-report' );
+Admin::repair_tools( array( 'filters' => $cobif_filters ), true );
 $cobif_table = new Images_Table( $cobif_filters );
 $cobif_table->prepare_items();
 $cobif_total                                = (int) $cobif_table->get_pagination_arg( 'total_items' );
@@ -43,6 +44,9 @@ $cobif_filtered                             = array_filter( array_diff_key( $cob
 $cobif_problems                             = array( '' => __( 'All broken images', 'broken-image-fixer' ) ) + Image_Status::labels();
 $cobif_problems[ Image_Status::UNVERIFIED ] = __( 'Could not be verified, on this site', 'broken-image-fixer' );
 $cobif_problems[ Report::EXTERNAL ]         = __( 'On other websites, not checked', 'broken-image-fixer' );
+$cobif_problems['ignored']                  = __( 'Ignored', 'broken-image-fixer' );
+$cobif_problems['hidden']                   = __( 'Hidden or replaced by the placeholder', 'broken-image-fixer' );
+$cobif_problems['fixed']                    = __( 'Fixed', 'broken-image-fixer' );
 $cobif_selects                              = array(
 	'problem'   => array( __( 'Problem', 'broken-image-fixer' ), $cobif_problems ),
 	'source'    => array( __( 'Found in', 'broken-image-fixer' ), array( '' => __( 'Anywhere', 'broken-image-fixer' ) ) + Report::sources() ),
@@ -92,5 +96,21 @@ $cobif_selects                              = array(
 		<p><?php esc_html_e( 'This covers what has been scanned so far. A full scan checks the most.', 'broken-image-fixer' ); ?></p>
 	</div>
 <?php else : ?>
-	<div class="cobif-report"><?php $cobif_table->display(); ?></div>
+	<form method="get" action="<?php echo esc_url( admin_url( 'upload.php' ) ); ?>" class="cobif-report" id="cobif-list" data-total="<?php echo esc_attr( (string) $cobif_total ); ?>">
+		<?php
+		// phpcs:disable WordPress.Security.NonceVerification.Recommended -- Read-only sorting.
+		$cobif_keep = array_filter( $cobif_filters, 'strlen' ) + array(
+			'page'    => Admin::SLUG,
+			'tab'     => 'images',
+			'orderby' => sanitize_key( wp_unslash( $_GET['orderby'] ?? '' ) ),
+			'order'   => sanitize_key( wp_unslash( $_GET['order'] ?? '' ) ),
+		);
+		// phpcs:enable WordPress.Security.NonceVerification.Recommended
+		foreach ( $cobif_keep as $cobif_name => $cobif_value ) {
+			printf( '<input type="hidden" name="%s" value="%s">', esc_attr( $cobif_name ), esc_attr( $cobif_value ) );
+		}
+		?>
+		<div id="cobif-all" class="notice notice-info inline" role="status" hidden><p><span></span> <button type="button" class="button-link"></button></p></div>
+		<?php $cobif_table->display(); ?>
+	</form>
 <?php endif; ?>

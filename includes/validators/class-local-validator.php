@@ -229,7 +229,7 @@ final class Local_Validator {
 		if ( false === $start ) {
 			return 'unreadable';
 		}
-		return $this->looks_like_image( $start ) ? 'ok' : 'invalid';
+		return self::looks_like_image( $start ) ? 'ok' : 'invalid';
 	}
 
 	/**
@@ -261,7 +261,7 @@ final class Local_Validator {
 	 *
 	 * @param string $start First bytes of the file.
 	 */
-	private function looks_like_image( string $start ): bool {
+	public static function looks_like_image( string $start ): bool {
 		return (bool) preg_match( '/^(?:\xFF\xD8\xFF|\x89PNG\r\n|GIF8[79]a|RIFF.{4}WEBP|.{4}ftyp(?:avi[fs]|mif1|msf1|hei[cxms]|hev[cx])|BM|\x00\x00\x01\x00|II\x2A\x00|MM\x00\x2A)/s', $start )
 			|| ( false !== stripos( $start, '<svg' ) && false === stripos( $start, '<html' ) )
 			// A long licence comment can come before the svg tag.
