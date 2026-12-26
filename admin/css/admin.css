@@ -1,0 +1,51 @@
+.cobif {
+	max-width: 1200px;
+}
+
+.cobif-card {
+	margin-top: 20px;
+	padding: 20px 24px;
+	background: #fff;
+	border: 1px solid #c3c4c7;
+	border-radius: 4px;
+	color: #1d2327;
+}
+
+.cobif-card > h2:first-of-type {
+	margin-top: 0;
+}
+
+.cobif-empty {
+	padding: 48px 24px;
+	text-align: center;
+}
+
+.cobif-empty .dashicons {
+	width: 48px;
+	height: 48px;
+	margin-bottom: 12px;
+	color: #2271b1;
+	font-size: 48px;
+}
+
+.cobif-info th {
+	width: 35%;
+	font-weight: 600;
+	text-align: start;
+}
+
+.cobif-info td {
+	overflow-wrap: anywhere;
+}
+
+@media screen and (max-width: 782px) {
+	.cobif-card {
+		padding: 16px;
+	}
+
+	.cobif-info th,
+	.cobif-info td {
+		display: block;
+		width: auto;
+	}
+}

@@ -1,0 +1,35 @@
+# Security design
+
+This is the design for the plugin. The public vulnerability-reporting policy will be a separate root `SECURITY.md` in Phase 8.
+
+| Risk | Protection |
+|---|---|
+| Unauthorised use | `manage_options` for every screen and route, plus `edit_post`, `upload_files` or the relevant permission for each repaired item |
+| Forged requests | REST nonce for all changes; changes never use GET |
+| Browser tampering | The browser sends record IDs and an approved plan ID. The server reloads all URLs, paths and content |
+| SQL injection | Prepared queries; fixed lists for sort columns and filters |
+| Script injection | Escape on output; JavaScript inserts text, not HTML |
+| Path traversal | Reject null bytes and `..`, resolve the real path, and require it to stay inside approved upload folders |
+| Symlinks | Allowed for reads only when the target is an approved root; never followed for writes outside uploads |
+| Unsafe upload | WordPress upload API, matching extension and type, image decode check, no SVG restore |
+| Unsafe serialized data | Unknown objects are never decoded or edited; reported as manual |
+| Unsafe CSV | Cells starting with `=`, `+`, `-`, `@`, tab or return are neutralised |
+| Data exposure | No server paths or secrets in responses or diagnostics |
+| Repeated requests | Unique operation keys and database locks |
+
+## External image checks
+Off until an administrator enables them. The setting explains that other servers will see this site's IP address and the image address.
+
+For each request:
+1. Allow only HTTP and HTTPS on standard ports, with no username or password.
+2. Run WordPress's URL check and our own check of every resolved IPv4 and IPv6 address. Our block cannot be relaxed by another plugin's filter.
+3. Connect only to the checked address, to stop DNS changes between check and request. If the server cannot support this, report "unverified".
+4. Follow at most 3 redirects ourselves, checking each one again.
+5. Send no cookies or logins, and keep SSL verification on.
+6. Try HEAD, then a GET capped at 64 KB when needed.
+7. Use a generic user agent that does not include the site address.
+
+Only 404 and 410 count as confirmed missing.
+
+## Before release
+Review every route and repair path, run tests for unauthorised users, invalid nonces, unsafe paths and private addresses, and record the results in [TESTING.md](TESTING.md).

@@ -1,0 +1,5 @@
+<?xml version="1.0"?>
+<phpunit bootstrap="tests/bootstrap.php" colors="true" beStrictAboutTestsThatDoNotTestAnything="true">
+	<php><env name="WP_PHPUNIT__TESTS_CONFIG" value="tests/wp-config.php"/></php>
+	<testsuites><testsuite name="integration"><directory suffix="_Test.php">tests/integration</directory></testsuite></testsuites>
+</phpunit>

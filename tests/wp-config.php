@@ -1,0 +1,22 @@
+<?php
+/**
+ * Test-only configuration. The database is wiped on every run.
+ *
+ * @package ContentOcean\BrokenImageFixer
+ */
+
+// phpcs:disable WordPress.WP.GlobalVariablesOverride, WordPress.NamingConventions.PrefixAllGlobals
+$cobif_dev = dirname( __DIR__ ) . '/.dev';
+define( 'ABSPATH', $cobif_dev . '/wordpress/' );
+define( 'WP_DEBUG', true );
+define( 'DB_NAME', getenv( 'WP_MULTISITE' ) ? 'cobif_tests_ms' : 'cobif_tests' );
+define( 'DB_USER', 'root' );
+define( 'DB_PASSWORD', '' );
+define( 'DB_HOST', 'localhost:' . $cobif_dev . '/db.sock' );
+define( 'DB_CHARSET', 'utf8mb4' );
+define( 'DB_COLLATE', '' );
+define( 'WP_TESTS_DOMAIN', 'example.org' );
+define( 'WP_TESTS_EMAIL', 'admin@example.org' );
+define( 'WP_TESTS_TITLE', 'Broken Image Fixer Tests' );
+define( 'WP_PHP_BINARY', PHP_BINARY );
+$table_prefix = 'custom_';

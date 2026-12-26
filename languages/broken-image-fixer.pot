@@ -1,0 +1,185 @@
+# Copyright (C) 2026 ContentOcean
+# This file is distributed under the GPL-2.0-or-later.
+msgid ""
+msgstr ""
+"Content-Transfer-Encoding: 8bit\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Language-Team: LANGUAGE <LL@li.org>\n"
+"Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
+"MIME-Version: 1.0\n"
+"PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
+"POT-Creation-Date: 2026-12-26T13:04:42+00:00\n"
+"Project-Id-Version: Broken Image Fixer 1.0.0\n"
+"Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/broken-image-fixer\n"
+"X-Domain: broken-image-fixer\n"
+"X-Generator: WP-CLI 3.0.1\n"
+
+#. Plugin Name of the plugin
+#: broken-image-fixer.php:3
+#: admin/class-admin.php:66
+#: admin/class-admin.php:67
+#: admin/class-admin.php:101
+msgid "Broken Image Fixer"
+msgstr ""
+
+#. Description of the plugin
+#: broken-image-fixer.php:4
+msgid "Find broken and missing images across your site, see where they are used, and repair them safely."
+msgstr ""
+
+#. Author of the plugin
+#: broken-image-fixer.php:8
+msgid "ContentOcean"
+msgstr ""
+
+#: admin/class-admin.php:40
+msgid "Dashboard"
+msgstr ""
+
+#: admin/class-admin.php:41
+msgid "Settings"
+msgstr ""
+
+#: admin/class-admin.php:42
+msgid "Tools"
+msgstr ""
+
+#: admin/class-admin.php:90
+msgid "You are not allowed to use this page."
+msgstr ""
+
+#: admin/class-admin.php:102
+msgid "Broken Image Fixer sections"
+msgstr ""
+
+#: admin/class-admin.php:125
+msgid "The plugin could not create its database tables. Ask your host to allow the WordPress database user to create tables, then reload this page to try again."
+msgstr ""
+
+#: admin/class-admin.php:135
+msgid "You are not allowed to do this."
+msgstr ""
+
+#: admin/views/dashboard.php:12
+msgid "No scan results yet"
+msgstr ""
+
+#: admin/views/dashboard.php:13
+msgid "Your site has not been scanned. Nothing on your site has been changed."
+msgstr ""
+
+#: admin/views/settings.php:14
+msgid "Data management"
+msgstr ""
+
+#: admin/views/settings.php:17
+msgid "When the plugin is deleted"
+msgstr ""
+
+#: admin/views/settings.php:21
+msgid "Remove all plugin data"
+msgstr ""
+
+#: admin/views/settings.php:23
+msgid "Deletes scan results, repair history, backups and settings. This cannot be undone. Your posts and images are not affected. Turning the plugin off never deletes data."
+msgstr ""
+
+#: admin/views/tools.php:14
+msgid "System information"
+msgstr ""
+
+#: admin/views/tools.php:15
+msgid "Useful when asking for help. It does not include your site address, server paths, users or passwords."
+msgstr ""
+
+#: admin/views/tools.php:30
+msgid "Download system information"
+msgstr ""
+
+#: includes/class-system-info.php:44
+msgid "None found"
+msgstr ""
+
+#: includes/class-system-info.php:46
+msgid "All present"
+msgstr ""
+
+#. translators: %s: list of table names.
+#: includes/class-system-info.php:49
+#, php-format
+msgid "Missing: %s"
+msgstr ""
+
+#: includes/class-system-info.php:53
+msgid "Plugin version"
+msgstr ""
+
+#: includes/class-system-info.php:54
+msgid "WordPress version"
+msgstr ""
+
+#: includes/class-system-info.php:55
+msgid "Multisite"
+msgstr ""
+
+#: includes/class-system-info.php:55
+msgid "Yes"
+msgstr ""
+
+#: includes/class-system-info.php:55
+msgid "No"
+msgstr ""
+
+#: includes/class-system-info.php:56
+msgid "PHP version"
+msgstr ""
+
+#: includes/class-system-info.php:57
+msgid "Database version"
+msgstr ""
+
+#: includes/class-system-info.php:58
+msgid "PHP memory limit"
+msgstr ""
+
+#: includes/class-system-info.php:60
+msgid "PHP time limit"
+msgstr ""
+
+#. translators: %s: number of seconds.
+#: includes/class-system-info.php:62
+#, php-format
+msgid "%s seconds (0 means no limit)"
+msgstr ""
+
+#: includes/class-system-info.php:64
+msgid "Image libraries"
+msgstr ""
+
+#: includes/class-system-info.php:65
+msgid "Editable image formats"
+msgstr ""
+
+#: includes/class-system-info.php:67
+msgid "WordPress scheduled tasks"
+msgstr ""
+
+#: includes/class-system-info.php:69
+msgid "Not run by site visits. A server task may run them instead."
+msgstr ""
+
+#: includes/class-system-info.php:70
+msgid "Run by site visits"
+msgstr ""
+
+#: includes/class-system-info.php:72
+msgid "Related plugins"
+msgstr ""
+
+#: includes/class-system-info.php:73
+msgid "Database schema version"
+msgstr ""
+
+#: includes/class-system-info.php:74
+msgid "Plugin tables"
+msgstr ""
