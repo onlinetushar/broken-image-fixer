@@ -300,6 +300,8 @@ class External_Test extends Scan_Test_Case {
 			$closed  = ( new Web_Client() )->send( array( 'k' => array( 'method' => 'GET', 'url' => 'http://pictures.invalid:1/x', 'ip' => '127.0.0.1' ) ) )['k']; // phpcs:ignore WordPress.Arrays
 			$both    = ( new Web_Client() )->send( array( 3 => array( 'method' => 'HEAD', 'url' => "http://one.invalid:$port/ok.png", 'ip' => '127.0.0.1' ), 9 => array( 'method' => 'GET', 'url' => "http://two.invalid:$port/code/500", 'ip' => '127.0.0.1' ) ) ); // phpcs:ignore WordPress.Arrays
 		} finally {
+			// The server's workers do not stop with it.
+			exec( 'pkill -P ' . (int) proc_get_status( $process )['pid'] ); // phpcs:ignore Generic.PHP.ForbiddenFunctions, WordPress.PHP.DiscouragedPHPFunctions
 			proc_terminate( $process );
 			proc_close( $process );
 		}
