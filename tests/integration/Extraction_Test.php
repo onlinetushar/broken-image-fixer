@@ -9,6 +9,7 @@ namespace ContentOcean\BrokenImageFixer\Tests;
 
 use ContentOcean\BrokenImageFixer\Extractors\Css_Extractor;
 use ContentOcean\BrokenImageFixer\Extractors\Html_Extractor;
+use ContentOcean\BrokenImageFixer\Utilities\Text;
 use ContentOcean\BrokenImageFixer\Utilities\Url_Resolver;
 
 // phpcs:disable Squiz.Commenting.FunctionComment.Missing -- Names describe each test.
@@ -85,6 +86,14 @@ class Extraction_Test extends \WP_UnitTestCase {
 		$this->assertSame( '', $resolver->resolve( '/wp-content/uploads/..%2f..%2fsecret.jpg' )['path'] );
 		$this->assertSame( '', $resolver->resolve( '/wp-content/uploads/a%00.jpg' )['path'] );
 		$this->assertStringNotContainsString( '..', $resolver->resolve( '/wp-content/uploads/../../../../etc/a.jpg' )['path'] );
+	}
+
+	public function test_damaged_characters_are_marked_and_the_rest_is_kept() {
+		$this->assertSame( 'café 😀.png', Text::repair_utf8( 'café 😀.png' ) );
+		$this->assertSame( "bad\u{FFFD}name é.png", Text::repair_utf8( "bad\xFFname é.png" ) );
+		$this->assertSame( "\u{FFFD}\u{FFFD}a", Text::repair_utf8( "\xC0\xAFa" ) );
+		$long = str_repeat( 'é', 300000 );
+		$this->assertSame( $long . "\u{FFFD}", Text::repair_utf8( $long . "\xE2" ) );
 	}
 
 	public function test_wordpress_in_a_subfolder() {

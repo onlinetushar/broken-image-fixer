@@ -8,7 +8,7 @@ msgstr ""
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "MIME-Version: 1.0\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
-"POT-Creation-Date: 2026-12-27T02:41:27+00:00\n"
+"POT-Creation-Date: 2026-12-27T02:49:40+00:00\n"
 "Project-Id-Version: Broken Image Fixer by Tushar 1.0.0\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/broken-image-fixer\n"
 "X-Domain: broken-image-fixer\n"
@@ -101,7 +101,7 @@ msgid "Short description"
 msgstr ""
 
 #: admin/class-changes.php:96
-#: includes/repositories/class-report.php:54
+#: includes/repositories/class-report.php:55
 msgid "Featured image"
 msgstr ""
 
@@ -110,7 +110,7 @@ msgid "Product gallery"
 msgstr ""
 
 #: admin/class-changes.php:98
-#: includes/repositories/class-report.php:56
+#: includes/repositories/class-report.php:57
 msgid "Elementor"
 msgstr ""
 
@@ -285,7 +285,7 @@ msgid "Problem"
 msgstr ""
 
 #: admin/class-exporter.php:150
-#: includes/repositories/class-report.php:75
+#: includes/repositories/class-report.php:76
 msgid "Attachment ID"
 msgstr ""
 
@@ -427,7 +427,7 @@ msgid "Theme setting"
 msgstr ""
 
 #: admin/class-items.php:118
-#: includes/repositories/class-report.php:61
+#: includes/repositories/class-report.php:62
 msgid "Widget"
 msgstr ""
 
@@ -2206,49 +2206,49 @@ msgstr ""
 msgid "A similar file name. Check that it is the right picture."
 msgstr ""
 
-#: includes/repositories/class-report.php:52
+#: includes/repositories/class-report.php:53
 msgid "Image in content"
 msgstr ""
 
-#: includes/repositories/class-report.php:53
+#: includes/repositories/class-report.php:54
 msgid "CSS background in content"
 msgstr ""
 
-#: includes/repositories/class-report.php:55
+#: includes/repositories/class-report.php:56
 msgid "WooCommerce product gallery"
 msgstr ""
 
-#: includes/repositories/class-report.php:57
+#: includes/repositories/class-report.php:58
 #: includes/scanner/class-scan-options.php:53
 msgid "Advanced Custom Fields"
 msgstr ""
 
-#: includes/repositories/class-report.php:58
+#: includes/repositories/class-report.php:59
 msgid "Other custom field"
 msgstr ""
 
-#: includes/repositories/class-report.php:59
+#: includes/repositories/class-report.php:60
 #: includes/scanner/class-scan-options.php:55
 msgid "Media Library"
 msgstr ""
 
-#: includes/repositories/class-report.php:60
+#: includes/repositories/class-report.php:61
 msgid "Theme settings and styles"
 msgstr ""
 
-#: includes/repositories/class-report.php:62
+#: includes/repositories/class-report.php:63
 msgid "Theme or plugin file"
 msgstr ""
 
-#: includes/repositories/class-report.php:73
+#: includes/repositories/class-report.php:74
 msgid "File name or address"
 msgstr ""
 
-#: includes/repositories/class-report.php:74
+#: includes/repositories/class-report.php:75
 msgid "Post title"
 msgstr ""
 
-#: includes/repositories/class-report.php:76
+#: includes/repositories/class-report.php:77
 msgid "Post ID"
 msgstr ""
 

@@ -24,11 +24,31 @@ final class Text {
 		if ( ! preg_match( '/[^\x01-\x7F]/', $text ) ) {
 			return $text;
 		}
-		$text = str_replace( "\0", '', wp_check_invalid_utf8( $text, true ) );
+		$text = str_replace( "\0", '', self::repair_utf8( $text ) );
 		if ( 'utf8mb4' !== $wpdb->charset ) {
 			$text = (string) preg_replace( '/[\x{10000}-\x{10FFFF}]/u', "\u{FFFD}", $text );
 		}
 		return $text;
+	}
+
+	/**
+	 * Marks damaged characters. The WordPress function for this returns nothing at all on older versions.
+	 *
+	 * @param string $text Any text.
+	 */
+	public static function repair_utf8( string $text ): string {
+		if ( preg_match( '//u', $text ) ) {
+			return $text;
+		}
+		$valid = '[\x00-\x7F]|[\xC2-\xDF][\x80-\xBF]|\xE0[\xA0-\xBF][\x80-\xBF]|[\xE1-\xEC\xEE\xEF][\x80-\xBF]{2}|\xED[\x80-\x9F][\x80-\xBF]'
+			. '|\xF0[\x90-\xBF][\x80-\xBF]{2}|[\xF1-\xF3][\x80-\xBF]{3}|\xF4[\x80-\x8F][\x80-\xBF]{2}';
+		return (string) preg_replace_callback(
+			"/((?:$valid){1,100})|./s",
+			static function ( $part ) {
+				return isset( $part[1] ) ? $part[1] : "\u{FFFD}";
+			},
+			$text
+		);
 	}
 
 	/**

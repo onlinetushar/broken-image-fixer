@@ -4,7 +4,7 @@
 
 A free WordPress plugin that finds missing and broken images, shows every place they are used, and repairs them with a preview, a backup and undo.
 
-**Status: version 1.0.0 is ready for release but not yet published.**
+**Status: version 1.0.0 is ready but not yet on WordPress.org.**
 
 ![Broken Images report](assets/wordpress-org/screenshot-2.png)
 

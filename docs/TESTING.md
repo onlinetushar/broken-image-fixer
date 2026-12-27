@@ -17,7 +17,11 @@ The code changed only in how filters and the ignore form are read.
 | Coding standards; GitHub workflow file with actionlint | | No issues |
 | Search of the ZIP for private data | | Nothing found |
 
-**Not tested:** the workflow on GitHub itself, because nothing has been uploaded.
+**First runs on GitHub.** The full PHPUnit suite had never run on PHP 7.4 before. It found two faults, now fixed:
+- With WordPress in a subfolder on PHP 7.4, the site's main folder was not recognised, so some images could not be verified.
+- On older WordPress versions, a text with a damaged character was emptied or raised a notice.
+
+A test was added, so there are now 158. GitHub runs them on WordPress 6.3 with PHP 7.4 and MySQL 8.4, WordPress 7.2 with PHP 8.3 and MariaDB 11.4, and WordPress 7.2 with PHP 8.5 and MySQL 8.4, each on a single site and multisite. The current result is on the repository's Actions page.
 
 ### Phase 7, 27 December 2026
 

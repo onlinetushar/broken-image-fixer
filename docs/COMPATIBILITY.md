@@ -43,7 +43,7 @@ JPG, PNG, GIF, WebP and AVIF are detected. Checking AVIF or WebP contents, or re
 | Part | Tested | Not tested |
 |---|---|---|
 | WordPress | 6.3.15 and 7.2, single site and multisite | Versions in between |
-| PHP | 7.4.33, 8.5.13 and 8.6.1 | Versions in between |
+| PHP | 7.4, 8.3, 8.5 and 8.6 | Versions in between |
 | Database | MariaDB 13.1.2 and MySQL 8.4.8; SQLite for the release ZIP | Older versions |
 | Browsers | Chrome 159, Firefox 162, WebKit 27.2 | The Safari app, real phones |
 

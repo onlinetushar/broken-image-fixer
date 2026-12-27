@@ -179,7 +179,8 @@ final class File_Source {
 		}
 		foreach ( Html_Extractor::extract( $text ) as $item ) {
 			if ( '' !== $item['url'] && false === strpos( $item['url'], '<?' ) && false === strpos( $item['url'], '?>' ) ) {
-				$at      = strpos( $text, wp_basename( $item['url'] ) );
+				$name    = wp_basename( $item['url'] );
+				$at      = '' === $name ? false : strpos( $text, $name );
 				$found[] = array(
 					'url'  => $item['url'],
 					'base' => home_url( '/' ),

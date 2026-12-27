@@ -9,6 +9,7 @@ namespace ContentOcean\BrokenImageFixer\Repositories;
 
 use ContentOcean\BrokenImageFixer\Database;
 use ContentOcean\BrokenImageFixer\Scanner\Image_Status;
+use ContentOcean\BrokenImageFixer\Utilities\Text;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -120,7 +121,7 @@ final class Report {
 			'domain'    => $host,
 			'from'      => $day( 'from' ),
 			'to'        => $day( 'to' ),
-			's'         => isset( $input['s'] ) && is_string( $input['s'] ) ? trim( wp_check_invalid_utf8( $input['s'], true ) ) : '',
+			's'         => isset( $input['s'] ) && is_string( $input['s'] ) ? trim( Text::repair_utf8( $input['s'] ) ) : '',
 			'by'        => $by ? $by : 'file',
 		);
 	}

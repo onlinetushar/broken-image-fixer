@@ -14,7 +14,7 @@ Status words: Planned, In progress, Implemented, Tested, Blocked, Completed
 | 5. Advanced integrations | Completed |
 | 6. Automation | Completed |
 | 7. Quality assurance | Completed |
-| 8. Release preparation | Completed. Not published |
+| 8. Release preparation | Completed. Not yet on WordPress.org |
 
 ## Phase 1 features
 
@@ -127,8 +127,9 @@ Status words: Planned, In progress, Implemented, Tested, Blocked, Completed
 | WordPress.org readme and rule check | Done. See [WORDPRESS-ORG-RULES.md](WORDPRESS-ORG-RULES.md) |
 | Icon, banner and six real screenshots | Done |
 | User guide, release steps, security policy, contribution guide | Done |
-| GitHub issue forms, pull request form and automatic checks | Done. The commands were run on this computer, not yet on GitHub |
+| GitHub issue forms, pull request form and automatic checks | Done. The checks run on GitHub |
 | Release ZIP and checksum | Tested, including Upload Plugin in WordPress |
-| Publishing on GitHub and WordPress.org | Waiting for the owner's approval |
+| Project on GitHub | Public since 27 December 2026, approved by the owner |
+| Submitting to WordPress.org | Waiting for the owner |
 
 Test evidence is in [TESTING.md](TESTING.md). Nothing has been published.

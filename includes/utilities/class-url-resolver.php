@@ -342,7 +342,8 @@ final class Url_Resolver {
 		$home_path = (string) wp_parse_url( $this->home, PHP_URL_PATH );
 		$site_path = (string) wp_parse_url( $site, PHP_URL_PATH );
 		$extra     = substr( $site_path, strlen( $home_path ) );
-		if ( 0 !== strpos( $site_path, $home_path ) || '' === $extra ) {
+		$is_inside = '' === $home_path || 0 === strpos( $site_path, $home_path ); // PHP 7.4 cannot search for an empty text.
+		if ( ! $is_inside || '' === $extra ) {
 			return $site_path === $home_path ? $root : '';
 		}
 		return substr( $root, -strlen( $extra ) ) === $extra ? substr( $root, 0, -strlen( $extra ) ) : '';
