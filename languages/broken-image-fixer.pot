@@ -8,7 +8,7 @@ msgstr ""
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "MIME-Version: 1.0\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
-"POT-Creation-Date: 2026-12-27T01:43:45+00:00\n"
+"POT-Creation-Date: 2026-12-27T02:04:01+00:00\n"
 "Project-Id-Version: Broken Image Fixer 1.0.0\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/broken-image-fixer\n"
 "X-Domain: broken-image-fixer\n"
@@ -207,7 +207,7 @@ msgid "Unknown"
 msgstr ""
 
 #: admin/class-exporter.php:88
-#: includes/class-rest-controller.php:217
+#: includes/class-rest-controller.php:223
 msgid "This repair no longer exists."
 msgstr ""
 
@@ -316,7 +316,7 @@ msgid "Address as written"
 msgstr ""
 
 #: admin/class-exporter.php:231
-#: includes/class-rest-controller.php:271
+#: includes/class-rest-controller.php:277
 msgid "This scan no longer exists."
 msgstr ""
 
@@ -1640,11 +1640,11 @@ msgstr ""
 msgid "Choose a file to upload."
 msgstr ""
 
-#: includes/class-rest-controller.php:179
+#: includes/class-rest-controller.php:185
 msgid "The upload failed."
 msgstr ""
 
-#: includes/class-rest-controller.php:280
+#: includes/class-rest-controller.php:286
 msgid "The scan has already changed. The latest status is shown."
 msgstr ""
 
@@ -1818,37 +1818,41 @@ msgstr ""
 msgid "%1$s (ID %2$s)"
 msgstr ""
 
-#: includes/repairs/class-image-files.php:383
+#: includes/repairs/class-image-files.php:411
 msgid "This image cannot be restored from a file. Choose another image instead."
 msgstr ""
 
-#: includes/repairs/class-image-files.php:386
+#: includes/repairs/class-image-files.php:414
 msgid "You are not allowed to change this image."
 msgstr ""
 
 #. translators: %s: file extension.
-#: includes/repairs/class-image-files.php:393
+#: includes/repairs/class-image-files.php:421
 #, php-format
 msgid "The file must be a real %s image, because that is the type the site expects."
 msgstr ""
 
-#: includes/repairs/class-image-files.php:397
+#: includes/repairs/class-image-files.php:425
 msgid "The file is damaged or is not an image."
 msgstr ""
 
-#: includes/repairs/class-image-files.php:401
+#: includes/repairs/class-image-files.php:429
 msgid "The uploads folder for this image cannot be used."
 msgstr ""
 
-#: includes/repairs/class-image-files.php:405
+#: includes/repairs/class-image-files.php:433
 msgid "A file already exists there. Confirm that it may be replaced."
 msgstr ""
 
-#: includes/repairs/class-image-files.php:427
+#: includes/repairs/class-image-files.php:438
+msgid "The damaged file cannot be read, so it could not be backed up. Nothing was changed."
+msgstr ""
+
+#: includes/repairs/class-image-files.php:460
 msgid "The repair record could not be saved, so nothing was changed."
 msgstr ""
 
-#: includes/repairs/class-image-files.php:441
+#: includes/repairs/class-image-files.php:474
 #: includes/repairs/class-repair-text.php:139
 msgid "The file could not be saved. Check that the uploads folder is writable."
 msgstr ""

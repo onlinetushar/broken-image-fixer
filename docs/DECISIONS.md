@@ -54,3 +54,5 @@
 | Changes-only scans also check broken and older results again | Files deleted on the server do not change any article's date |
 | WP-CLI rebuilds thumbnails but does not replace or remove images | Those need a visual preview before approval |
 | Frontend Protection reports nothing back | Reports from visitors would add load and collect data the plugin does not need |
+| Write a file beside the target and rename it when undoing an overwrite | A full disk or a crash cannot leave half a picture |
+| Frontend Protection waits 0.2 seconds for failures the browser has not reported | The website's own fallback image goes first in every browser |

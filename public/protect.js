@@ -192,9 +192,15 @@
 	}, true );
 
 	// Images that failed before this script ran. decode() tells them from pictures that merely have no size.
+	// Firefox can answer before it reports a failure. Reported failures are left to the listener above,
+	// so the page's own fallback still goes first.
 	const sweep = () => Array.from( document.images ).filter( isBroken ).forEach( ( img ) => {
 		if ( img.decode ) {
-			img.decode().catch( () => handle( img ) );
+			img.decode().catch( () => setTimeout( () => {
+				if ( ! stateOf( img ).errors ) {
+					handle( img );
+				}
+			}, 200 ) );
 		}
 	} );
 	sweep();

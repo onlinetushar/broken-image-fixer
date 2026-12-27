@@ -2,6 +2,48 @@
 
 ## Results
 
+### Phase 7, 27 December 2026
+
+| Check | Environment | Result |
+|---|---|---|
+| PHPUnit, single site and multisite | WordPress 7.2, PHP 8.6.1, MariaDB 13.1.2 | 157 tests. Single site skips 1 (multisite only). All others passed |
+| Same | WordPress 7.2, PHP 8.6.1, **MySQL 8.4.8** | Same result |
+| Same | **WordPress 6.3.15**, PHP 8.6.1, MariaDB 13.1.2 | Same result |
+| Real plugins, same checks as Phase 5 | Elementor 4.4.4, WooCommerce 11.4.1, ACF 6.8.13.1, all free versions | 26 of 26 passed |
+| Coding standards and PHP 7.4+ compatibility; JavaScript syntax | PHPCS, Node | No issues |
+| Plugin Check command | WordPress 7.2 | No errors found |
+| Release ZIP lifecycle | WordPress 6.3.15 / PHP 7.4.33 and WordPress 7.2 / PHP 8.5.13, SQLite | Passed |
+| Scan, places, repair by keyboard, undo, image picker, Frontend Protection | Chrome 159, Firefox 162, WebKit 27.2 (Safari's engine) | Passed, no JavaScript or PHP errors |
+| Accessibility rules, WCAG 2.0 to 2.2 A and AA, with axe-core | Every tab at 1280 and 320 px, plus an image, a preview and a finished repair, in Chrome | No faults left. Some contrast results could not be decided by the tool and were looked at by eye |
+| Attacks over HTTP: visitor, editor, forged and missing nonces, plain links, wrong types, 9 bad uploads, a path in a file name | WordPress 7.2 | All refused or made harmless, nothing left behind |
+| Every PHP file opened directly | WordPress 7.2 | No output |
+| Scheduled scan email over SMTP | A local test mail server | Accepted, accents correct |
+| Undo of a thumbnail rebuild started from WP-CLI | WordPress 7.2 | Passed |
+| WebP and AVIF thumbnail rebuild | GD | Passed |
+
+**Large site** (100,000 posts, 60,000 media items), 128 MB limit, on a fast Mac:
+
+| Measure | MySQL 8.4.8 | MariaDB 13.1.2 |
+|---|---|---|
+| Full scan | 63 seconds | 81 seconds, in Phase 6 |
+| Broken images found | 2,700, as planted | 2,700, as planted |
+| Longest turn (target: under 10 s) | 7.95 seconds | 8.25 seconds, in Phase 6 |
+| Most extra memory (target: under 64 MB) | 26.1 MB | 26.9 MB, in Phase 6 |
+| Slowest report query | 0.27 seconds | 0.95 seconds, while other tests ran |
+| Remove 16,250 images, then undo | Not measured | Every post identical afterwards |
+
+A 5 MB article, one with 10,000 images, and broken HTML and CSS were all read quickly, using about 40 MB at most. One megabyte of unclosed `[gallery` codes took about 6 seconds, because WordPress's own shortcode pattern is slow on it.
+
+**Faults found and fixed**
+- Undoing an overwritten file did not check that the old file had been written completely.
+- Backslashes in photo details could be lost after a restore.
+- A malformed upload could cause an error page.
+- A null byte in a path caused an error, and `..` in WordPress's own folder path made undo refuse for no reason.
+- Links in opened "places" rows were told apart from text by colour only.
+- In Firefox, Frontend Protection sometimes replaced a website's own fallback image (3 of 40 page loads). After the fix, 0 of 50 in each browser.
+
+**Not tested:** Elementor Pro, ACF PRO, older versions of Elementor, WooCommerce and ACF, real shared hosting and network storage, real offloaded media, sending mail over the internet, the Safari app and real phones, screen readers, Imagick, websites behind bot protection, AMP pages, and spreadsheet programs opening the CSV.
+
 ### Phase 6, 27 December 2026
 
 | Check | Environment | Result |
@@ -164,6 +206,17 @@ bin/benchmark.sh report
 bin/benchmark.sh repair
 bin/dev-env.sh stop
 ```
+
+To test another database server or WordPress version, set these before `vendor/bin/phpunit`:
+
+| Setting | Meaning |
+|---|---|
+| `COBIF_SOCKET` | Socket of the database server, for example a local MySQL |
+| `COBIF_WORDPRESS` | Name of a WordPress folder inside `.dev` |
+| `COBIF_PHPUNIT_DIR` | Full path of the matching WordPress test library |
+| `COBIF_DB_SUFFIX` | Added to the test database names, so runs do not collide |
+
+On WordPress 6.3 with a newer PHP, also hide WordPress's own deprecation notices: `php -d error_reporting=22527 vendor/bin/phpunit`.
 
 Real plugins, on a throwaway local site with Elementor, WooCommerce and Advanced Custom Fields active: `wp eval-file tests/compatibility/real-plugins.php`
 

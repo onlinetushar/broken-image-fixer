@@ -88,9 +88,9 @@ class Extraction_Test extends \WP_UnitTestCase {
 	}
 
 	public function test_wordpress_in_a_subfolder() {
-		update_option( 'siteurl', 'http://example.org/wordpress' );
+		update_option( 'siteurl', 'http://example.org/' . basename( ABSPATH ) );
 		$resolver = new Url_Resolver();
-		$this->assertSame( wp_normalize_path( ABSPATH ) . 'a.jpg', $resolver->resolve( '/wordpress/a.jpg' )['path'] );
+		$this->assertSame( wp_normalize_path( ABSPATH ) . 'a.jpg', $resolver->resolve( '/' . basename( ABSPATH ) . '/a.jpg' )['path'] );
 		$this->assertSame( wp_normalize_path( dirname( ABSPATH ) ) . '/photos/a.jpg', $resolver->resolve( '/photos/a.jpg' )['path'] );
 	}
 }

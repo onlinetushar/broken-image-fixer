@@ -40,5 +40,11 @@ For each request:
 
 Only 404 and 410, from a normal GET request, count as confirmed missing.
 
-## Before release
-Review every route and repair path, run tests for unauthorised users, invalid nonces, unsafe paths and private addresses, and record the results in [TESTING.md](TESTING.md).
+## Review, 27 December 2026
+Every route, form, download and file-writing path was read and tested, as part of development, not by an outside auditor.
+
+- Every route refuses everyone but administrators, and every form and download needs its own nonce.
+- Hostile filters, unsafe paths, private addresses, stored objects and malformed uploads are refused.
+- Five faults were found and fixed: an undo that did not verify the file it wrote, lost backslashes in photo details, an error page after a malformed upload, an error on a null byte in a path, and an undo refused without reason when WordPress's own path contains `..`.
+
+Results are in [TESTING.md](TESTING.md). The checks are repeated by `tests/integration/Security_Test.php`.

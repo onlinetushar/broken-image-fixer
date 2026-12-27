@@ -169,12 +169,18 @@ final class Rest_Controller {
 		if ( is_wp_error( $error ) ) {
 			return $error;
 		}
-		if ( ! $image || empty( $files['file']['tmp_name'] ) || ! current_user_can( 'upload_files' ) ) {
+		if ( ! $image || empty( $files['file']['tmp_name'] ) || ! is_string( $files['file']['tmp_name'] ) || ! current_user_can( 'upload_files' ) ) {
 			return new \WP_Error( 'cobif_restore', __( 'Choose a file to upload.', 'broken-image-fixer' ), array( 'status' => 400 ) );
 		}
 		require_once ABSPATH . 'wp-admin/includes/file.php';
 		// WordPress checks the upload first. The accepted copy is removed once it is in place.
-		$upload = wp_handle_upload( $files['file'], array( 'test_form' => false ) );
+		$upload = wp_handle_upload(
+			$files['file'],
+			array(
+				'test_form' => false,
+				'mimes'     => Image_Files::TYPES,
+			)
+		);
 		if ( ! empty( $upload['error'] ) || empty( $upload['file'] ) ) {
 			return new \WP_Error( 'cobif_restore', $upload['error'] ?? __( 'The upload failed.', 'broken-image-fixer' ), array( 'status' => 400 ) );
 		}

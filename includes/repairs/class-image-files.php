@@ -30,6 +30,17 @@ final class Image_Files {
 	const MAX_KEPT_BYTES = 1048576;
 
 	/**
+	 * Files that can be restored. SVG files can contain scripts, so they are never accepted.
+	 */
+	const TYPES = array(
+		'jpg|jpeg|jpe' => 'image/jpeg',
+		'png'          => 'image/png',
+		'gif'          => 'image/gif',
+		'webp'         => 'image/webp',
+		'avif'         => 'image/avif',
+	);
+
+	/**
 	 * Plans rebuilding the missing files of one attachment.
 	 *
 	 * @param Recorder $recorder Shared tools.
@@ -285,10 +296,15 @@ final class Image_Files {
 	 * @param string   $path     Full path.
 	 */
 	private static function is_inside_uploads( Recorder $recorder, string $path ): bool {
-		$root   = realpath( $recorder->resolver->upload_dir() );
+		if ( false !== strpos( $path, "\0" ) ) {
+			return false;
+		}
+		$base   = $recorder->resolver->upload_dir();
+		$inside = 0 === strpos( $path, $base ) ? substr( $path, strlen( $base ) ) : $path; // WP-CLI may be given a WordPress folder with ".." in it.
+		$root   = realpath( $base );
 		$folder = realpath( dirname( $path ) );
 		$file   = file_exists( $path ) || is_link( $path ) ? realpath( $path ) : null;
-		if ( ! $root || ! $folder || false === $file || false !== strpos( $path, "\0" ) || preg_match( '#(?:^|/)\.\.(?:/|$)#', $path ) ) {
+		if ( ! $root || ! $folder || false === $file || preg_match( '#(?:^|/)\.\.(?:/|$)#', $inside ) ) {
 			return false;
 		}
 		$root = trailingslashit( wp_normalize_path( $root ) );
@@ -313,8 +329,20 @@ final class Image_Files {
 			}
 		}
 		if ( $changed ) {
-			wp_update_attachment_metadata( $id, $meta );
+			self::save_meta( $id, $meta );
 		}
+	}
+
+	/**
+	 * Saves attachment details exactly as given.
+	 *
+	 * @param int   $id   Attachment ID.
+	 * @param array $meta Details.
+	 */
+	private static function save_meta( int $id, array $meta ): void {
+		// WordPress takes away one level of backslashes, which only a few photo descriptions have.
+		$has_slashes = false !== strpos( maybe_serialize( $meta ), '\\' );
+		wp_update_attachment_metadata( $id, $has_slashes ? wp_slash( $meta ) : $meta );
 	}
 
 	/**
@@ -344,8 +372,8 @@ final class Image_Files {
 			return null;
 		}
 		$type = wp_check_filetype( $file );
-		if ( ! in_array( $type['type'], array( 'image/jpeg', 'image/png', 'image/gif', 'image/webp', 'image/avif' ), true ) ) {
-			return null; // SVG files can contain scripts, so they are never accepted.
+		if ( ! in_array( $type['type'], self::TYPES, true ) ) {
+			return null;
 		}
 		if ( $record && $file === $record['file'] ) {
 			$meta   = wp_get_attachment_metadata( $id, true );
@@ -405,13 +433,18 @@ final class Image_Files {
 			return $fail( __( 'A file already exists there. Confirm that it may be replaced.', 'broken-image-fixer' ) );
 		}
 
+		$damaged = $exists && $target['kept'] ? file_get_contents( $target['path'] ) : '';
+		if ( false === $damaged ) {
+			return $fail( __( 'The damaged file cannot be read, so it could not be backed up. Nothing was changed.', 'broken-image-fixer' ) );
+		}
+
 		$id    = $target['attachment'];
 		$batch = Batches::create( 'restore', array( 'image' => (int) $image->id ), 'running' );
 		$meta  = $id ? wp_get_attachment_metadata( $id, true ) : false;
 		$old   = wp_json_encode(
 			array(
 				'meta' => $meta,
-				'file' => $exists && $target['kept'] ? base64_encode( (string) file_get_contents( $target['path'] ) ) : '', // phpcs:ignore WordPress.PHP.DiscouragedPHPFunctions -- Binary data stored as text.
+				'file' => base64_encode( $damaged ), // phpcs:ignore WordPress.PHP.DiscouragedPHPFunctions -- Binary data stored as text.
 			)
 		);
 		$op    = array(
@@ -457,7 +490,7 @@ final class Image_Files {
 				if ( isset( $meta['filesize'] ) ) {
 					$meta['filesize'] = filesize( $target['path'] );
 				}
-				wp_update_attachment_metadata( $id, $meta );
+				self::save_meta( $id, $meta );
 			}
 			$built = self::build( $recorder, $record, self::missing( $recorder, $record ) );
 			$files = array_merge( $files, $built['made'] );
@@ -502,14 +535,22 @@ final class Image_Files {
 		foreach ( $result['files'] as $file ) {
 			$path = $folder . '/' . $file['file'];
 			if ( ! empty( $file['replaced'] ) ) {
-				file_put_contents( $path, base64_decode( $old['file'] ) ); // phpcs:ignore WordPress.PHP.DiscouragedPHPFunctions -- Binary data stored as text.
+				// Written beside it first, so a full disk cannot leave half a file.
+				$data  = base64_decode( $old['file'] ); // phpcs:ignore WordPress.PHP.DiscouragedPHPFunctions -- Binary data stored as text.
+				$ready = $path . '.' . wp_generate_password( 8, false ) . '.tmp';
+				if ( @file_put_contents( $ready, $data ) !== strlen( $data ) || ! @rename( $ready, $path ) ) {
+					if ( file_exists( $ready ) ) {
+						@unlink( $ready );
+					}
+					return 'not_writable';
+				}
 			} elseif ( file_exists( $path ) && ! unlink( $path ) ) {
 				return 'not_writable';
 			}
 			clearstatcache( true, $path );
 		}
 		if ( $has_meta && is_array( $old['meta'] ) ) {
-			wp_update_attachment_metadata( $op['object_id'], $old['meta'] );
+			self::save_meta( $op['object_id'], $old['meta'] );
 		}
 		return '';
 	}

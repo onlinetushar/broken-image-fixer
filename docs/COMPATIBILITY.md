@@ -17,7 +17,7 @@ Real plugins used: Elementor 4.4.4 (free), WooCommerce 11.4.1 and Advanced Custo
 | Navigation content | Yes | Limited | Manual | Yes | Not tried separately |
 | Featured images | Yes | Yes | Yes | Yes | Yes |
 | Media Library originals | Yes | Restore from upload | Not applicable | Limited | Yes |
-| Media Library thumbnails | Yes | Regenerate | Not applicable | Limited | Yes, with GD |
+| Media Library thumbnails | Yes | Regenerate | Not applicable | Limited | Yes, with GD, including WebP and AVIF. **Imagick not tested** |
 | WooCommerce images and galleries | Yes | Yes | Yes | Yes | Yes, real plugin |
 | WooCommerce variations | Yes | Yes | Yes | Yes | Yes, real plugin |
 | WooCommerce descriptions | Yes | Yes | Yes | Yes | Yes, real plugin |
@@ -38,6 +38,15 @@ Real plugins used: Elementor 4.4.4 (free), WooCommerce 11.4.1 and Advanced Custo
 ## Formats
 JPG, PNG, GIF, WebP and AVIF are detected. Checking AVIF or WebP contents, or rebuilding thumbnails, depends on the server's image library. SVG references are detected, but SVG uploads are never enabled.
 
+## Servers and browsers
+
+| Part | Tested | Not tested |
+|---|---|---|
+| WordPress | 6.3.15 and 7.2, single site and multisite | Versions in between |
+| PHP | 7.4.33, 8.5.13 and 8.6.1 | Versions in between |
+| Database | MariaDB 13.1.2 and MySQL 8.4.8; SQLite for the release ZIP | Older versions |
+| Browsers | Chrome 159, Firefox 162, WebKit 27.2 | The Safari app, real phones |
+
 ## Known limitations
 1. A deleted original cannot be recovered without another copy.
 2. Images added only by JavaScript or built by custom PHP may not be found.
@@ -57,3 +66,5 @@ JPG, PNG, GIF, WebP and AVIF are detected. Checking AVIF or WebP contents, or re
 16. Parts of the site left out under Settings keep their old results until they are scanned again.
 17. Frontend Protection needs JavaScript, does not cover CSS backgrounds, and is not added to AMP pages. A page cache must be cleared after changing it.
 18. Changes-only scans miss changes written straight to the database, and custom fields saved without updating the modified date. Run a full scan now and then.
+19. If uploads use a different web address, such as a CDN, missing files show as "unverified" until that address is added under Settings, "Other addresses of this site".
+20. An article holding a very large number of unclosed `[gallery` codes is slow to read: about 6 seconds for one megabyte.

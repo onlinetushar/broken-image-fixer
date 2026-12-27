@@ -199,6 +199,74 @@ class Repair_Test extends Scan_Test_Case {
 		$this->assertFileExists( $this->dir() . '/pic.png' );
 	}
 
+	public function test_modern_formats_are_rebuilt_in_their_own_format() {
+		$made = 0;
+		foreach ( array( 'webp', 'avif' ) as $format ) {
+			if ( ! function_exists( 'image' . $format ) || ! wp_image_editor_supports( array( 'mime_type' => 'image/' . $format ) ) ) {
+				continue;
+			}
+			$image = imagecreatetruecolor( 900, 600 );
+			imagefilledrectangle( $image, 0, 0, 450, 600, imagecolorallocate( $image, 20, 90, 200 ) );
+			( 'image' . $format )( $image, $this->dir() . "/modern.$format" );
+			$this->attachment( "modern.$format", array( 'medium' => "modern-300x200.$format" ) );
+			$this->post( $this->img( "modern-300x200.$format" ) );
+			$this->scan();
+			$this->assertSame( 'missing_thumbnail', $this->status( "modern-300x200.$format" ) );
+			$batch = $this->repair( 'regenerate', array( 'images' => array( $this->id( "modern-300x200.$format" ) ) ) );
+			$this->assertSame( 1, $batch['succeeded'], $format );
+			$size = wp_getimagesize( $this->dir() . "/modern-300x200.$format" );
+			$this->assertSame( array( 300, 200, 'image/' . $format ), array( $size[0], $size[1], $size['mime'] ) );
+			++$made;
+		}
+		if ( ! $made ) {
+			$this->markTestSkipped( 'This server has no support for modern formats.' );
+		}
+	}
+
+	public function test_uploads_in_a_custom_folder_with_its_own_address() {
+		$old = $this->dir();
+		$top = ABSPATH . 'cobif-media-' . getmypid();
+		update_option( 'upload_path', $top );
+		update_option( 'upload_url_path', 'https://media.example.test/files' );
+		wp_upload_dir( null, false, true );
+		$this->assertStringStartsWith( $top, $this->dir() );
+		$this->assertStringStartsWith( 'https://media.example.test/files', $this->url( 'a.png' ) );
+		wp_mkdir_p( $this->dir() );
+		$this->picture( 'pic.png' );
+		$this->picture( 'fine é.png' );
+		$this->attachment( 'pic.png', array( 'medium' => 'pic-300x200.png' ) );
+		$post = $this->post( $this->img( 'pic-300x200.png' ) . $this->img( 'gone.png' ) . $this->img( 'fine%20%C3%A9.png' ) );
+		$this->scan();
+		$this->assertSame( 'unverified', $this->status( 'gone.png' ), 'Another address may be a different server.' );
+		$this->set_setting( 'local_hosts', array( 'media.example.test' ) );
+		$this->scan();
+		$this->assertSame( 'missing_thumbnail', $this->status( 'pic-300x200.png' ) );
+		$this->assertSame( 'broken_local_url', $this->status( 'gone.png' ) );
+		$this->assertSame( 'healthy', $this->status( 'fine é.png' ) );
+
+		$rebuilt = $this->repair( 'regenerate', array( 'images' => array( $this->id( 'pic-300x200.png' ) ) ) );
+		$this->assertSame( 1, $rebuilt['succeeded'] );
+		$this->assertFileExists( $this->dir() . '/pic-300x200.png' );
+		$before  = $this->row( $post );
+		$removed = $this->repair( 'remove', array( 'images' => array( $this->id( 'gone.png' ) ) ) );
+		$this->assertStringNotContainsString( 'gone.png', $this->content( $post ) );
+		$this->repair( 'undo', array( 'batch' => $removed['id'] ) );
+		$this->assertSame( $before, $this->row( $post ) );
+		$this->repair( 'undo', array( 'batch' => $rebuilt['id'] ) );
+		$this->assertFileDoesNotExist( $this->dir() . '/pic-300x200.png' );
+
+		array_map( 'unlink', glob( $this->dir() . '/*' ) );
+		$folder = $this->dir();
+		while ( 0 === strpos( $folder, $top ) ) {
+			rmdir( $folder );
+			$folder = dirname( $folder );
+		}
+		delete_option( 'upload_path' );
+		delete_option( 'upload_url_path' );
+		wp_upload_dir( null, false, true );
+		$this->assertSame( $old, $this->dir() );
+	}
+
 	public function test_unsafe_or_impossible_rebuilds_are_refused() {
 		$this->picture( 'small.png', 100, 80 );
 		$this->attachment( 'small.png', array( 'medium' => 'small-300x200.png' ) );

@@ -13,7 +13,7 @@ Status words: Planned, In progress, Implemented, Tested, Blocked, Completed
 | 4. Repair engine | Completed |
 | 5. Advanced integrations | Completed |
 | 6. Automation | Completed |
-| 7. Quality assurance | Planned |
+| 7. Quality assurance | Completed |
 | 8. Release preparation | Planned |
 
 ## Phase 1 features
@@ -101,10 +101,22 @@ Status words: Planned, In progress, Implemented, Tested, Blocked, Completed
 | Changes only scan, and a scan of known broken images | Tested |
 | Scheduled scans: daily, weekly, monthly or every few days, at a chosen hour. They never repair anything | Tested |
 | Next scan, new broken images and scheduling problems on the Dashboard | Tested |
-| Email after a scheduled scan | Tested with WordPress's test mailer, not with a real mail server |
-| Frontend Protection: hide, one placeholder, or one per kind of image, with exclusions | Tested in Chrome only |
+| Email after a scheduled scan | Tested, including a real mail conversation with a local test server. Not sent over the internet |
+| Frontend Protection: hide, one placeholder, or one per kind of image, with exclusions | Tested in Chrome, Firefox and WebKit |
 | WP-CLI: scan, recheck, cancel, status, list, export, regenerate, cleanup | Tested. See [CLI.md](CLI.md) |
 | Tools: test of scheduled tasks, cleanup of old records | Tested |
 | Settings: scans to keep, days before a stored result is checked again | Tested |
+
+## Phase 7 work
+
+| Area | Status |
+|---|---|
+| Security review and live attack tests | Done. Five faults fixed, listed in [SECURITY.md](SECURITY.md) |
+| Performance on MySQL and MariaDB, and unusual content | Done. All targets met except one known slow case |
+| MySQL 8.4 and WordPress 6.3 on MariaDB | Tested |
+| Chrome, Firefox and WebKit | Tested. One Frontend Protection fault fixed |
+| Accessibility, keyboard, small screens, right-to-left | Checked by tool and by keyboard. One fault fixed. No screen reader was used |
+| Plugin Check | No errors found |
+| Remaining limits | Listed in [COMPATIBILITY.md](COMPATIBILITY.md) and [TESTING.md](TESTING.md) |
 
 Test evidence is in [TESTING.md](TESTING.md). Nothing has been published.
