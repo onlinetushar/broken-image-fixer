@@ -35,6 +35,10 @@ final class Settings {
 		'ext_parallel'  => array( 1, 5 ),
 		'ext_rate'      => array( 1, 300 ),
 		'ext_days'      => array( 1, 90 ),
+		'fresh_days'    => array( 1, 90 ),
+		'schedule_days' => array( 2, 90 ),
+		'schedule_hour' => array( 0, 23 ),
+		'scan_history'  => array( 3, 100 ),
 	);
 
 	/**
@@ -56,6 +60,18 @@ final class Settings {
 			'batch_seconds'            => 8,
 			'placeholder_id'           => 0,
 			'placeholder_featured_id'  => 0,
+			'placeholder_product_id'   => 0,
+			'protect'                  => 'off',
+			'protect_skip_css'         => array(),
+			'protect_skip_url'         => array(),
+			'schedule'                 => 'off',
+			'schedule_days'            => 3,
+			'schedule_hour'            => 3,
+			'schedule_type'            => 'incremental',
+			'email'                    => false,
+			'email_to'                 => '',
+			'fresh_days'               => 7,
+			'scan_history'             => 10,
 			'backup_days'              => 90,
 			'log_days'                 => 180,
 			'skip_types'               => array(),
@@ -118,10 +134,18 @@ final class Settings {
 				$clean[ $key ] = min( $limit[1], max( $limit[0], (int) $input[ $key ] ) );
 			}
 		}
-		if ( in_array( $input['default_scan'] ?? '', Scan_Options::TYPES, true ) ) {
-			$clean['default_scan'] = $input['default_scan'];
+		$choices = array(
+			'default_scan'  => Scan_Options::TYPES,
+			'protect'       => Protection::MODES,
+			'schedule'      => Schedule::FREQUENCIES,
+			'schedule_type' => Schedule::TYPES,
+		);
+		foreach ( $choices as $key => $allowed ) {
+			if ( in_array( $input[ $key ] ?? '', $allowed, true ) ) {
+				$clean[ $key ] = $input[ $key ];
+			}
 		}
-		foreach ( array( 'placeholder_id', 'placeholder_featured_id' ) as $key ) {
+		foreach ( array( 'placeholder_id', 'placeholder_featured_id', 'placeholder_product_id' ) as $key ) {
 			$id            = absint( $input[ $key ] ?? 0 );
 			$clean[ $key ] = $id && wp_attachment_is_image( $id ) ? $id : 0;
 		}
@@ -136,6 +160,14 @@ final class Settings {
 		$clean['local_hosts']  = self::lines( $input['local_hosts'] ?? '', array( self::class, 'host' ) );
 		$clean['ext_skip']     = self::lines( $input['ext_skip'] ?? '', array( self::class, 'host' ) );
 		$clean['external']     = ! empty( $input['external'] );
+		$short                 = static function ( $text ) {
+			return strlen( $text ) <= 200 ? $text : '';
+		};
+		// Commas are allowed here, because selectors and addresses can contain them.
+		$clean['protect_skip_css'] = self::lines( $input['protect_skip_css'] ?? '', $short, '/[\r\n]+/' );
+		$clean['protect_skip_url'] = self::lines( $input['protect_skip_url'] ?? '', $short, '/[\r\n]+/' );
+		$clean['email']            = ! empty( $input['email'] );
+		$clean['email_to']         = is_string( $input['email_to'] ?? null ) ? sanitize_email( $input['email_to'] ) : '';
 
 		$clean['log_days']                 = max( $clean['log_days'], $clean['backup_days'] ); // Undo needs the log.
 		$clean['remove_data_on_uninstall'] = ! empty( $input['remove_data_on_uninstall'] );
@@ -147,10 +179,11 @@ final class Settings {
 	 *
 	 * @param mixed    $value Text, or a list that was saved before.
 	 * @param callable $check Returns the cleaned entry, or empty.
+	 * @param string   $split Pattern between entries.
 	 * @return string[]
 	 */
-	private static function lines( $value, callable $check ): array {
-		$lines = is_array( $value ) ? $value : preg_split( '/[\r\n,]+/', is_string( $value ) ? $value : '' );
+	private static function lines( $value, callable $check, string $split = '/[\r\n,]+/' ): array {
+		$lines = is_array( $value ) ? $value : preg_split( $split, is_string( $value ) ? $value : '' );
 		$found = array();
 		foreach ( $lines as $line ) {
 			$line = is_string( $line ) ? call_user_func( $check, sanitize_text_field( $line ) ) : '';

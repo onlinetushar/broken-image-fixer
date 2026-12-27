@@ -22,6 +22,7 @@ final class Scheduler {
 	const HOOK     = 'cobif_run_batch';
 	const CLEANUP  = 'cobif_cleanup';
 	const INTERVAL = 'cobif_minute';
+	const TEST     = 'cobif_test_tasks';
 
 	/**
 	 * Registers hooks.
@@ -31,6 +32,26 @@ final class Scheduler {
 		add_filter( 'cron_schedules', array( self::class, 'add_interval' ) );
 		add_action( self::HOOK, array( self::class, 'run' ) );
 		add_action( self::CLEANUP, array( Cleanup::class, 'run' ) );
+		add_action( self::TEST, array( self::class, 'finish_test' ) );
+	}
+
+	/**
+	 * Asks WordPress to run one small task, to see whether scheduled tasks work.
+	 */
+	public static function start_test(): void {
+		wp_unschedule_hook( self::TEST );
+		update_option( self::TEST, array( 'asked' => time() ), false );
+		wp_schedule_single_event( time(), self::TEST );
+	}
+
+	/**
+	 * The task itself. Notes that it ran.
+	 */
+	public static function finish_test(): void {
+		$test = get_option( self::TEST );
+		if ( is_array( $test ) && isset( $test['asked'] ) ) {
+			update_option( self::TEST, array( 'done' => time() ) + $test, false );
+		}
 	}
 
 	/**
@@ -80,7 +101,7 @@ final class Scheduler {
 	}
 
 	/**
-	 * Schedules daily cleanup. Needed only once repairs have been made.
+	 * Schedules daily cleanup. Needed only once the plugin has been used.
 	 */
 	public static function start_cleanup(): void {
 		if ( ! wp_next_scheduled( self::CLEANUP ) ) {

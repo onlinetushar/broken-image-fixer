@@ -42,12 +42,19 @@ Local checks use the disk. If media offloading or a CDN is detected, a file abse
 - If WP-Cron is disabled or late, the Scan screen explains it and offers a server cron command.
 
 ### Scan phases
-`content`, `media`, `site` (theme settings and widgets), `files` (theme and plugin files), `link` (match missing files to attachments in large groups, because WordPress has no index for that search), `clean` (remove results for deleted content), `external` (ask other websites, when allowed) and `totals`. A cancelled scan goes straight to `totals`.
+`content`, `media`, `site` (theme settings and widgets), `files` (theme and plugin files), `recheck` (stored results that are due again), `link` (match missing files to attachments in large groups, because WordPress has no index for that search), `clean` (remove results for deleted content), `external` (ask other websites, when allowed) and `totals`. A cancelled scan goes straight to `totals`.
 
 After a failure the batch shrinks to one item. An item that fails repeatedly is skipped and its ID is shown. Repeated database errors stop the scan, which can then be resumed.
 
 ### Incremental scans
-Scan content modified since the last completed scan, **then recheck stored images whose last check is older than the freshness limit**. The second step catches files deleted directly from the server. Changes written straight to the database without updating the modified date need a full scan.
+A changes-only scan reads content that is new or was modified since the last complete scan, plus theme settings, widgets and theme files. **Then it rechecks stored images that are broken, unclear, or were last checked longer ago than the freshness limit** (7 days unless changed). That step catches files deleted directly from the server.
+
+The starting point is saved when a full or changes-only scan completes. Everything is read again when there is no starting point, or when the plugin version, own image domains or parts left out have changed in a way that could hide something.
+
+Changes written straight to the database, and custom fields saved without updating the modified date, need a full scan.
+
+### Scheduled scans
+There is at most one planned event, and each run plans the next one first. If another scan or repair is active, it tries again every hour. A scheduled scan that stopped with an error continues at the next planned time. Scheduled scans only read. The optional email lists totals and a link, not image or article names.
 
 ## Reporting
 `Report` builds one filter that the list, the counts and the CSV export share. The export reads in ID order and streams, so memory stays flat. The list never loads a broken or external image: a small preview appears only when another local size exists.
@@ -89,9 +96,9 @@ WordPress does not notice a thumbnail deleted from disk. We compare the attachme
 Uploads go through WordPress media checks, then type, content and path checks. An existing file is never replaced without separate confirmation.
 
 ## Frontend protection
-Per-image hide and placeholder choices work today, and run on the server. The automatic fallback script below belongs to Phase 6.
+Per-image hide and placeholder choices run on the server, from a compact cached map instead of a table query per image.
 
-Off by default. When off, no script, style or query is added. When on, one small local script handles image errors, tries a fallback once, and then stops. Per-image hide and placeholder choices use a compact cached map, not a table query per image.
+The site-wide option is separate and off by default. When off, no script, style or query is added. When on, one small local script reacts when an image fails in the visitor's browser: it tries another size of the same image, then the chosen placeholder, then hides it. It stops after a few errors per image. Content is never edited, and nothing is reported back. It needs JavaScript, does not cover CSS backgrounds, and is not added to AMP pages.
 
 ## Large-site strategy
 

@@ -19,6 +19,8 @@ This is the design for the plugin. The public vulnerability-reporting policy wil
 | Approving something else | Only the person who made a plan can approve it, with the exact fingerprint shown. A plan that failed cannot be resumed |
 | Lost permission | Repairs run as the approver. Their access is checked again before every turn and every item |
 | Theme settings, widgets and CSS | Need `edit_theme_options` or `edit_css`, checked for every change |
+| Scheduled scans | Read only. No scheduled task can start a repair |
+| WP-CLI repairs | Need `--user=` with an administrator, and ask before starting unless `--yes` is given |
 | Overwriting a file | New files are placed only where none exists. Replacing a damaged file needs a separate tick, and a copy up to 1 MB is kept |
 
 ## External image checks

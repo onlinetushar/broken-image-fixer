@@ -7,10 +7,12 @@
 
 namespace ContentOcean\BrokenImageFixer\Admin;
 
+use ContentOcean\BrokenImageFixer\Cleanup;
 use ContentOcean\BrokenImageFixer\Database;
 use ContentOcean\BrokenImageFixer\Plugin;
 use ContentOcean\BrokenImageFixer\Repositories\Results;
 use ContentOcean\BrokenImageFixer\Rest_Controller;
+use ContentOcean\BrokenImageFixer\Scheduler;
 use ContentOcean\BrokenImageFixer\System_Info;
 
 defined( 'ABSPATH' ) || exit;
@@ -23,6 +25,8 @@ final class Admin {
 	const SLUG            = 'broken-image-fixer';
 	const DOWNLOAD_ACTION = 'cobif_download_diagnostics';
 	const CLEAR_ACTION    = 'cobif_clear_answers';
+	const TEST_ACTION     = 'cobif_start_test';
+	const CLEANUP_ACTION  = 'cobif_clean_up';
 
 	/**
 	 * Registers hooks.
@@ -32,6 +36,8 @@ final class Admin {
 		add_action( 'admin_enqueue_scripts', array( $this, 'enqueue' ) );
 		add_action( 'admin_post_' . self::DOWNLOAD_ACTION, array( $this, 'download_diagnostics' ) );
 		add_action( 'admin_post_' . self::CLEAR_ACTION, array( $this, 'clear_answers' ) );
+		add_action( 'admin_post_' . self::TEST_ACTION, array( $this, 'start_test' ) );
+		add_action( 'admin_post_' . self::CLEANUP_ACTION, array( $this, 'clean_up' ) );
 		Exporter::register();
 		Ignore_Form::register();
 	}
@@ -205,23 +211,49 @@ final class Admin {
 	 * Forgets when other websites were asked, and returns to Tools.
 	 */
 	public function clear_answers(): void {
-		if ( ! current_user_can( Plugin::CAPABILITY ) ) {
-			wp_die( esc_html__( 'You are not allowed to do this.', 'broken-image-fixer' ), '', array( 'response' => 403 ) );
-		}
-		check_admin_referer( self::CLEAR_ACTION );
+		self::check( self::CLEAR_ACTION );
 		Results::expire_external();
 		wp_safe_redirect( add_query_arg( 'ignore', 'cleared', self::url( 'tools' ) ) . '#cobif-answers' );
 		exit;
 	}
 
 	/**
-	 * Sends system information as a JSON file.
+	 * Starts the test of scheduled tasks, and returns to Tools.
 	 */
-	public function download_diagnostics(): void {
+	public function start_test(): void {
+		self::check( self::TEST_ACTION );
+		Scheduler::start_test();
+		wp_safe_redirect( self::url( 'tools' ) . '#cobif-tasks' );
+		exit;
+	}
+
+	/**
+	 * Removes expired data now, and returns to Tools.
+	 */
+	public function clean_up(): void {
+		self::check( self::CLEANUP_ACTION );
+		Cleanup::run();
+		wp_safe_redirect( add_query_arg( 'ignore', 'cleaned', self::url( 'tools' ) ) . '#cobif-cleanup' );
+		exit;
+	}
+
+	/**
+	 * Stops anyone without permission or a valid form.
+	 *
+	 * @param string $action Action name.
+	 */
+	private static function check( string $action ): void {
 		if ( ! current_user_can( Plugin::CAPABILITY ) ) {
 			wp_die( esc_html__( 'You are not allowed to do this.', 'broken-image-fixer' ), '', array( 'response' => 403 ) );
 		}
-		check_admin_referer( self::DOWNLOAD_ACTION );
+		check_admin_referer( $action );
+	}
+
+	/**
+	 * Sends system information as a JSON file.
+	 */
+	public function download_diagnostics(): void {
+		self::check( self::DOWNLOAD_ACTION );
 
 		nocache_headers();
 		header( 'Content-Type: application/json; charset=utf-8' );

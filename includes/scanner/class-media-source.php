@@ -7,11 +7,13 @@
 
 namespace ContentOcean\BrokenImageFixer\Scanner;
 
+use ContentOcean\BrokenImageFixer\Database;
 use ContentOcean\BrokenImageFixer\Repositories\Results;
 
 defined( 'ABSPATH' ) || exit;
 
 // phpcs:disable WordPress.DB.DirectDatabaseQuery -- Reads small groups directly, so large scans do not fill the object cache.
+// phpcs:disable WordPress.DB.PreparedSQL, WordPress.DB.PreparedSQLPlaceholders, PluginCheck.Security.DirectDB.UnescapedDBParameter -- Joined parts hold only placeholders. Every value goes through prepare().
 
 /**
  * Reads image attachments in ID order.
@@ -20,22 +22,47 @@ final class Media_Source {
 
 	/**
 	 * Counts image attachments.
+	 *
+	 * @param array $config Scan configuration.
 	 */
-	public static function count(): int {
+	public static function count( array $config ): int {
 		global $wpdb;
-		return (int) $wpdb->get_var( $wpdb->prepare( "SELECT COUNT(*) FROM %i WHERE post_type = 'attachment' AND post_status <> 'trash' AND post_mime_type LIKE %s", $wpdb->posts, 'image/%' ) );
+		list( $where, $values ) = self::where( $config );
+		return (int) $wpdb->get_var( $wpdb->prepare( "SELECT COUNT(*) FROM %i p WHERE $where", $values ) );
 	}
 
 	/**
 	 * Finds the next IDs.
 	 *
-	 * @param int $after Last ID handled.
-	 * @param int $limit Most IDs to return.
+	 * @param array $config Scan configuration.
+	 * @param int   $after  Last ID handled.
+	 * @param int   $limit  Most IDs to return.
 	 * @return int[]
 	 */
-	public static function next_ids( int $after, int $limit ): array {
+	public static function next_ids( array $config, int $after, int $limit ): array {
 		global $wpdb;
-		return array_map( 'intval', $wpdb->get_col( $wpdb->prepare( "SELECT ID FROM %i WHERE post_type = 'attachment' AND post_status <> 'trash' AND post_mime_type LIKE %s AND ID > %d ORDER BY ID LIMIT %d", $wpdb->posts, 'image/%', $after, $limit ) ) );
+		list( $where, $values ) = self::where( $config );
+		return array_map( 'intval', $wpdb->get_col( $wpdb->prepare( "SELECT p.ID FROM %i p WHERE $where AND p.ID > %d ORDER BY p.ID LIMIT %d", array_merge( $values, array( $after, $limit ) ) ) ) );
+	}
+
+	/**
+	 * Filter shared by counting and reading.
+	 *
+	 * An incremental scan reads new and edited items, and those whose files were broken or not looked at for a while.
+	 * That finds files deleted straight from the server.
+	 *
+	 * @param array $config Scan configuration.
+	 * @return array{0: string, 1: array} SQL with placeholders, and values that start with the table.
+	 */
+	private static function where( array $config ): array {
+		global $wpdb;
+		$where  = "p.post_type = 'attachment' AND p.post_status <> 'trash' AND p.post_mime_type LIKE %s";
+		$values = array( $wpdb->posts, 'image/%' );
+		if ( ! empty( $config['changes'] ) ) {
+			$where .= " AND (p.post_modified_gmt >= %s OR p.ID > %d OR EXISTS (SELECT 1 FROM %i o JOIN %i i ON i.id = o.image_id WHERE o.object_type = 'attachment' AND o.object_id = p.ID AND (i.last_checked < %s OR i.check_status <> 'healthy')))";
+			array_push( $values, $config['changes']['since'], $config['changes']['post'], Database::table( 'occurrences' ), Database::table( 'images' ), $config['changes']['stale'] );
+		}
+		return array( $where, $values );
 	}
 
 	/**

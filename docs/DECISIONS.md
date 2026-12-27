@@ -50,3 +50,7 @@
 | Never edit theme or plugin files | An update would undo the change, and a mistake could break the site |
 | Never edit unknown custom fields or Elementor add-ons | Their rules are unknown, so they are listed with an edit link |
 | Do not test with unlicensed copies of paid plugins | They often carry malware and may differ from the real product. Paid features stay marked untested |
+| Plan one scheduled event at a time instead of a repeating one | No duplicate events, and the chosen hour stays right when clocks change |
+| Changes-only scans also check broken and older results again | Files deleted on the server do not change any article's date |
+| WP-CLI rebuilds thumbnails but does not replace or remove images | Those need a visual preview before approval |
+| Frontend Protection reports nothing back | Reports from visitors would add load and collect data the plugin does not need |

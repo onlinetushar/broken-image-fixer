@@ -33,7 +33,8 @@ try {
 	$cobif_out['versions']  = "WordPress $wp_version, PHP " . PHP_VERSION;
 	$cobif_out['installed'] = true === $upgrader->install( '/share/plugin.zip' );
 	wp_cache_flush();
-	$cobif_out['activated']         = null === activate_plugin( $cobif_plugin );
+	$cobif_out['activated'] = null === activate_plugin( $cobif_plugin );
+	\ContentOcean\BrokenImageFixer\Plugin::boot(); // WordPress does this on the next request.
 	$cobif_out['tables_created']    = array() === $cobif_db::missing_tables();
 	$cobif_out['content_unchanged'] = md5( wp_json_encode( $wpdb->get_results( "SELECT * FROM $wpdb->posts" ) ) ) === $cobif_posts;
 	foreach ( array( 'dashboard', 'scan', 'images', 'history', 'settings', 'tools' ) as $cobif_tab ) {
@@ -128,11 +129,31 @@ try {
 	$cobif_do( 'hide', array( 'filters' => array( 's' => 'gone' ) ) );
 	$cobif_shown         = \ContentOcean\BrokenImageFixer\Display::filter( $cobif_block );
 	$cobif_out['hidden'] = false === strpos( $cobif_shown, 'gone.jpg' ) && false !== strpos( $cobif_shown, 'display:none' );
+	// Changes only, known broken images, the schedule and Frontend Protection.
+	$cobif_run = static function ( $type ) use ( $cobif_runner, $cobif_scans ) {
+		$cobif_runner::start( $type );
+		for ( $i = 0; $i < 20; $i++ ) {
+			$cobif_runner::run( 5 );
+		}
+		return $cobif_scans::latest_finished();
+	};
+	wp_insert_post( array( 'post_title' => 'Later', 'post_status' => 'publish', 'post_content' => '<img src="/wp-content/uploads/2024/01/later.jpg">' ) ); // phpcs:ignore WordPress.Arrays
+	$cobif_done               = $cobif_run( 'incremental' );
+	$cobif_out['incremental'] = 'completed' === $cobif_done['status'] && isset( $cobif_done['config']['changes'] ) && 1 === $cobif_done['summary']['new_broken'];
+	wp_mkdir_p( $cobif_dir['basedir'] . '/2024/01' );
+	imagepng( imagecreatetruecolor( 9, 6 ), $cobif_dir['basedir'] . '/2024/01/later.jpg' );
+	$cobif_done                = $cobif_run( 'broken' );
+	$cobif_out['known_broken'] = 'completed' === $cobif_done['status'] && 1 === $cobif_done['summary']['now_working'];
+	update_option( 'cobif_settings', array( 'schedule' => 'daily', 'protect' => 'hide' ) ); // phpcs:ignore WordPress.Arrays
+	$cobif_out['scan_planned']  = wp_next_scheduled( 'cobif_scheduled_scan' ) > time();
+	$cobif_out['protection_on'] = is_array( get_option( 'cobif_protection' ) );
+	$cobif_out['cleanup']       = 4 === count( \ContentOcean\BrokenImageFixer\Cleanup::preview() );
 	deactivate_plugins( $cobif_plugin );
+	$cobif_out['schedule_stopped']   = false === wp_next_scheduled( 'cobif_scheduled_scan' );
 	$cobif_out['data_kept_when_off'] = array() === $cobif_db::missing_tables();
 	update_option( 'cobif_settings', array( 'remove_data_on_uninstall' => true ) );
 	$cobif_out['deleted']      = true === delete_plugins( array( $cobif_plugin ) );
-	$cobif_out['data_removed'] = $cobif_db::TABLES === $cobif_db::missing_tables() && false === get_option( 'cobif_settings' ) && false === get_option( 'cobif_display_map' ) && false === get_option( 'cobif_summary' );
+	$cobif_out['data_removed'] = $cobif_db::TABLES === $cobif_db::missing_tables() && false === get_option( 'cobif_settings' ) && false === get_option( 'cobif_display_map' ) && false === get_option( 'cobif_summary' ) && false === get_option( 'cobif_protection' ) && false === get_option( 'cobif_baseline' );
 } catch ( Throwable $cobif_e ) {
 	$cobif_errors[] = get_class( $cobif_e ) . ': ' . $cobif_e->getMessage();
 }

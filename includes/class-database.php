@@ -8,6 +8,7 @@
 namespace ContentOcean\BrokenImageFixer;
 
 use ContentOcean\BrokenImageFixer\Repositories\Results;
+use ContentOcean\BrokenImageFixer\Scanner\Scan_Options;
 use ContentOcean\BrokenImageFixer\Validators\External_Validator;
 
 defined( 'ABSPATH' ) || exit;
@@ -17,7 +18,7 @@ defined( 'ABSPATH' ) || exit;
  */
 final class Database {
 
-	const SCHEMA_VERSION = 3;
+	const SCHEMA_VERSION = 4;
 	const VERSION_OPTION = 'cobif_schema_version';
 	const ERROR_OPTION   = 'cobif_schema_error';
 	const TABLES         = array( 'scans', 'images', 'occurrences', 'batches', 'operations', 'backups', 'ignored' );
@@ -96,6 +97,10 @@ final class Database {
 		delete_option( Results::SUMMARY_OPTION );
 		delete_option( Display::FLAG );
 		delete_option( Display::MAP );
+		delete_option( Protection::OPTION );
+		delete_option( Scan_Options::BASELINE );
+		delete_option( Schedule::NOTE );
+		delete_option( Scheduler::TEST );
 		delete_transient( External_Validator::PACE );
 	}
 
@@ -198,6 +203,7 @@ CREATE TABLE {$images} (
   first_seen datetime DEFAULT NULL,
   last_checked datetime DEFAULT NULL,
   check_expires datetime DEFAULT NULL,
+  was_broken tinyint(1) unsigned NOT NULL DEFAULT '0',
   PRIMARY KEY  (id),
   UNIQUE KEY ref_hash (ref_hash),
   KEY status_resolution (check_status,resolution,id),

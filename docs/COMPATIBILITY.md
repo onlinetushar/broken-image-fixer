@@ -55,3 +55,5 @@ JPG, PNG, GIF, WebP and AVIF are detected. Checking AVIF or WebP contents, or re
 14. Elementor also keeps a plain copy of each page in the normal content field. Both are repaired and both appear in the results.
 15. Images on other websites are asked about slowly on purpose. A thousand images on one website take about 17 minutes at the default speed.
 16. Parts of the site left out under Settings keep their old results until they are scanned again.
+17. Frontend Protection needs JavaScript, does not cover CSS backgrounds, and is not added to AMP pages. A page cache must be cleared after changing it.
+18. Changes-only scans miss changes written straight to the database, and custom fields saved without updating the modified date. Run a full scan now and then.

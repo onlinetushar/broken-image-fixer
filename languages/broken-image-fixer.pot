@@ -8,7 +8,7 @@ msgstr ""
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "MIME-Version: 1.0\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
-"POT-Creation-Date: 2026-12-26T17:50:08+00:00\n"
+"POT-Creation-Date: 2026-12-27T01:43:45+00:00\n"
 "Project-Id-Version: Broken Image Fixer 1.0.0\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/broken-image-fixer\n"
 "X-Domain: broken-image-fixer\n"
@@ -16,9 +16,9 @@ msgstr ""
 
 #. Plugin Name of the plugin
 #: broken-image-fixer.php:3
-#: admin/class-admin.php:93
-#: admin/class-admin.php:94
-#: admin/class-admin.php:175
+#: admin/class-admin.php:99
+#: admin/class-admin.php:100
+#: admin/class-admin.php:181
 msgid "Broken Image Fixer"
 msgstr ""
 
@@ -32,48 +32,47 @@ msgstr ""
 msgid "ContentOcean"
 msgstr ""
 
-#: admin/class-admin.php:46
+#: admin/class-admin.php:52
 msgid "Dashboard"
 msgstr ""
 
-#: admin/class-admin.php:47
+#: admin/class-admin.php:53
 msgid "Scan"
 msgstr ""
 
-#: admin/class-admin.php:48
+#: admin/class-admin.php:54
 msgid "Broken Images"
 msgstr ""
 
-#: admin/class-admin.php:49
+#: admin/class-admin.php:55
 msgid "Fix History"
 msgstr ""
 
-#: admin/class-admin.php:50
+#: admin/class-admin.php:56
 msgid "Settings"
 msgstr ""
 
-#: admin/class-admin.php:51
+#: admin/class-admin.php:57
 msgid "Tools"
 msgstr ""
 
-#: admin/class-admin.php:131
+#: admin/class-admin.php:137
 msgid "Repairs need JavaScript. Please turn it on in your browser."
 msgstr ""
 
-#: admin/class-admin.php:164
+#: admin/class-admin.php:170
 msgid "You are not allowed to use this page."
 msgstr ""
 
-#: admin/class-admin.php:176
+#: admin/class-admin.php:182
 msgid "Broken Image Fixer sections"
 msgstr ""
 
-#: admin/class-admin.php:199
+#: admin/class-admin.php:205
 msgid "The plugin could not create its database tables. Ask your host to allow the WordPress database user to create tables, then reload this page to try again."
 msgstr ""
 
-#: admin/class-admin.php:209
-#: admin/class-admin.php:222
+#: admin/class-admin.php:247
 #: admin/class-exporter.php:294
 #: admin/class-ignore-form.php:36
 msgid "You are not allowed to do this."
@@ -203,7 +202,7 @@ msgid "Approved by"
 msgstr ""
 
 #: admin/class-changes.php:198
-#: admin/views/dashboard.php:153
+#: admin/views/dashboard.php:158
 msgid "Unknown"
 msgstr ""
 
@@ -231,7 +230,7 @@ msgid "Changed"
 msgstr ""
 
 #: admin/class-exporter.php:102
-#: admin/views/dashboard.php:136
+#: admin/views/dashboard.php:145
 #: admin/views/repair.php:175
 #: admin/views/repair.php:212
 msgid "Result"
@@ -424,38 +423,26 @@ msgstr ""
 msgid "Widget"
 msgstr ""
 
-#: admin/views/dashboard.php:25
+#: admin/views/dashboard.php:29
 msgid "A scan has been started and is not finished."
 msgstr ""
 
-#: admin/views/dashboard.php:26
+#: admin/views/dashboard.php:30
 #: admin/views/images.php:57
 msgid "View progress"
 msgstr ""
 
-#: admin/views/dashboard.php:34
+#: admin/views/dashboard.php:38
 msgid "Find broken images on your site"
 msgstr ""
 
-#: admin/views/dashboard.php:35
+#: admin/views/dashboard.php:39
 msgid "Your site has not been scanned. Scanning only reads your content. Nothing is changed."
 msgstr ""
 
-#: admin/views/dashboard.php:36
+#: admin/views/dashboard.php:40
 #: admin/views/images.php:32
 msgid "Set up a scan"
-msgstr ""
-
-#: admin/views/dashboard.php:45
-msgid "Quick scan"
-msgstr ""
-
-#: admin/views/dashboard.php:46
-msgid "Full scan"
-msgstr ""
-
-#: admin/views/dashboard.php:47
-msgid "Custom scan"
 msgstr ""
 
 #: admin/views/dashboard.php:50
@@ -479,7 +466,7 @@ msgid "Healthy images"
 msgstr ""
 
 #: admin/views/dashboard.php:58
-#: admin/views/scan.php:92
+#: admin/views/scan.php:107
 msgid "Broken images"
 msgstr ""
 
@@ -541,63 +528,77 @@ msgstr ""
 msgid "%1$s, finished %2$s. Items read: %3$s. Working time: %4$s seconds."
 msgstr ""
 
-#. translators: %s: list of IDs.
+#. translators: 1: number of images, 2: number of images.
 #: admin/views/dashboard.php:121
+#, php-format
+msgid "New broken images: %1$s. Broken before and working again: %2$s."
+msgstr ""
+
+#. translators: %s: list of IDs.
+#: admin/views/dashboard.php:130
 #, php-format
 msgid "Some items could not be read and were skipped. IDs: %s"
 msgstr ""
 
-#: admin/views/dashboard.php:126
+#: admin/views/dashboard.php:135
 msgid "Start new scan"
 msgstr ""
 
-#: admin/views/dashboard.php:130
-#: admin/views/dashboard.php:131
+#: admin/views/dashboard.php:139
+#: admin/views/dashboard.php:140
 msgid "Scan history"
 msgstr ""
 
-#: admin/views/dashboard.php:134
+#: admin/views/dashboard.php:143
 msgid "Finished"
 msgstr ""
 
-#: admin/views/dashboard.php:135
+#: admin/views/dashboard.php:144
 #: admin/views/image.php:142
 msgid "Type"
 msgstr ""
 
-#: admin/views/dashboard.php:137
-#: admin/views/scan.php:89
+#: admin/views/dashboard.php:146
+#: admin/views/scan.php:104
 msgid "Items read"
 msgstr ""
 
-#: admin/views/dashboard.php:138
+#: admin/views/dashboard.php:147
 msgid "Broken images in this scan"
 msgstr ""
 
-#: admin/views/dashboard.php:139
+#: admin/views/dashboard.php:148
 msgid "Started by"
 msgstr ""
 
-#: admin/views/dashboard.php:140
+#: admin/views/dashboard.php:149
 msgid "Summary"
 msgstr ""
 
-#: admin/views/dashboard.php:150
+#: admin/views/dashboard.php:156
+msgid "Schedule"
+msgstr ""
+
+#: admin/views/dashboard.php:163
 msgid "Cancelled"
 msgstr ""
 
-#: admin/views/dashboard.php:150
+#: admin/views/dashboard.php:163
 #: includes/repairs/class-repair-text.php:80
 msgid "Completed"
 msgstr ""
 
-#: admin/views/dashboard.php:154
+#: admin/views/dashboard.php:167
 msgid "Download JSON"
 msgstr ""
 
-#: admin/views/dashboard.php:160
-msgid "Shows the last 10 scans."
-msgstr ""
+#. translators: %s: number of scans.
+#: admin/views/dashboard.php:176
+#, php-format
+msgid "Shows the last %s scan."
+msgid_plural "Shows the last %s scans."
+msgstr[0] ""
+msgstr[1] ""
 
 #: admin/views/history.php:28
 msgid "No repairs yet"
@@ -733,7 +734,7 @@ msgid "Ignored here"
 msgstr ""
 
 #: admin/views/image.php:162
-#: admin/views/tools.php:80
+#: admin/views/tools.php:82
 #: includes/repairs/class-repair-text.php:32
 msgid "Stop ignoring"
 msgstr ""
@@ -822,6 +823,12 @@ msgstr ""
 msgid "This covers what has been scanned so far. A full scan checks the most."
 msgstr ""
 
+#. translators: %s: date and time.
+#: admin/views/next-scan.php:20
+#, php-format
+msgid "Next scheduled scan: %s"
+msgstr ""
+
 #: admin/views/repair.php:25
 msgid "All repairs"
 msgstr ""
@@ -837,12 +844,12 @@ msgid "Reverses repair #%s"
 msgstr ""
 
 #: admin/views/repair.php:65
-#: admin/views/scan.php:96
+#: admin/views/scan.php:111
 msgid "Pause"
 msgstr ""
 
 #: admin/views/repair.php:66
-#: admin/views/scan.php:97
+#: admin/views/scan.php:112
 msgid "Resume"
 msgstr ""
 
@@ -975,421 +982,653 @@ msgstr ""
 msgid "Changes pages"
 msgstr ""
 
-#: admin/views/scan.php:37
-msgid "Starting a scan needs JavaScript. Please turn it on in your browser."
-msgstr ""
+#. translators: %s: number of days.
+#: admin/views/scan.php:26
+#, php-format
+msgid "what was added or edited since the last complete scan, known broken images, and files not checked for %s day"
+msgid_plural "what was added or edited since the last complete scan, known broken images, and files not checked for %s days"
+msgstr[0] ""
+msgstr[1] ""
 
-#: admin/views/scan.php:42
-msgid "Start a scan"
-msgstr ""
-
-#: admin/views/scan.php:43
-msgid "Scanning only reads your content and files. Nothing on your site is changed."
-msgstr ""
-
-#: admin/views/scan.php:45
-msgid "Scan type"
-msgstr ""
-
-#: admin/views/scan.php:46
-#: admin/views/settings.php:29
+#: admin/views/scan.php:28
 msgid "Quick"
 msgstr ""
 
-#: admin/views/scan.php:46
+#: admin/views/scan.php:28
 msgid "published posts, pages and their featured images"
 msgstr ""
 
-#: admin/views/scan.php:47
-#: admin/views/settings.php:30
+#: admin/views/scan.php:29
 msgid "Full"
 msgstr ""
 
-#: admin/views/scan.php:47
+#: admin/views/scan.php:29
 msgid "all content, the whole Media Library, theme, widgets and supported plugins. You can leave parts out under Settings"
 msgstr ""
 
-#: admin/views/scan.php:48
-#: admin/views/settings.php:31
+#: admin/views/scan.php:31
+#: includes/scanner/class-scan-options.php:98
+msgid "Changes only"
+msgstr ""
+
+#: admin/views/scan.php:32
+msgid "much faster than a Full Scan. The first one reads everything, so that later ones know what changed"
+msgstr ""
+
+#: admin/views/scan.php:34
+#: includes/scanner/class-scan-options.php:99
+msgid "Known broken images"
+msgstr ""
+
+#: admin/views/scan.php:34
+msgid "only looks again at images that were broken before"
+msgstr ""
+
+#: admin/views/scan.php:35
 msgid "Custom"
 msgstr ""
 
-#: admin/views/scan.php:48
+#: admin/views/scan.php:35
 msgid "choose what to scan"
 msgstr ""
 
 #: admin/views/scan.php:52
-msgid "Where to look"
+msgid "Starting a scan needs JavaScript. Please turn it on in your browser."
+msgstr ""
+
+#: admin/views/scan.php:57
+msgid "Start a scan"
 msgstr ""
 
 #: admin/views/scan.php:58
-msgid "Content status"
-msgstr ""
-
-#: admin/views/scan.php:59
-msgid "Published"
+msgid "Scanning only reads your content and files. Nothing on your site is changed."
 msgstr ""
 
 #: admin/views/scan.php:60
-msgid "Drafts and pending"
+msgid "Scan type"
 msgstr ""
 
-#: admin/views/scan.php:61
-msgid "Private"
+#: admin/views/scan.php:67
+msgid "Where to look"
 msgstr ""
 
-#: admin/views/scan.php:62
-msgid "Scheduled"
-msgstr ""
-
-#: admin/views/scan.php:65
-msgid "Content types"
+#: admin/views/scan.php:73
+msgid "Content status"
 msgstr ""
 
 #: admin/views/scan.php:74
-msgid "Full and Custom scans also ask other websites whether their images still exist. This is slow on purpose, so that no website is overloaded."
+msgid "Published"
+msgstr ""
+
+#: admin/views/scan.php:75
+msgid "Drafts and pending"
 msgstr ""
 
 #: admin/views/scan.php:76
-msgid "Images on other websites are listed, but those websites are not contacted. You can allow that under Settings."
+msgid "Private"
+msgstr ""
+
+#: admin/views/scan.php:77
+msgid "Scheduled"
 msgstr ""
 
 #: admin/views/scan.php:80
-msgid "Start scan"
+msgid "Content types"
 msgstr ""
 
-#: admin/views/scan.php:90
-msgid "Image uses found"
+#: admin/views/scan.php:89
+msgid "Full and Custom scans also ask other websites whether their images still exist. This is slow on purpose, so that no website is overloaded."
 msgstr ""
 
 #: admin/views/scan.php:91
+msgid "Images on other websites are listed, but those websites are not contacted. You can allow that under Settings."
+msgstr ""
+
+#: admin/views/scan.php:95
+msgid "Start scan"
+msgstr ""
+
+#: admin/views/scan.php:105
+msgid "Image uses found"
+msgstr ""
+
+#: admin/views/scan.php:106
 msgid "Unique images checked"
 msgstr ""
 
-#: admin/views/scan.php:98
+#: admin/views/scan.php:113
 msgid "Run next batch"
 msgstr ""
 
-#: admin/views/scan.php:99
+#: admin/views/scan.php:114
 msgid "Cancel scan"
 msgstr ""
 
-#: admin/views/scan.php:100
+#: admin/views/scan.php:115
 msgid "View current results"
 msgstr ""
 
-#: admin/views/scan.php:101
+#: admin/views/scan.php:116
 msgid "View summary"
 msgstr ""
 
-#: admin/views/scan.php:102
+#: admin/views/scan.php:117
 msgid "Start another scan"
 msgstr ""
 
-#: admin/views/scan.php:104
+#: admin/views/scan.php:119
 msgid "Keep this page open for the fastest scan. If you close it, the scan continues more slowly when WordPress runs its scheduled tasks."
 msgstr ""
 
-#: admin/views/scan.php:113
+#: admin/views/scan.php:128
 msgid "WordPress scheduled tasks are running late on this site, so a scan may stop when you close this page. Keep the page open, or ask your host to run this command every minute:"
 msgstr ""
 
-#: admin/views/scan.php:115
+#: admin/views/scan.php:130
 msgid "Site visits do not run WordPress scheduled tasks here. Unless your server already runs them, a scan stops when you close this page. Keep the page open, or ask your host to run this command every minute:"
 msgstr ""
 
-#: admin/views/settings.php:17
+#: admin/views/settings.php:21
 msgid "Placeholder image"
 msgstr ""
 
-#: admin/views/settings.php:17
-msgid "Shown to visitors in place of images you choose under Broken Images. Your content is not edited."
+#: admin/views/settings.php:21
+msgid "Shown to visitors in place of images you choose under Broken Images, and by Frontend Protection. Your content is not edited."
 msgstr ""
 
-#: admin/views/settings.php:18
+#: admin/views/settings.php:22
 msgid "Placeholder for featured images"
 msgstr ""
 
-#: admin/views/settings.php:18
-msgid "Optional. The image above is used when this is empty."
+#: admin/views/settings.php:22
+#: admin/views/settings.php:23
+msgid "Optional. The first image is used when this is empty."
 msgstr ""
 
 #: admin/views/settings.php:23
+msgid "Placeholder for WooCommerce products"
+msgstr ""
+
+#: admin/views/settings.php:28
 msgid "General"
 msgstr ""
 
-#: admin/views/settings.php:26
+#: admin/views/settings.php:31
 msgid "Scan type selected first"
 msgstr ""
 
-#: admin/views/settings.php:36
+#: admin/views/settings.php:41
 msgid "Images per page in the report"
 msgstr ""
 
-#: admin/views/settings.php:40
-msgid "What a Full Scan reads"
-msgstr ""
-
-#: admin/views/settings.php:41
-msgid "Tick anything you want to leave out. Results that were found earlier stay in the report."
-msgstr ""
-
 #: admin/views/settings.php:45
-msgid "Leave out these places"
+msgid "Scheduled scans"
 msgstr ""
 
 #: admin/views/settings.php:46
-msgid "Leave out these content types"
+msgid "Scans the site by itself at the times you choose. It only looks: nothing is repaired or changed without you."
+msgstr ""
+
+#: admin/views/settings.php:48
+msgid "WordPress scheduled tasks may not run on time on this site. The Scan tab explains what to do, and you can test them under Tools."
+msgstr ""
+
+#: admin/views/settings.php:58
+msgid "Scan by itself"
+msgstr ""
+
+#: admin/views/settings.php:58
+msgid "Busy news sites usually do well with a daily scan."
+msgstr ""
+
+#: admin/views/settings.php:60
+msgid "Never"
 msgstr ""
 
 #: admin/views/settings.php:61
-msgid "Custom fields that hold image IDs"
-msgstr ""
-
-#: admin/views/settings.php:61
-msgid "One field name per line, for example hero_image. Fields made with Advanced Custom Fields are found automatically, and so are fields that hold a plain image address."
+msgid "Every day"
 msgstr ""
 
 #: admin/views/settings.php:62
-msgid "Other addresses of this site"
+msgid "Every Monday"
 msgstr ""
 
-#: admin/views/settings.php:62
-msgid "One domain per line, for example a CDN such as cdn.example.com or your old domain. Only list addresses that serve this site’s own files. Their images are then checked on this server."
+#: admin/views/settings.php:63
+msgid "On the first day of every month"
 msgstr ""
 
-#: admin/views/settings.php:69
-msgid "Images on other websites"
+#: admin/views/settings.php:64
+msgid "Every few days"
 msgstr ""
 
-#: admin/views/settings.php:70
-msgid "Your content may show images that are stored on other websites. When you turn this on, Full and Custom scans ask those websites whether each image still exists."
+#: admin/views/settings.php:68
+msgid "Number of days"
+msgstr ""
+
+#: admin/views/settings.php:68
+msgid "Used only for “Every few days”."
 msgstr ""
 
 #: admin/views/settings.php:71
-msgid "Privacy: each of those websites receives your server’s IP address and the address of the image, as with any visit. Your site’s name, logins, cookies and visitor details are not sent. Nothing is sent to the makers of this plugin."
+msgid "Start at"
 msgstr ""
 
-#: admin/views/settings.php:73
-msgid "This server cannot make these checks. It needs the PHP cURL extension and a direct connection without a proxy."
+#: admin/views/settings.php:71
+msgid "In your site’s time zone. Choose a quiet hour. WordPress may start it a little later."
 msgstr ""
 
-#: admin/views/settings.php:77
-msgid "Check other websites"
+#: admin/views/settings.php:75
+msgid "What to scan"
 msgstr ""
 
-#: admin/views/settings.php:78
-msgid "Ask other websites whether their images still exist"
+#: admin/views/settings.php:75
+msgid "“Changes only” is much faster and suits large sites."
+msgstr ""
+
+#: admin/views/settings.php:80
+msgid "Email"
 msgstr ""
 
 #: admin/views/settings.php:82
-msgid "Seconds to wait for an answer"
+msgid "Send a short summary after each scheduled scan"
 msgstr ""
 
-#: admin/views/settings.php:82
-msgid "A website that does not answer in time is listed separately, not as broken."
+#: admin/views/settings.php:86
+msgid "Send it to"
 msgstr ""
 
-#: admin/views/settings.php:83
-msgid "Websites to ask at the same time"
+#: admin/views/settings.php:89
+msgid "Leave empty to use the site’s administration email address."
 msgstr ""
 
-#: admin/views/settings.php:83
-msgid "One website is never asked about two images at once."
+#: admin/views/settings.php:94
+msgid "Check files again after (days)"
 msgstr ""
 
-#: admin/views/settings.php:84
-msgid "Most requests per minute to one website"
+#: admin/views/settings.php:94
+msgid "For “Changes only” scans. This is how files deleted straight from the server are noticed, even when no article was edited."
 msgstr ""
 
-#: admin/views/settings.php:84
-msgid "A higher number is faster, but some websites block visitors who ask too much."
+#: admin/views/settings.php:98
+msgid "What a Full Scan reads"
 msgstr ""
 
-#: admin/views/settings.php:85
-msgid "Keep answers for (days)"
+#: admin/views/settings.php:99
+msgid "Tick anything you want to leave out. Results that were found earlier stay in the report."
 msgstr ""
 
-#: admin/views/settings.php:85
-msgid "An image is not asked about again until then. Temporary problems are looked at again after one day."
+#: admin/views/settings.php:103
+msgid "Leave out these places"
 msgstr ""
 
-#: admin/views/settings.php:91
-msgid "Never contact these domains"
-msgstr ""
-
-#: admin/views/settings.php:91
-msgid "One domain per line. Write each one exactly, for example www.example.com and example.com."
-msgstr ""
-
-#: admin/views/settings.php:95
-msgid "Placeholders"
-msgstr ""
-
-#: admin/views/settings.php:105
-msgid "Current choice"
-msgstr ""
-
-#: admin/views/settings.php:106
-msgid "Choose image"
-msgstr ""
-
-#: admin/views/settings.php:107
-msgid "Remove"
-msgstr ""
-
-#: admin/views/settings.php:113
-msgid "Scan speed"
-msgstr ""
-
-#: admin/views/settings.php:114
-msgid "The defaults suit most sites. Batches shrink automatically when the server is slow."
-msgstr ""
-
-#: admin/views/settings.php:118
-msgid "Posts per batch"
-msgstr ""
-
-#: admin/views/settings.php:118
-msgid "How many posts to read at first."
+#: admin/views/settings.php:104
+msgid "Leave out these content types"
 msgstr ""
 
 #: admin/views/settings.php:119
-msgid "Media items per batch"
+msgid "Custom fields that hold image IDs"
 msgstr ""
 
 #: admin/views/settings.php:119
-msgid "How many Media Library images to check at first."
+msgid "One field name per line, for example hero_image. Fields made with Advanced Custom Fields are found automatically, and so are fields that hold a plain image address."
 msgstr ""
 
 #: admin/views/settings.php:120
-msgid "Seconds per request"
+msgid "Other addresses of this site"
 msgstr ""
 
 #: admin/views/settings.php:120
-msgid "Lower this if scans time out. Background tasks may use up to three times this long."
+msgid "One domain per line, for example a CDN such as cdn.example.com or your old domain. Only list addresses that serve this site’s own files. Their images are then checked on this server."
 msgstr ""
 
 #: admin/views/settings.php:127
-msgid "Data management"
+msgid "Images on other websites"
+msgstr ""
+
+#: admin/views/settings.php:128
+msgid "Your content may show images that are stored on other websites. When you turn this on, Full and Custom scans ask those websites whether each image still exists."
+msgstr ""
+
+#: admin/views/settings.php:129
+msgid "Privacy: each of those websites receives your server’s IP address and the address of the image, as with any visit. Your site’s name, logins, cookies and visitor details are not sent. Nothing is sent to the makers of this plugin."
 msgstr ""
 
 #: admin/views/settings.php:131
-msgid "Keep backups for (days)"
+msgid "This server cannot make these checks. It needs the PHP cURL extension and a direct connection without a proxy."
 msgstr ""
 
-#: admin/views/settings.php:131
-msgid "Needed to undo a repair. Applies to new repairs."
+#: admin/views/settings.php:135
+msgid "Check other websites"
 msgstr ""
 
-#: admin/views/settings.php:132
-msgid "Keep Fix History for (days)"
+#: admin/views/settings.php:136
+msgid "Ask other websites whether their images still exist"
 msgstr ""
 
-#: admin/views/settings.php:132
-msgid "Never shorter than backups are kept."
+#: admin/views/settings.php:140
+msgid "Seconds to wait for an answer"
 msgstr ""
 
-#: admin/views/settings.php:139
-msgid "When the plugin is deleted"
+#: admin/views/settings.php:140
+msgid "A website that does not answer in time is listed separately, not as broken."
+msgstr ""
+
+#: admin/views/settings.php:141
+msgid "Websites to ask at the same time"
+msgstr ""
+
+#: admin/views/settings.php:141
+msgid "One website is never asked about two images at once."
+msgstr ""
+
+#: admin/views/settings.php:142
+msgid "Most requests per minute to one website"
+msgstr ""
+
+#: admin/views/settings.php:142
+msgid "A higher number is faster, but some websites block visitors who ask too much."
 msgstr ""
 
 #: admin/views/settings.php:143
+msgid "Keep answers for (days)"
+msgstr ""
+
+#: admin/views/settings.php:143
+msgid "An image is not asked about again until then. Temporary problems are looked at again after one day."
+msgstr ""
+
+#: admin/views/settings.php:149
+msgid "Never contact these domains"
+msgstr ""
+
+#: admin/views/settings.php:149
+msgid "One domain per line. Write each one exactly, for example www.example.com and example.com."
+msgstr ""
+
+#: admin/views/settings.php:153
+msgid "Frontend Protection"
+msgstr ""
+
+#: admin/views/settings.php:154
+msgid "Hides or replaces images that fail to load while visitors read your site. It covers the problem up, and does not repair your content. Broken images stay in the report until you fix them. While this is off, nothing is added to your site."
+msgstr ""
+
+#: admin/views/settings.php:158
+msgid "When an image fails"
+msgstr ""
+
+#: admin/views/settings.php:158
+msgid "Another size of the same picture is tried first. Choose the placeholder images below. Without one, the image is hidden. Background images are not covered."
+msgstr ""
+
+#: admin/views/settings.php:160
+msgid "Do nothing (off)"
+msgstr ""
+
+#: admin/views/settings.php:161
+msgid "Hide it"
+msgstr ""
+
+#: admin/views/settings.php:162
+msgid "Show the placeholder"
+msgstr ""
+
+#: admin/views/settings.php:163
+msgid "Show the placeholder for featured images, products or other images"
+msgstr ""
+
+#: admin/views/settings.php:167
+msgid "Leave out these parts of the page"
+msgstr ""
+
+#: admin/views/settings.php:167
+msgid "One CSS selector per line, for example .advert or #logo. Images inside them are left alone."
+msgstr ""
+
+#: admin/views/settings.php:168
+msgid "Leave out these image addresses"
+msgstr ""
+
+#: admin/views/settings.php:168
+msgid "One part of an address per line, for example ads.example.com or /banners/*.gif. The star stands for any text."
+msgstr ""
+
+#: admin/views/settings.php:175
+msgid "Placeholders"
+msgstr ""
+
+#: admin/views/settings.php:185
+msgid "Current choice"
+msgstr ""
+
+#: admin/views/settings.php:186
+msgid "Choose image"
+msgstr ""
+
+#: admin/views/settings.php:187
+msgid "Remove"
+msgstr ""
+
+#: admin/views/settings.php:193
+msgid "Scan speed"
+msgstr ""
+
+#: admin/views/settings.php:194
+msgid "The defaults suit most sites. Batches shrink automatically when the server is slow."
+msgstr ""
+
+#: admin/views/settings.php:198
+msgid "Posts per batch"
+msgstr ""
+
+#: admin/views/settings.php:198
+msgid "How many posts to read at first."
+msgstr ""
+
+#: admin/views/settings.php:199
+msgid "Media items per batch"
+msgstr ""
+
+#: admin/views/settings.php:199
+msgid "How many Media Library images to check at first."
+msgstr ""
+
+#: admin/views/settings.php:200
+msgid "Seconds per request"
+msgstr ""
+
+#: admin/views/settings.php:200
+msgid "Lower this if scans time out. Background tasks may use up to three times this long."
+msgstr ""
+
+#: admin/views/settings.php:207
+msgid "Data management"
+msgstr ""
+
+#: admin/views/settings.php:211
+msgid "Keep backups for (days)"
+msgstr ""
+
+#: admin/views/settings.php:211
+msgid "Needed to undo a repair. Applies to new repairs."
+msgstr ""
+
+#: admin/views/settings.php:212
+msgid "Keep Fix History for (days)"
+msgstr ""
+
+#: admin/views/settings.php:212
+msgid "Never shorter than backups are kept."
+msgstr ""
+
+#: admin/views/settings.php:213
+msgid "Scans to keep in Scan history"
+msgstr ""
+
+#: admin/views/settings.php:213
+msgid "Older ones are removed once a day. The current results are not affected."
+msgstr ""
+
+#: admin/views/settings.php:220
+msgid "When the plugin is deleted"
+msgstr ""
+
+#: admin/views/settings.php:224
 msgid "Remove all plugin data"
 msgstr ""
 
-#: admin/views/settings.php:145
+#: admin/views/settings.php:226
 msgid "Deletes scan results, repair history, backups and settings. This cannot be undone. Your posts and images are not affected. Turning the plugin off never deletes data."
 msgstr ""
 
-#: admin/views/tools.php:32
+#: admin/views/tools.php:34
 msgid "Check broken images again"
 msgstr ""
 
 #. translators: %s: number of images.
-#: admin/views/tools.php:37
+#: admin/views/tools.php:39
 #, php-format
 msgid "Looks again for the file of %s broken image. Use this after you put files back on the server. It is faster than a scan and changes nothing on your site."
 msgid_plural "Looks again for the files of %s broken images. Use this after you put files back on the server. It is faster than a scan and changes nothing on your site."
 msgstr[0] ""
 msgstr[1] ""
 
-#: admin/views/tools.php:40
+#: admin/views/tools.php:42
 msgid "Check all broken images again"
 msgstr ""
 
-#: admin/views/tools.php:42
+#: admin/views/tools.php:44
 msgid "There are no broken images in the results."
 msgstr ""
 
-#: admin/views/tools.php:47
+#: admin/views/tools.php:49
 msgid "Answers from other websites"
 msgstr ""
 
-#: admin/views/tools.php:49
+#: admin/views/tools.php:51
 msgid "Done. The next Full or Custom scan asks again."
 msgstr ""
 
-#: admin/views/tools.php:51
+#: admin/views/tools.php:53
 msgid "Answers are kept so that websites are not asked too often. Clear them if you want the next Full or Custom scan to ask about every image again. The report stays as it is until then."
 msgstr ""
 
-#: admin/views/tools.php:55
+#: admin/views/tools.php:57
 msgid "Clear kept answers"
 msgstr ""
 
-#: admin/views/tools.php:60
+#: admin/views/tools.php:62
 msgid "Ignored images"
 msgstr ""
 
-#: admin/views/tools.php:62
+#: admin/views/tools.php:64
 msgid "Saved."
 msgstr ""
 
-#: admin/views/tools.php:64
+#: admin/views/tools.php:66
 msgid "Enter a domain such as old.example.com. Your site’s own domain cannot be ignored."
 msgstr ""
 
 #. translators: 1: number of images, 2: number of places.
-#: admin/views/tools.php:69
+#: admin/views/tools.php:71
 #, php-format
 msgid "Ignored one by one: %1$s images, and %2$s single places."
 msgstr ""
 
-#: admin/views/tools.php:71
+#: admin/views/tools.php:73
 msgid "View ignored images"
 msgstr ""
 
-#: admin/views/tools.php:76
+#: admin/views/tools.php:78
 msgid "Ignored domains"
 msgstr ""
 
-#: admin/views/tools.php:88
+#: admin/views/tools.php:90
 msgid "Ignore every image from this domain"
 msgstr ""
 
-#: admin/views/tools.php:90
+#: admin/views/tools.php:92
 msgid "Ignore domain"
 msgstr ""
 
-#: admin/views/tools.php:96
+#: admin/views/tools.php:98
 msgid "Leave out images that are found only here"
 msgstr ""
 
-#: admin/views/tools.php:101
+#: admin/views/tools.php:103
 msgid "Save"
 msgstr ""
 
-#: admin/views/tools.php:105
+#: admin/views/tools.php:107
+msgid "Test scheduled tasks"
+msgstr ""
+
+#: admin/views/tools.php:108
+msgid "Scans go on without an open browser, and scheduled scans start, only when WordPress can run tasks in the background. This test asks it to run a tiny one."
+msgstr ""
+
+#. translators: 1: date and time, 2: number of seconds.
+#: admin/views/tools.php:116
+#, php-format
+msgid "It works. Tested on %1$s, and the task ran after %2$s second."
+msgid_plural "It works. Tested on %1$s, and the task ran after %2$s seconds."
+msgstr[0] ""
+msgstr[1] ""
+
+#: admin/views/tools.php:119
+msgid "The task has not run yet. Wait a minute, then reload this page."
+msgstr ""
+
+#: admin/views/tools.php:122
+msgid "The task did not run. Scheduled tasks do not work on this site at the moment. The Scan tab shows a command that your host can set up."
+msgstr ""
+
+#: admin/views/tools.php:130
+msgid "Start test"
+msgstr ""
+
+#: admin/views/tools.php:134
+msgid "Expired data"
+msgstr ""
+
+#: admin/views/tools.php:135
+msgid "The plugin removes its own old records once a day. You choose under Settings how long they are kept. Your content and pictures are never touched."
+msgstr ""
+
+#: admin/views/tools.php:137
+msgid "Done."
+msgstr ""
+
+#: admin/views/tools.php:149
+msgid "Remove expired data now"
+msgstr ""
+
+#: admin/views/tools.php:154
 msgid "System information"
 msgstr ""
 
-#: admin/views/tools.php:106
+#: admin/views/tools.php:155
 msgid "Useful when asking for help. It does not include your site address, server paths, users or passwords."
 msgstr ""
 
-#: admin/views/tools.php:121
+#: admin/views/tools.php:170
 msgid "Download system information"
+msgstr ""
+
+#: includes/class-cleanup.php:67
+msgid "Backups past their date"
+msgstr ""
+
+#: includes/class-cleanup.php:68
+msgid "Old repairs in Fix History"
+msgstr ""
+
+#: includes/class-cleanup.php:69
+msgid "Old scans in Scan history"
+msgstr ""
+
+#: includes/class-cleanup.php:70
+msgid "Old results that no content uses"
 msgstr ""
 
 #: includes/class-rest-controller.php:153
@@ -1407,6 +1646,82 @@ msgstr ""
 
 #: includes/class-rest-controller.php:280
 msgid "The scan has already changed. The latest status is shown."
+msgstr ""
+
+#. translators: %s: site name.
+#: includes/class-scan-email.php:47
+#, php-format
+msgid "[%s] The scheduled image scan stopped"
+msgstr ""
+
+#: includes/class-scan-email.php:51
+msgid "The scheduled scan for broken images stopped because of an error. Everything found so far is kept, and the next scheduled scan goes on from the same place."
+msgstr ""
+
+#. translators: %s: link.
+#: includes/class-scan-email.php:53
+#, php-format
+msgid "You can also continue now: %s"
+msgstr ""
+
+#. translators: 1: site name, 2: number of images.
+#: includes/class-scan-email.php:60
+#, php-format
+msgid "[%1$s] %2$s new broken image"
+msgid_plural "[%1$s] %2$s new broken images"
+msgstr[0] ""
+msgstr[1] ""
+
+#. translators: %s: site name.
+#: includes/class-scan-email.php:60
+#, php-format
+msgid "[%s] No new broken images"
+msgstr ""
+
+#: includes/class-scan-email.php:62
+msgid "Scan finished"
+msgstr ""
+
+#: includes/class-scan-email.php:63
+msgid "Images checked"
+msgstr ""
+
+#: includes/class-scan-email.php:64
+msgid "New broken images"
+msgstr ""
+
+#: includes/class-scan-email.php:65
+msgid "Broken before, working now"
+msgstr ""
+
+#: includes/class-scan-email.php:66
+msgid "Broken images on the site now"
+msgstr ""
+
+#: includes/class-scan-email.php:72
+msgid "See the report:"
+msgstr ""
+
+#: includes/class-scan-email.php:73
+msgid "Nothing on your site was changed. You can turn this email off in the settings of Broken Image Fixer."
+msgstr ""
+
+#. translators: %s: date and time.
+#: includes/class-schedule.php:178
+#, php-format
+msgid "The scheduled scan on %s could not start, because another scan or repair is not finished. It is tried again every hour."
+msgstr ""
+
+#. translators: %s: date and time.
+#: includes/class-schedule.php:180
+#, php-format
+msgid "The scheduled scan on %s could not start."
+msgstr ""
+
+#. translators: %s: date and time.
+#: includes/class-schedule.php:182
+#, php-format
+msgid "The email about the scheduled scan on %s could not be sent. Check that WordPress can send email from this server."
 msgstr ""
 
 #: includes/class-system-info.php:44
@@ -1892,7 +2207,7 @@ msgid "WooCommerce product gallery"
 msgstr ""
 
 #: includes/repositories/class-report.php:57
-#: includes/scanner/class-scan-options.php:48
+#: includes/scanner/class-scan-options.php:53
 msgid "Advanced Custom Fields"
 msgstr ""
 
@@ -1901,7 +2216,7 @@ msgid "Other custom field"
 msgstr ""
 
 #: includes/repositories/class-report.php:59
-#: includes/scanner/class-scan-options.php:50
+#: includes/scanner/class-scan-options.php:55
 msgid "Media Library"
 msgstr ""
 
@@ -2128,63 +2443,75 @@ msgstr ""
 msgid "Open the page and check the image yourself."
 msgstr ""
 
-#: includes/scanner/class-runner.php:70
+#: includes/scanner/class-runner.php:75
 msgid "A repair is in progress. Wait for it to finish, or pause it under Fix History."
 msgstr ""
 
-#: includes/scanner/class-runner.php:102
+#: includes/scanner/class-runner.php:123
 msgid "The scan could not be saved. Check that the plugin tables are present under Tools."
 msgstr ""
 
-#: includes/scanner/class-runner.php:523
+#: includes/scanner/class-runner.php:557
 msgid "A scan is already in progress. Resume or cancel it first."
 msgstr ""
 
-#: includes/scanner/class-scan-options.php:44
+#: includes/scanner/class-scan-options.php:49
 msgid "Images inside content"
 msgstr ""
 
-#: includes/scanner/class-scan-options.php:45
+#: includes/scanner/class-scan-options.php:50
 msgid "Featured images"
 msgstr ""
 
-#: includes/scanner/class-scan-options.php:46
+#: includes/scanner/class-scan-options.php:51
 msgid "WooCommerce product galleries"
 msgstr ""
 
-#: includes/scanner/class-scan-options.php:47
+#: includes/scanner/class-scan-options.php:52
 msgid "Elementor pages"
 msgstr ""
 
-#: includes/scanner/class-scan-options.php:49
+#: includes/scanner/class-scan-options.php:54
 msgid "Other custom fields"
 msgstr ""
 
-#: includes/scanner/class-scan-options.php:51
+#: includes/scanner/class-scan-options.php:56
 msgid "Theme settings and Additional CSS"
 msgstr ""
 
-#: includes/scanner/class-scan-options.php:52
+#: includes/scanner/class-scan-options.php:57
 msgid "Widgets"
 msgstr ""
 
-#: includes/scanner/class-scan-options.php:53
+#: includes/scanner/class-scan-options.php:58
 msgid "Theme and plugin files (stylesheets and templates)"
 msgstr ""
 
-#: includes/scanner/class-scan-options.php:54
+#: includes/scanner/class-scan-options.php:59
 msgid "Check images on other websites"
 msgstr ""
 
-#: includes/scanner/class-scan-options.php:108
+#: includes/scanner/class-scan-options.php:96
+msgid "Quick scan"
+msgstr ""
+
+#: includes/scanner/class-scan-options.php:97
+msgid "Full scan"
+msgstr ""
+
+#: includes/scanner/class-scan-options.php:100
+msgid "Custom scan"
+msgstr ""
+
+#: includes/scanner/class-scan-options.php:140
 msgid "Choose a valid scan type."
 msgstr ""
 
-#: includes/scanner/class-scan-options.php:122
+#: includes/scanner/class-scan-options.php:154
 msgid "Choose at least one place to scan."
 msgstr ""
 
-#: includes/scanner/class-scan-options.php:125
+#: includes/scanner/class-scan-options.php:157
 msgid "Choose at least one content type and one status."
 msgstr ""
 
@@ -2247,7 +2574,7 @@ msgstr[0] ""
 msgstr[1] ""
 
 #: admin/js/repair.js:273
-#: admin/js/scan.js:188
+#: admin/js/scan.js:189
 msgid "The connection was interrupted. Progress is saved. Trying again…"
 msgstr ""
 
@@ -2290,35 +2617,39 @@ msgid "Removing results for deleted content"
 msgstr ""
 
 #: admin/js/scan.js:26
+msgid "Checking stored images again"
+msgstr ""
+
+#: admin/js/scan.js:27
 msgid "Adding up results"
 msgstr ""
 
-#: admin/js/scan.js:29
+#: admin/js/scan.js:30
 msgid "Scan in progress"
 msgstr ""
 
-#: admin/js/scan.js:30
+#: admin/js/scan.js:31
 msgid "Scan paused"
 msgstr ""
 
-#: admin/js/scan.js:31
+#: admin/js/scan.js:32
 msgid "Cancelling and saving results so far"
 msgstr ""
 
-#: admin/js/scan.js:32
+#: admin/js/scan.js:33
 msgid "Scan stopped by an error"
 msgstr ""
 
-#: admin/js/scan.js:33
+#: admin/js/scan.js:34
 msgid "Scan complete"
 msgstr ""
 
-#: admin/js/scan.js:34
+#: admin/js/scan.js:35
 msgid "Scan cancelled"
 msgstr ""
 
 #. translators: %s: number of seconds.
-#: admin/js/scan.js:40
+#: admin/js/scan.js:41
 #, js-format
 msgid "%s second"
 msgid_plural "%s seconds"
@@ -2326,7 +2657,7 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: %s: number of minutes.
-#: admin/js/scan.js:44
+#: admin/js/scan.js:45
 #, js-format
 msgid "%s minute"
 msgid_plural "%s minutes"
@@ -2334,47 +2665,47 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: 1: step number, 2: number of steps, 3: step name.
-#: admin/js/scan.js:69
+#: admin/js/scan.js:70
 #, js-format
 msgid "Step %1$s of %2$s: %3$s"
 msgstr ""
 
 #. translators: %s: length of time.
-#: admin/js/scan.js:86
+#: admin/js/scan.js:87
 #, js-format
 msgid "Working time: %s"
 msgstr ""
 
 #. translators: %s: number of items.
-#: admin/js/scan.js:89
+#: admin/js/scan.js:90
 #, js-format
 msgid "%s items per second"
 msgstr ""
 
 #. translators: %s: number of items.
-#: admin/js/scan.js:93
+#: admin/js/scan.js:94
 #, js-format
 msgid "Batch size: %s"
 msgstr ""
 
 #. translators: %s: length of time.
-#: admin/js/scan.js:97
+#: admin/js/scan.js:98
 #, js-format
 msgid "About %s left in this step"
 msgstr ""
 
 #. translators: 1: number of items, 2: list of IDs.
-#: admin/js/scan.js:116
+#: admin/js/scan.js:117
 #, js-format
 msgid "%1$s item could not be read and was skipped. ID: %2$s"
 msgid_plural "%1$s items could not be read and were skipped. IDs: %2$s"
 msgstr[0] ""
 msgstr[1] ""
 
-#: admin/js/scan.js:124
+#: admin/js/scan.js:125
 msgid "Results could not be saved to the database. Check that the server has free space, then choose Resume."
 msgstr ""
 
-#: admin/js/scan.js:125
+#: admin/js/scan.js:126
 msgid "Several attempts failed. Your site’s error log may show why. Choose Resume to try again from the same place."
 msgstr ""

@@ -54,7 +54,8 @@ final class Display {
 	 * Registers filters, only when at least one image has a choice.
 	 */
 	public static function register(): void {
-		if ( is_admin() || ! get_option( self::FLAG ) ) {
+		// Reads the options WordPress has loaded already. Asking for a missing option would cost a query on every page.
+		if ( is_admin() || empty( wp_load_alloptions()[ self::FLAG ] ) ) {
 			return;
 		}
 		// Late, so that responsive sizes have been added and page builders have finished.
@@ -140,12 +141,13 @@ final class Display {
 		if ( ! is_string( $html ) ) {
 			return $html;
 		}
+		$setting = in_array( get_post_type( $post_id ), array( 'product', 'product_variation' ), true ) ? 'placeholder_product_id' : 'placeholder_featured_id';
 		if ( '' === $html ) {
 			$mode        = self::map()[ substr( hash( 'sha256', 'attachment:' . (int) $attachment_id ), 0, 16 ) ] ?? '';
-			$placeholder = 'p' === $mode ? self::placeholder( 'placeholder_featured_id' ) : 0;
+			$placeholder = 'p' === $mode ? self::placeholder( $setting ) : 0;
 			return $placeholder ? wp_get_attachment_image( $placeholder, $size, false, $attr ) : $html;
 		}
-		return self::apply( $html, (int) $attachment_id, 'placeholder_featured_id' );
+		return self::apply( $html, (int) $attachment_id, $setting );
 	}
 
 	/**

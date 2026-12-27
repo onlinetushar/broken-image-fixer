@@ -1,6 +1,6 @@
 # Progress
 
-Last updated: 26 December 2026
+Last updated: 27 December 2026
 
 Status words: Planned, In progress, Implemented, Tested, Blocked, Completed
 
@@ -12,7 +12,7 @@ Status words: Planned, In progress, Implemented, Tested, Blocked, Completed
 | 3. Reporting | Completed |
 | 4. Repair engine | Completed |
 | 5. Advanced integrations | Completed |
-| 6. Automation | Planned |
+| 6. Automation | Completed |
 | 7. Quality assurance | Planned |
 | 8. Release preparation | Planned |
 
@@ -42,7 +42,7 @@ Status words: Planned, In progress, Implemented, Tested, Blocked, Completed
 | Progress screen and dashboard figures | Tested |
 | Speed settings | Tested |
 | Rescan broken images | Tested, in Phase 4 |
-| Incremental scans | Planned, Phase 6 |
+| Incremental scans | Tested, in Phase 6 |
 | Checking images on other websites, page builders, widgets, theme files | Tested, in Phase 5 |
 
 ## Phase 3 features
@@ -93,5 +93,18 @@ Status words: Planned, In progress, Implemented, Tested, Blocked, Completed
 | Theme files and stylesheets, and plugin stylesheets | Tested, never changed |
 | Optional checks of images on other websites | Tested |
 | Settings: parts to leave out, own image domains, image fields, checks of other websites | Tested |
+
+## Phase 6 features
+
+| Feature | Status |
+|---|---|
+| Changes only scan, and a scan of known broken images | Tested |
+| Scheduled scans: daily, weekly, monthly or every few days, at a chosen hour. They never repair anything | Tested |
+| Next scan, new broken images and scheduling problems on the Dashboard | Tested |
+| Email after a scheduled scan | Tested with WordPress's test mailer, not with a real mail server |
+| Frontend Protection: hide, one placeholder, or one per kind of image, with exclusions | Tested in Chrome only |
+| WP-CLI: scan, recheck, cancel, status, list, export, regenerate, cleanup | Tested. See [CLI.md](CLI.md) |
+| Tools: test of scheduled tasks, cleanup of old records | Tested |
+| Settings: scans to keep, days before a stored result is checked again | Tested |
 
 Test evidence is in [TESTING.md](TESTING.md). Nothing has been published.

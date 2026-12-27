@@ -175,6 +175,115 @@ final class Results {
 	}
 
 	/**
+	 * Notes that images were checked and nothing changed.
+	 *
+	 * @param int[] $ids Image IDs.
+	 */
+	public static function mark_checked( array $ids ): void {
+		global $wpdb;
+		if ( $ids ) {
+			$wpdb->query( $wpdb->prepare( 'UPDATE %i SET last_checked = %s WHERE id IN (' . implode( ',', array_fill( 0, count( $ids ), '%d' ) ) . ')', array_merge( array( Database::table( 'images' ), gmdate( 'Y-m-d H:i:s' ) ), $ids ) ) );
+			self::check_read();
+		}
+	}
+
+	/**
+	 * Notes that images belong to a scan.
+	 *
+	 * @param int[] $ids     Image IDs.
+	 * @param int   $scan_id Scan ID.
+	 */
+	public static function mark_seen( array $ids, int $scan_id ): void {
+		global $wpdb;
+		if ( $ids ) {
+			$wpdb->query( $wpdb->prepare( 'UPDATE %i SET last_scan_id = %d WHERE id IN (' . implode( ',', array_fill( 0, count( $ids ), '%d' ) ) . ')', array_merge( array( Database::table( 'images' ), $scan_id ), $ids ) ) );
+			self::check_read();
+		}
+	}
+
+	/**
+	 * Remembers which images are broken before a scan starts, to tell afterwards what is new.
+	 */
+	public static function note_broken(): void {
+		global $wpdb;
+		$rule = 'CASE WHEN occurrence_count > 0 AND ' . self::broken_rule() . ' THEN 1 ELSE 0 END';
+		$wpdb->query( $wpdb->prepare( "UPDATE %i SET was_broken = $rule WHERE was_broken <> $rule", array_merge( array( Database::table( 'images' ) ), Image_Status::BROKEN, Image_Status::BROKEN ) ) );
+	}
+
+	/**
+	 * Counts what changed since note_broken().
+	 *
+	 * @return array{new_broken: int, now_working: int}
+	 */
+	public static function changes(): array {
+		global $wpdb;
+		$images = Database::table( 'images' );
+		$rule   = Report::source_rule( 'i' );
+		$counts = array(
+			'new_broken'  => (int) $wpdb->get_var( $wpdb->prepare( 'SELECT COUNT(*) FROM %i i WHERE was_broken = 0 AND occurrence_count > 0 AND ' . self::broken_rule() . $rule[0], array_merge( array( $images ), Image_Status::BROKEN, $rule[1] ) ) ),
+			'now_working' => (int) $wpdb->get_var( $wpdb->prepare( 'SELECT COUNT(*) FROM %i WHERE was_broken = 1 AND check_status = %s', $images, Image_Status::HEALTHY ) ),
+		);
+		self::check_read();
+		return $counts;
+	}
+
+	/**
+	 * SQL for an image that needs attention. Its values are Image_Status::BROKEN.
+	 */
+	private static function broken_rule(): string {
+		return "resolution = 'open' AND check_status IN (" . implode( ',', array_fill( 0, count( Image_Status::BROKEN ), '%s' ) ) . ')';
+	}
+
+	/**
+	 * Counts stored images that should be checked again.
+	 *
+	 * @param array $config Scan configuration.
+	 */
+	public static function count_due( array $config ): int {
+		global $wpdb;
+		list( $where, $values ) = self::due( $config );
+		return (int) $wpdb->get_var( $wpdb->prepare( "SELECT COUNT(*) FROM %i WHERE $where", array_merge( array( Database::table( 'images' ) ), $values ) ) );
+	}
+
+	/**
+	 * Finds stored images that should be checked again and were not part of this scan yet.
+	 *
+	 * @param array $config  Scan configuration.
+	 * @param int   $scan_id Scan ID.
+	 * @param int   $after   Last image ID handled.
+	 * @param int   $limit   Most to return.
+	 * @return int[]
+	 */
+	public static function next_due( array $config, int $scan_id, int $after, int $limit ): array {
+		global $wpdb;
+		list( $where, $values ) = self::due( $config );
+		return array_map( 'intval', $wpdb->get_col( $wpdb->prepare( "SELECT id FROM %i WHERE $where AND last_scan_id <> %d AND id > %d ORDER BY id LIMIT %d", array_merge( array( Database::table( 'images' ) ), $values, array( $scan_id, $after, $limit ) ) ) ) );
+	}
+
+	/**
+	 * Rule for images to check again: those with a problem, and in an incremental scan also those not checked for a while.
+	 *
+	 * @param array $config Scan configuration.
+	 * @return array{0: string, 1: array} SQL with placeholders, and its values.
+	 */
+	private static function due( array $config ): array {
+		$problems = array_merge( Image_Status::BROKEN, Image_Status::UNCLEAR );
+		$where    = 'check_status IN (' . implode( ',', array_fill( 0, count( $problems ), '%s' ) ) . ')';
+		$values   = $problems;
+		if ( isset( $config['changes'] ) ) {
+			$where   .= ' OR last_checked < %s';
+			$values[] = $config['changes']['stale'];
+			if ( in_array( 'external', $config['sources'], true ) ) {
+				// Images on other websites whose answer is too old, or that were never asked about.
+				$where   .= " OR check_expires < %s OR (check_expires IS NULL AND check_status = %s AND detail = 'external')";
+				$values[] = gmdate( 'Y-m-d H:i:s' );
+				$values[] = Image_Status::UNVERIFIED;
+			}
+		}
+		return array( "occurrence_count > 0 AND ($where)", $values );
+	}
+
+	/**
 	 * Saves what another website answered.
 	 *
 	 * @param int    $id     Image ID.
@@ -221,11 +330,13 @@ final class Results {
 	/**
 	 * Forgets when images on other websites were checked, so the next scan asks again.
 	 *
+	 * @param int[] $ids Image IDs, or none for all.
 	 * @return int How many.
 	 */
-	public static function expire_external(): int {
+	public static function expire_external( array $ids = array() ): int {
 		global $wpdb;
-		return (int) $wpdb->query( $wpdb->prepare( 'UPDATE %i SET check_expires = %s WHERE check_expires IS NOT NULL', Database::table( 'images' ), '2000-01-01 00:00:00' ) );
+		$only = $ids ? ' AND id IN (' . implode( ',', array_fill( 0, count( $ids ), '%d' ) ) . ')' : '';
+		return (int) $wpdb->query( $wpdb->prepare( "UPDATE %i SET check_expires = %s WHERE check_expires IS NOT NULL$only", array_merge( array( Database::table( 'images' ), '2000-01-01 00:00:00' ), $ids ) ) );
 	}
 
 	/**

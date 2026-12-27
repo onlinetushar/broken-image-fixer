@@ -17,7 +17,12 @@ defined( 'ABSPATH' ) || exit;
  */
 final class Scan_Options {
 
-	const TYPES = array( 'quick', 'full', 'custom' );
+	const TYPES = array( 'quick', 'full', 'incremental', 'broken', 'custom' );
+
+	/**
+	 * Remembers what the last complete scan covered, so the next incremental scan can read only changes.
+	 */
+	const BASELINE = 'cobif_baseline';
 
 	/**
 	 * Everything that can be read. Each must also be a source in Report::sources(), except external.
@@ -82,11 +87,26 @@ final class Scan_Options {
 	}
 
 	/**
+	 * Names of the scan types.
+	 *
+	 * @return array<string, string>
+	 */
+	public static function labels(): array {
+		return array(
+			'quick'       => __( 'Quick scan', 'broken-image-fixer' ),
+			'full'        => __( 'Full scan', 'broken-image-fixer' ),
+			'incremental' => __( 'Changes only', 'broken-image-fixer' ),
+			'broken'      => __( 'Known broken images', 'broken-image-fixer' ),
+			'custom'      => __( 'Custom scan', 'broken-image-fixer' ),
+		);
+	}
+
+	/**
 	 * Builds the configuration for a scan.
 	 *
 	 * @param string $type   One of self::TYPES.
 	 * @param array  $custom Choices for a custom scan.
-	 * @return array{post_types: string[], statuses: string[], sources: string[]}|\WP_Error
+	 * @return array{post_types: string[], statuses: string[], sources: string[], changes?: array}|\WP_Error
 	 */
 	public static function build( string $type, array $custom = array() ) {
 		$available = array_keys( self::post_types() );
@@ -96,6 +116,18 @@ final class Scan_Options {
 				'statuses'   => array( 'publish' ),
 				'sources'    => array( 'content', 'featured' ),
 			);
+		}
+		if ( 'broken' === $type ) {
+			return array(
+				'post_types' => array(),
+				'statuses'   => array(),
+				'sources'    => self::allowed( array( 'external' ) ),
+			);
+		}
+		if ( 'incremental' === $type ) {
+			$config  = self::build( 'full' );
+			$changes = self::changes( $config );
+			return $changes ? $config + array( 'changes' => $changes ) : $config;
 		}
 		if ( 'full' === $type ) {
 			return array(
@@ -125,6 +157,56 @@ final class Scan_Options {
 			return new \WP_Error( 'cobif_scan_empty', __( 'Choose at least one content type and one status.', 'broken-image-fixer' ), array( 'status' => 400 ) );
 		}
 		return $config;
+	}
+
+	/**
+	 * Notes what a scan is about to cover. Saved as the baseline once the scan is complete.
+	 *
+	 * @param array $config Scan configuration.
+	 */
+	public static function coverage( array $config ): array {
+		global $wpdb;
+		return array(
+			// A minute earlier, for posts that are being saved at this moment.
+			'since'   => gmdate( 'Y-m-d H:i:s', time() - MINUTE_IN_SECONDS ),
+			'post'    => (int) $wpdb->get_var( $wpdb->prepare( 'SELECT MAX(ID) FROM %i', $wpdb->posts ) ), // phpcs:ignore WordPress.DB.DirectDatabaseQuery -- The newest ID must be current.
+			'covers'  => array(
+				'post_types' => $config['post_types'],
+				'statuses'   => $config['statuses'],
+				'sources'    => array_values( array_diff( $config['sources'], array( 'external' ) ) ),
+				'fields'     => (array) Settings::get( 'image_fields' ),
+			),
+			'hosts'   => (array) Settings::get( 'local_hosts' ),
+			'version' => COBIF_VERSION,
+		);
+	}
+
+	/**
+	 * Works out where an incremental scan starts.
+	 *
+	 * @param array $config Scan configuration.
+	 * @return array{since: string, post: int, stale: string}|array{} Empty when everything must be read,
+	 *               because no complete scan covers what the settings now ask for.
+	 */
+	public static function changes( array $config ): array {
+		$last = get_option( self::BASELINE );
+		if ( ! is_array( $last ) || ! isset( $last['covers'], $last['hosts'], $last['version'] ) ) {
+			return array();
+		}
+		$now = self::coverage( $config );
+		if ( $last['version'] !== $now['version'] || $last['hosts'] !== $now['hosts'] ) {
+			return array();
+		}
+		foreach ( $now['covers'] as $part => $values ) {
+			if ( array_diff( $values, (array) ( $last['covers'][ $part ] ?? array() ) ) ) {
+				return array();
+			}
+		}
+		return array(
+			'since' => (string) $last['since'],
+			'post'  => (int) $last['post'],
+			'stale' => gmdate( 'Y-m-d H:i:s', time() - DAY_IN_SECONDS * (int) Settings::get( 'fresh_days' ) ),
+		);
 	}
 
 	/**

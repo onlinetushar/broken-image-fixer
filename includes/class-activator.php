@@ -22,5 +22,6 @@ final class Activator {
 	 */
 	public static function activate(): void {
 		Database::maybe_upgrade();
+		Schedule::sync(); // Planned scans stop while the plugin is off.
 	}
 }

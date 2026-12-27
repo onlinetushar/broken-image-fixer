@@ -62,6 +62,7 @@ final class Rechecker {
 			}
 			$rows = array_diff_key( $rows, $external );
 		}
+		$same   = array();
 		$images = array();
 		$files  = array();
 		$ids    = array();
@@ -106,10 +107,45 @@ final class Rechecker {
 			if ( $repaired && 'open' === $row->resolution && Image_Status::HEALTHY !== $row->check_status && Image_Status::HEALTHY === $check['status'] ) {
 				$resolution = 'fixed';
 			}
-			Results::save_check( $id, $new, $resolution );
 			$found[ $id ] = $check['status'];
+			if ( $check['status'] === $row->check_status && $new['detail'] === $row->detail && (int) $new['attachment'] === (int) $row->attachment_id && $resolution === $row->resolution ) {
+				$same[] = $id;
+			} else {
+				Results::save_check( $id, $new, $resolution );
+			}
 		}
+		Results::mark_checked( $same );
 		return $found;
+	}
+
+	/**
+	 * Checks stored images as part of a scan. Images on other websites are only marked, for the step that asks them.
+	 *
+	 * @param int[] $ids     Image IDs.
+	 * @param int   $scan_id Scan ID.
+	 * @param bool  $ask     Whether to ask other websites even if their last answer is still fresh.
+	 * @return array{found: int, checked: int, broken: int}
+	 */
+	public function for_scan( array $ids, int $scan_id, bool $ask ): array {
+		$rows   = Report::images( $ids );
+		$counts = array(
+			'found'   => 0,
+			'checked' => count( $rows ),
+			'broken'  => 0,
+		);
+		if ( External_Validator::is_on() ) {
+			$external = array_filter( $rows, array( $this, 'is_external' ) );
+			$rows     = array_diff_key( $rows, $external );
+			if ( $ask && $external ) {
+				Results::expire_external( array_map( 'intval', array_column( $external, 'id' ) ) );
+			}
+			$counts['checked'] -= count( $external );
+		}
+		foreach ( $this->check( $rows ) as $status ) {
+			$counts['broken'] += in_array( $status, Image_Status::BROKEN, true ) ? 1 : 0;
+		}
+		Results::mark_seen( $ids, $scan_id );
+		return $counts;
 	}
 
 	/**

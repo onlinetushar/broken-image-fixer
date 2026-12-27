@@ -23,6 +23,7 @@
 		external: __( 'Asking other websites about their images', 'broken-image-fixer' ),
 		link: __( 'Matching missing files to the Media Library', 'broken-image-fixer' ),
 		clean: __( 'Removing results for deleted content', 'broken-image-fixer' ),
+		recheck: __( 'Checking stored images again', 'broken-image-fixer' ),
 		totals: __( 'Adding up results', 'broken-image-fixer' ),
 	};
 	const titles = {

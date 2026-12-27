@@ -9,9 +9,11 @@ namespace ContentOcean\BrokenImageFixer\Scanner;
 
 use ContentOcean\BrokenImageFixer\Database;
 use ContentOcean\BrokenImageFixer\Integrations\Fields;
+use ContentOcean\BrokenImageFixer\Repairs\Rechecker;
 use ContentOcean\BrokenImageFixer\Repositories\Batches;
 use ContentOcean\BrokenImageFixer\Repositories\Results;
 use ContentOcean\BrokenImageFixer\Repositories\Scans;
+use ContentOcean\BrokenImageFixer\Schedule;
 use ContentOcean\BrokenImageFixer\Scheduler;
 use ContentOcean\BrokenImageFixer\Settings;
 
@@ -21,8 +23,9 @@ defined( 'ABSPATH' ) || exit;
  * Moves a scan forward in short, repeatable batches.
  *
  * Phases: content, media, site (theme and widgets), files, link (match missing files to
- * attachments), clean (forget deleted content), external (ask other websites, when allowed), totals. Progress is saved after every batch. A batch repeated after a crash
- * updates the same rows.
+ * attachments), clean (forget deleted content), recheck (look again at stored images),
+ * external (ask other websites, when allowed), totals. Progress is saved after every batch.
+ * A batch repeated after a crash updates the same rows.
  */
 final class Runner {
 
@@ -30,15 +33,16 @@ final class Runner {
 	 * Group sizes for the finishing phases.
 	 */
 	const GROUPS = array(
-		'link'   => 500,
-		'clean'  => 2000,
-		'totals' => 1000,
+		'link'    => 500,
+		'clean'   => 2000,
+		'totals'  => 1000,
+		'recheck' => 200,
 	);
 
 	/**
 	 * Phases that read items one by one. One damaged item can be skipped.
 	 */
-	const READERS = array( 'content', 'media', 'site', 'files' );
+	const READERS = array( 'content', 'media', 'site', 'files', 'recheck' );
 
 	/**
 	 * Failed tries on one item before it is skipped.
@@ -55,9 +59,10 @@ final class Runner {
 	 *
 	 * @param string $type   Scan type.
 	 * @param array  $custom Choices for a custom scan.
+	 * @param string $origin What started it: schedule, cli, or empty for a person.
 	 * @return array|\WP_Error Scan.
 	 */
-	public static function start( string $type, array $custom = array() ) {
+	public static function start( string $type, array $custom = array(), string $origin = '' ) {
 		Database::maybe_upgrade();
 		$config = Scan_Options::build( $type, $custom );
 		if ( is_wp_error( $config ) ) {
@@ -70,12 +75,13 @@ final class Runner {
 			return new \WP_Error( 'cobif_repair_active', __( 'A repair is in progress. Wait for it to finish, or pause it under Fix History.', 'broken-image-fixer' ), array( 'status' => 409 ) );
 		}
 
+		$base   = in_array( $type, array( 'full', 'incremental' ), true ) ? Scan_Options::coverage( $config ) : null;
 		$totals = array();
 		if ( array_intersect( Fields::POST_SOURCES, $config['sources'] ) ) {
 			$totals['content'] = Content_Source::count( $config );
 		}
 		if ( in_array( 'media', $config['sources'], true ) ) {
-			$totals['media'] = Media_Source::count();
+			$totals['media'] = Media_Source::count( $config );
 		}
 		if ( Site_Source::count( $config ) ) {
 			$totals['site'] = Site_Source::count( $config );
@@ -83,8 +89,22 @@ final class Runner {
 		if ( in_array( 'file', $config['sources'], true ) ) {
 			$totals['files'] = count( File_Source::files() );
 		}
+		$phases = array_merge( array_keys( $totals ), array( 'link', 'clean' ) );
+		if ( 'broken' === $type ) {
+			$totals['recheck'] = Results::count_due( $config );
+			$phases            = array( 'recheck' );
+		} elseif ( isset( $config['changes'] ) ) {
+			$phases[] = 'recheck';
+		}
+		if ( in_array( 'external', $config['sources'], true ) ) {
+			$phases[] = 'external';
+		}
+		if ( '' !== $origin ) {
+			$config['origin'] = $origin;
+		}
+		Results::note_broken();
 		$state = array(
-			'phases'     => array_merge( array_keys( $totals ), array( 'link', 'clean' ), in_array( 'external', $config['sources'], true ) ? array( 'external' ) : array(), array( 'totals' ) ),
+			'phases'     => array_merge( $phases, array( 'totals' ) ),
 			'cursor'     => 0,
 			'size'       => 0,
 			'tries'      => 0,
@@ -95,6 +115,7 @@ final class Runner {
 			'totals'     => $totals,
 			'phase_done' => 0,
 			'phase_time' => 0,
+			'base'       => $base,
 		);
 
 		$id = Scans::create( $type, $config, $state, array_sum( $totals ) );
@@ -102,6 +123,7 @@ final class Runner {
 			return Scans::active() ? self::already_active() : new \WP_Error( 'cobif_scan_storage', __( 'The scan could not be saved. Check that the plugin tables are present under Tools.', 'broken-image-fixer' ), array( 'status' => 500 ) );
 		}
 		Scheduler::start_background();
+		Scheduler::start_cleanup();
 		return Scans::get( $id );
 	}
 
@@ -164,9 +186,14 @@ final class Runner {
 				$longest = max( $longest, $spent );
 
 				if ( $done ) {
+					$end  = 'cancelling' === $status ? 'cancelled' : 'completed';
 					$scan = array_merge( $scan, Results::scan_counts( $id ) );
-					Scans::finish( $scan, $token, 'cancelling' === $status ? 'cancelled' : 'completed', Results::refresh_summary() );
+					if ( 'completed' === $end && ! empty( $scan['state']['base'] ) ) {
+						update_option( Scan_Options::BASELINE, $scan['state']['base'], false );
+					}
+					Scans::finish( $scan, $token, $end, Results::refresh_summary() + Results::changes() );
 					Scheduler::stop_background();
+					Schedule::scan_ended( $id );
 					return 'worked';
 				}
 
@@ -270,8 +297,10 @@ final class Runner {
 			if ( $state['tries'] > self::TRIES ) {
 				++$state['skip_count'];
 				++$state['skips'];
-				$state['skipped'] = array_slice( array_merge( $state['skipped'], array( $ids[0] ) ), 0, 50 );
-				$ids              = array( $ids[0] );
+				if ( 'recheck' !== $phase ) { // Those are numbers of stored results, which mean nothing to people.
+					$state['skipped'] = array_slice( array_merge( $state['skipped'], array( $ids[0] ) ), 0, 50 );
+				}
+				$ids = array( $ids[0] );
 			} else {
 				$counts                  = self::read( $recorder, $scan, $ids );
 				$scan['images_found']   += $counts['found'];
@@ -319,9 +348,11 @@ final class Runner {
 			case 'content':
 				return Content_Source::next_ids( $scan['config'], $after, $size );
 			case 'media':
-				return Media_Source::next_ids( $after, $size );
+				return Media_Source::next_ids( $scan['config'], $after, $size );
 			case 'site':
 				return array_slice( Site_Source::next_ids( $scan['config'], $after ), 0, 1 );
+			case 'recheck':
+				return Results::next_due( $scan['config'], $scan['id'], $after, $size );
 			default:
 				return File_Source::next_ids( $after, $size );
 		}
@@ -343,6 +374,8 @@ final class Runner {
 				return Media_Source::scan( $recorder, $scan['id'], $ids );
 			case 'site':
 				return Site_Source::scan( $recorder, $scan['id'], $ids[0] );
+			case 'recheck':
+				return ( new Rechecker( $recorder ) )->for_scan( $ids, $scan['id'], 'broken' === $scan['type'] );
 			default:
 				return File_Source::scan( $recorder, $scan['id'], $ids );
 		}
@@ -514,6 +547,7 @@ final class Runner {
 		Scans::change_status( $scan['id'], array( 'running', 'cancelling' ), 'failed' );
 		Scans::unlock( $scan['id'], $token );
 		Scheduler::stop_background();
+		Schedule::scan_ended( $scan['id'] );
 	}
 
 	/**

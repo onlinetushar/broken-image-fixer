@@ -9,6 +9,7 @@ use ContentOcean\BrokenImageFixer\Admin\Admin;
 use ContentOcean\BrokenImageFixer\Repositories\Scans;
 use ContentOcean\BrokenImageFixer\Rest_Controller;
 use ContentOcean\BrokenImageFixer\Scanner\Scan_Options;
+use ContentOcean\BrokenImageFixer\Schedule;
 use ContentOcean\BrokenImageFixer\Scheduler;
 use ContentOcean\BrokenImageFixer\Settings;
 use ContentOcean\BrokenImageFixer\Validators\External_Validator;
@@ -16,9 +17,23 @@ use ContentOcean\BrokenImageFixer\Validators\External_Validator;
 defined( 'ABSPATH' ) || exit;
 
 Scheduler::repair();
+Schedule::sync();
 $cobif_scan    = Scans::active();
 $cobif_problem = Scheduler::problem();
 $cobif_default = Settings::get( 'default_scan' );
+$cobif_days    = (int) Settings::get( 'fresh_days' );
+/* translators: %s: number of days. */
+$cobif_since = sprintf( _n( 'what was added or edited since the last complete scan, known broken images, and files not checked for %s day', 'what was added or edited since the last complete scan, known broken images, and files not checked for %s days', $cobif_days, 'broken-image-fixer' ), number_format_i18n( $cobif_days ) );
+$cobif_kinds = array(
+	'quick'       => array( __( 'Quick', 'broken-image-fixer' ), __( 'published posts, pages and their featured images', 'broken-image-fixer' ) ),
+	'full'        => array( __( 'Full', 'broken-image-fixer' ), __( 'all content, the whole Media Library, theme, widgets and supported plugins. You can leave parts out under Settings', 'broken-image-fixer' ) ),
+	'incremental' => array(
+		__( 'Changes only', 'broken-image-fixer' ),
+		Scan_Options::changes( (array) Scan_Options::build( 'full' ) ) ? $cobif_since : __( 'much faster than a Full Scan. The first one reads everything, so that later ones know what changed', 'broken-image-fixer' ),
+	),
+	'broken'      => array( __( 'Known broken images', 'broken-image-fixer' ), __( 'only looks again at images that were broken before', 'broken-image-fixer' ) ),
+	'custom'      => array( __( 'Custom', 'broken-image-fixer' ), __( 'choose what to scan', 'broken-image-fixer' ) ),
+);
 
 wp_enqueue_script( 'cobif-scan' );
 wp_add_inline_script(
@@ -43,9 +58,9 @@ wp_add_inline_script(
 	<p><?php esc_html_e( 'Scanning only reads your content and files. Nothing on your site is changed.', 'broken-image-fixer' ); ?></p>
 	<fieldset>
 		<legend><?php esc_html_e( 'Scan type', 'broken-image-fixer' ); ?></legend>
-		<label><input type="radio" name="type" value="quick" <?php checked( $cobif_default, 'quick' ); ?>> <strong><?php esc_html_e( 'Quick', 'broken-image-fixer' ); ?></strong>: <?php esc_html_e( 'published posts, pages and their featured images', 'broken-image-fixer' ); ?></label>
-		<label><input type="radio" name="type" value="full" <?php checked( $cobif_default, 'full' ); ?>> <strong><?php esc_html_e( 'Full', 'broken-image-fixer' ); ?></strong>: <?php esc_html_e( 'all content, the whole Media Library, theme, widgets and supported plugins. You can leave parts out under Settings', 'broken-image-fixer' ); ?></label>
-		<label><input type="radio" name="type" value="custom" <?php checked( $cobif_default, 'custom' ); ?>> <strong><?php esc_html_e( 'Custom', 'broken-image-fixer' ); ?></strong>: <?php esc_html_e( 'choose what to scan', 'broken-image-fixer' ); ?></label>
+		<?php foreach ( $cobif_kinds as $cobif_name => $cobif_text ) : ?>
+			<label><input type="radio" name="type" value="<?php echo esc_attr( $cobif_name ); ?>" <?php checked( $cobif_default, $cobif_name ); ?>> <strong><?php echo esc_html( $cobif_text[0] ); ?></strong>: <?php echo esc_html( $cobif_text[1] ); ?></label>
+		<?php endforeach; ?>
 	</fieldset>
 	<div id="cobif-custom" class="cobif-columns"<?php echo 'custom' === $cobif_default ? '' : ' hidden'; ?>>
 		<fieldset>

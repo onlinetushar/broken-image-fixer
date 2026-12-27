@@ -17,7 +17,7 @@ final class Deactivator {
 	/**
 	 * Cron hooks owned by the plugin.
 	 */
-	const CRON_HOOKS = array( 'cobif_run_batch', 'cobif_scheduled_scan', 'cobif_cleanup' );
+	const CRON_HOOKS = array( 'cobif_run_batch', 'cobif_scheduled_scan', 'cobif_cleanup', 'cobif_test_tasks' );
 
 	/**
 	 * Clears this site's scheduled events, or every site's on network deactivation.

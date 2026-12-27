@@ -27,7 +27,7 @@ final class Content_Source {
 	 */
 	public static function count( array $config ): int {
 		global $wpdb;
-		return (int) $wpdb->get_var( $wpdb->prepare( 'SELECT COUNT(*) FROM %i WHERE ' . self::where( $config ), array_merge( array( $wpdb->posts ), $config['post_types'], $config['statuses'] ) ) );
+		return (int) $wpdb->get_var( $wpdb->prepare( 'SELECT COUNT(*) FROM %i WHERE ' . self::where( $config ), array_merge( array( $wpdb->posts ), self::values( $config ) ) ) );
 	}
 
 	/**
@@ -40,7 +40,7 @@ final class Content_Source {
 	 */
 	public static function next_ids( array $config, int $after, int $limit ): array {
 		global $wpdb;
-		return array_map( 'intval', $wpdb->get_col( $wpdb->prepare( 'SELECT ID FROM %i WHERE ' . self::where( $config ) . ' AND ID > %d ORDER BY ID LIMIT %d', array_merge( array( $wpdb->posts ), $config['post_types'], $config['statuses'], array( $after, $limit ) ) ) ) );
+		return array_map( 'intval', $wpdb->get_col( $wpdb->prepare( 'SELECT ID FROM %i WHERE ' . self::where( $config ) . ' AND ID > %d ORDER BY ID LIMIT %d', array_merge( array( $wpdb->posts ), self::values( $config ), array( $after, $limit ) ) ) ) );
 	}
 
 	/**
@@ -89,6 +89,16 @@ final class Content_Source {
 	 * @param array $config Scan configuration.
 	 */
 	private static function where( array $config ): string {
-		return 'post_type IN (' . implode( ',', array_fill( 0, count( $config['post_types'] ), '%s' ) ) . ') AND post_status IN (' . implode( ',', array_fill( 0, count( $config['statuses'] ), '%s' ) ) . ')';
+		return 'post_type IN (' . implode( ',', array_fill( 0, count( $config['post_types'] ), '%s' ) ) . ') AND post_status IN (' . implode( ',', array_fill( 0, count( $config['statuses'] ), '%s' ) ) . ')'
+			. ( empty( $config['changes'] ) ? '' : ' AND (post_modified_gmt >= %s OR ID > %d)' ); // Imported posts can have an old date, but always a new ID.
+	}
+
+	/**
+	 * Values for the filter.
+	 *
+	 * @param array $config Scan configuration.
+	 */
+	private static function values( array $config ): array {
+		return array_merge( $config['post_types'], $config['statuses'], empty( $config['changes'] ) ? array() : array( $config['changes']['since'], $config['changes']['post'] ) );
 	}
 }

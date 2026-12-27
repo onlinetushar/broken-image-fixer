@@ -35,6 +35,7 @@ Keys: unique `active`; `status`; `started_at`
 | resolution | varchar(20) | Open, ignored or fixed |
 | display_mode | varchar(20) | Normal, hide or placeholder |
 | http_code | smallint unsigned | External checks |
+| was_broken | tinyint | Whether it was broken when the current scan started. Used to count new and solved problems |
 | occurrence_count, content_count | int unsigned | Saved totals |
 | last_scan_id | bigint unsigned | |
 | first_seen, last_checked, check_expires | datetime | |
@@ -95,7 +96,7 @@ Key: unique `(rule_type, rule_hash)`
 - Text indexes stay at 191 characters or less, for older MySQL index limits.
 
 ## Options
-Settings, schema version, activation state, the Dashboard figures (`cobif_summary`), and the compact list of hidden images (`cobif_display_map`, at most 5,000). `cobif_display_on` is the only one loaded on every page, and exists only while an image is hidden. Other results never go in options. A 10-minute transient, `cobif_external_pace`, remembers when other websites may be asked again.
+Settings, schema version, activation state, the Dashboard figures (`cobif_summary`), and the compact list of hidden images (`cobif_display_map`, at most 5,000). `cobif_display_on` is the only one loaded on every page, and exists only while an image is hidden. `cobif_protection` is also loaded on every page, and exists only while Frontend Protection is on. `cobif_baseline` holds the starting point for changes-only scans, and `cobif_schedule_note` the last scheduling problem. Other results never go in options. A 10-minute transient, `cobif_external_pace`, remembers when other websites may be asked again.
 
 ## Upgrades, multisite and uninstall
 - `dbDelta()` for table changes, with versioned, repeatable data migrations.
@@ -104,4 +105,4 @@ Settings, schema version, activation state, the Dashboard figures (`cobif_summar
 - Uninstall removes data **only** if "Remove plugin data on uninstall" is on.
 
 ## Suggested retention
-Scan history: last 10 scans. Repair logs: 180 days. Backups: 90 days. Repair logs and backups can be changed under Settings. Before a repair, the preview estimates backup size.
+Scan history: last 10 scans. Repair logs: 180 days. Backups: 90 days. All three can be changed under Settings. A daily task, Tools and `wp bif cleanup` use the same rules. Before a repair, the preview estimates backup size.

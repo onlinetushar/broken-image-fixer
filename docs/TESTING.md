@@ -2,6 +2,37 @@
 
 ## Results
 
+### Phase 6, 27 December 2026
+
+| Check | Environment | Result |
+|---|---|---|
+| PHPUnit, single site | WordPress 7.2, PHP 8.6.1, MariaDB 13.1.2 | 146 passed, 1 skipped (multisite only) |
+| PHPUnit, multisite | Same | 147 passed |
+| Real plugins, same checks as Phase 5 | Elementor 4.4.4, WooCommerce 11.4.1, ACF 6.8.13.1, all free versions | 26 of 26 passed |
+| Coding standards and PHP 7.4+ compatibility | PHPCS | No issues |
+| Plugin Check command | WordPress 7.2 | No errors found |
+| Release ZIP lifecycle, including changes-only scan, schedule, protection and cleanup | WordPress 6.3.15 / PHP 7.4.33 and WordPress 7.2 / PHP 8.5.13, SQLite | Passed |
+| Chrome: Frontend Protection on a public page (responsive, lazy and later-added images, sliders, exclusions, missing placeholder, no endless loop), all scan types, settings, a real scheduled task, 390px width | WordPress 7.2, MariaDB | 36 of 36 passed, no PHP errors |
+| WP-CLI: every command, wrong values, dry runs, a real thumbnail rebuild | WordPress 7.2, MariaDB | Passed |
+
+**Large site**, same data as before, 128 MB limit. The Mac was also doing other work.
+
+| Measure | Result |
+|---|---|
+| Full scan, 160,000 items | 81 seconds, 2,700 broken images, as planted |
+| Changes only, nothing changed | 12.4 seconds |
+| Changes only, 500 edited posts | 15.1 seconds |
+| Changes only, every stored result due for another check | 83 seconds |
+| Known broken images | 1.6 seconds |
+| Most extra memory in one turn | 26.9 MB (target: under 64 MB) |
+| Longest turn | 8.25 seconds (target: under 10) |
+| Full scan with WP-CLI | 85 seconds, 150 MB for the whole process including WordPress |
+| WP-CLI scan stopped with `kill -9`, then `--resume` | Same 661,200 uses and 2,700 broken images, no duplicates |
+
+Problems found by these tests and fixed: a theme's own endless image retry is now stopped while Frontend Protection is on, and WP-CLI printed far too many progress lines.
+
+**Not tested yet:** sending through a real mail server, Frontend Protection in Safari, Firefox and on AMP pages, and undo of a rebuild started from WP-CLI (it uses the same code as the admin screens).
+
 ### Phase 5, 26 December 2026
 
 | Check | Environment | Result |

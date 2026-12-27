@@ -13,9 +13,13 @@ use ContentOcean\BrokenImageFixer\Repositories\Report;
 use ContentOcean\BrokenImageFixer\Repositories\Results;
 use ContentOcean\BrokenImageFixer\Repositories\Scans;
 use ContentOcean\BrokenImageFixer\Scanner\Image_Status;
+use ContentOcean\BrokenImageFixer\Scanner\Scan_Options;
+use ContentOcean\BrokenImageFixer\Schedule;
+use ContentOcean\BrokenImageFixer\Settings;
 
 defined( 'ABSPATH' ) || exit;
 
+Schedule::sync();
 $cobif_active = Scans::active();
 $cobif_last   = Scans::latest_finished();
 
@@ -41,11 +45,7 @@ if ( $cobif_active ) :
 endif;
 
 $cobif_sum                                = get_option( Results::SUMMARY_OPTION, $cobif_last['summary'] );
-$cobif_types                              = array(
-	'quick'  => __( 'Quick scan', 'broken-image-fixer' ),
-	'full'   => __( 'Full scan', 'broken-image-fixer' ),
-	'custom' => __( 'Custom scan', 'broken-image-fixer' ),
-);
+$cobif_types                              = Scan_Options::labels();
 $cobif_issues                             = Image_Status::labels();
 $cobif_issues[ Image_Status::UNVERIFIED ] = __( 'Could not be verified', 'broken-image-fixer' );
 $cobif_issues[ Report::EXTERNAL ]         = __( 'On other websites, not checked', 'broken-image-fixer' );
@@ -114,6 +114,15 @@ if ( $cobif_repairs ) :
 		);
 		?>
 	</p>
+	<?php if ( isset( $cobif_last['summary']['new_broken'] ) ) : ?>
+		<p>
+			<?php
+			/* translators: 1: number of images, 2: number of images. */
+			echo esc_html( sprintf( __( 'New broken images: %1$s. Broken before and working again: %2$s.', 'broken-image-fixer' ), number_format_i18n( $cobif_last['summary']['new_broken'] ), number_format_i18n( $cobif_last['summary']['now_working'] ) ) );
+			?>
+		</p>
+	<?php endif; ?>
+	<?php require COBIF_DIR . 'admin/views/next-scan.php'; ?>
 	<?php if ( ! empty( $cobif_last['state']['skip_count'] ) ) : ?>
 		<p>
 			<?php
@@ -141,8 +150,12 @@ if ( $cobif_repairs ) :
 			</tr></thead>
 			<tbody>
 				<?php
-				foreach ( Scans::history( 10 ) as $cobif_past ) :
+				foreach ( Scans::history( (int) Settings::get( 'scan_history' ) ) as $cobif_past ) :
 					$cobif_user = $cobif_past['started_by'] ? get_userdata( $cobif_past['started_by'] ) : false;
+					$cobif_name = array(
+						'schedule' => __( 'Schedule', 'broken-image-fixer' ),
+						'cli'      => 'WP-CLI',
+					)[ $cobif_past['config']['origin'] ?? '' ] ?? ( $cobif_user ? $cobif_user->display_name : __( 'Unknown', 'broken-image-fixer' ) );
 					?>
 					<tr>
 						<td><?php echo esc_html( Admin::date( $cobif_past['finished_at'] ) ); ?></td>
@@ -150,12 +163,17 @@ if ( $cobif_repairs ) :
 						<td><?php 'cancelled' === $cobif_past['status'] ? esc_html_e( 'Cancelled', 'broken-image-fixer' ) : esc_html_e( 'Completed', 'broken-image-fixer' ); ?></td>
 						<td><?php echo esc_html( number_format_i18n( $cobif_past['items_done'] ) ); ?></td>
 						<td><?php echo esc_html( number_format_i18n( $cobif_past['broken_found'] ) ); ?></td>
-						<td><?php echo esc_html( $cobif_user ? $cobif_user->display_name : __( 'Unknown', 'broken-image-fixer' ) ); ?></td>
+						<td><?php echo esc_html( $cobif_name ); ?></td>
 						<td><a href="<?php echo esc_url( Exporter::url( Exporter::JSON_ACTION, array( 'scan' => $cobif_past['id'] ) ) ); ?>"><?php esc_html_e( 'Download JSON', 'broken-image-fixer' ); ?></a></td>
 					</tr>
 				<?php endforeach; ?>
 			</tbody>
 		</table>
 	</div>
-	<p class="description"><?php esc_html_e( 'Shows the last 10 scans.', 'broken-image-fixer' ); ?></p>
+	<p class="description">
+		<?php
+		/* translators: %s: number of scans. */
+		echo esc_html( sprintf( _n( 'Shows the last %s scan.', 'Shows the last %s scans.', (int) Settings::get( 'scan_history' ), 'broken-image-fixer' ), number_format_i18n( (int) Settings::get( 'scan_history' ) ) ) );
+		?>
+	</p>
 </div>
