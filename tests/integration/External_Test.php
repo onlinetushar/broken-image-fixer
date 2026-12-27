@@ -270,16 +270,9 @@ class External_Test extends Scan_Test_Case {
 		if ( ! Web_Client::is_available() || ! function_exists( 'proc_open' ) ) {
 			$this->markTestSkipped( 'Needs cURL and proc_open.' );
 		}
-		$socket = stream_socket_server( 'tcp://127.0.0.1:0' );
-		$port   = (int) substr( strrchr( stream_socket_get_name( $socket, false ), ':' ), 1 );
-		fclose( $socket );
-		$null    = array( 'file', '/dev/null', 'w' );
-		$process = proc_open( array( PHP_BINARY, '-S', "127.0.0.1:$port", dirname( __DIR__ ) . '/web-server.php' ), array( 1 => $null, 2 => $null ), $pipes, null, array( 'PHP_CLI_SERVER_WORKERS' => '4' ) + getenv() ); // phpcs:ignore WordPress.Arrays, Generic.PHP.ForbiddenFunctions
-		for ( $i = 0; $i < 50 && ! @fsockopen( '127.0.0.1', $port ); $i++ ) { // phpcs:ignore WordPress.PHP.NoSilencedErrors
-			usleep( 100000 );
-		}
+		list( $process, $port ) = $this->start_server();
 		$this->set_setting( 'ext_timeout', 1 );
-		$send = static function ( $method, $path ) use ( $port ) {
+		$send = static function ( $method, $path ) use ( &$port ) {
 			// The name does not exist, so an answer proves that the checked server is used.
 			return ( new Web_Client() )->send( array( 'k' => array( 'method' => $method, 'url' => "http://pictures.invalid:$port$path", 'ip' => '127.0.0.1' ) ) )['k']; // phpcs:ignore WordPress.Arrays
 		};
@@ -296,14 +289,14 @@ class External_Test extends Scan_Test_Case {
 			$start   = microtime( true );
 			$slow    = $send( 'GET', '/slow.png' );
 			$took    = microtime( true ) - $start;
-			$headers = json_decode( $send( 'GET', '/headers' )['start'], true );
-			$closed  = ( new Web_Client() )->send( array( 'k' => array( 'method' => 'GET', 'url' => 'http://pictures.invalid:1/x', 'ip' => '127.0.0.1' ) ) )['k']; // phpcs:ignore WordPress.Arrays
-			$both    = ( new Web_Client() )->send( array( 3 => array( 'method' => 'HEAD', 'url' => "http://one.invalid:$port/ok.png", 'ip' => '127.0.0.1' ), 9 => array( 'method' => 'GET', 'url' => "http://two.invalid:$port/code/500", 'ip' => '127.0.0.1' ) ) ); // phpcs:ignore WordPress.Arrays
+			// In PHP 7.4 the small web server can stay busy with the last two answers.
+			$this->stop_server( $process );
+			list( $process, $port ) = $this->start_server();
+			$headers                = json_decode( $send( 'GET', '/headers' )['start'], true );
+			$closed                 = ( new Web_Client() )->send( array( 'k' => array( 'method' => 'GET', 'url' => 'http://pictures.invalid:1/x', 'ip' => '127.0.0.1' ) ) )['k']; // phpcs:ignore WordPress.Arrays
+			$both                   = ( new Web_Client() )->send( array( 3 => array( 'method' => 'HEAD', 'url' => "http://one.invalid:$port/ok.png", 'ip' => '127.0.0.1' ), 9 => array( 'method' => 'GET', 'url' => "http://two.invalid:$port/code/500", 'ip' => '127.0.0.1' ) ) ); // phpcs:ignore WordPress.Arrays
 		} finally {
-			// The server's workers do not stop with it.
-			exec( 'pkill -P ' . (int) proc_get_status( $process )['pid'] ); // phpcs:ignore Generic.PHP.ForbiddenFunctions, WordPress.PHP.DiscouragedPHPFunctions
-			proc_terminate( $process );
-			proc_close( $process );
+			$this->stop_server( $process );
 		}
 		$this->assertSame( array( 200, 'image/png', '' ), array( $ok['code'], $ok['type'], $ok['error'] ) );
 		$this->assertStringStartsWith( "\x89PNG", $get['start'] );
@@ -317,11 +310,39 @@ class External_Test extends Scan_Test_Case {
 		$this->assertSame( 'timeout', $slow['error'] );
 		$this->assertLessThan( 2.5, $took );
 		$this->assertSame( 'failed', $closed['error'] );
-		$this->assertSame( array( 3 => 200, 9 => 500 ), array_map( static function ( $answer ) { return $answer['code']; }, $both ) ); // phpcs:ignore
+		$this->assertSame( array( 3 => 200, 9 => 500 ), array_map( static function ( $answer ) { return $answer['code']; }, $both ), wp_json_encode( $both ) ); // phpcs:ignore
 		$text = wp_json_encode( $headers );
 		$this->assertStringContainsString( 'WordPress image check', $text );
 		$this->assertStringNotContainsString( wp_parse_url( home_url(), PHP_URL_HOST ), $text );
 		$this->assertArrayNotHasKey( 'Cookie', $headers );
 		$this->assertArrayNotHasKey( 'Referer', $headers );
+	}
+
+	/**
+	 * Starts the small website.
+	 *
+	 * @return array Process and port.
+	 */
+	private function start_server(): array {
+		$socket = stream_socket_server( 'tcp://127.0.0.1:0' );
+		$port   = (int) substr( strrchr( stream_socket_get_name( $socket, false ), ':' ), 1 );
+		fclose( $socket );
+		$null    = array( 'file', '/dev/null', 'w' );
+		$process = proc_open( array( PHP_BINARY, '-S', "127.0.0.1:$port", dirname( __DIR__ ) . '/web-server.php' ), array( 1 => $null, 2 => $null ), $pipes, null, array( 'PHP_CLI_SERVER_WORKERS' => '4' ) + getenv() ); // phpcs:ignore WordPress.Arrays, Generic.PHP.ForbiddenFunctions
+		for ( $i = 0; $i < 50 && ! @fsockopen( '127.0.0.1', $port ); $i++ ) { // phpcs:ignore WordPress.PHP.NoSilencedErrors
+			usleep( 100000 );
+		}
+		return array( $process, $port );
+	}
+
+	/**
+	 * Stops the small website. Its workers do not stop with it.
+	 *
+	 * @param resource $process Process.
+	 */
+	private function stop_server( $process ): void {
+		exec( 'pkill -P ' . (int) proc_get_status( $process )['pid'] ); // phpcs:ignore Generic.PHP.ForbiddenFunctions, WordPress.PHP.DiscouragedPHPFunctions
+		proc_terminate( $process );
+		proc_close( $process );
 	}
 }
