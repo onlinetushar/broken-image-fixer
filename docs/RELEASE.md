@@ -13,7 +13,7 @@ Nothing here runs by itself. Each step that makes something public needs the own
 ## 2. First submission to WordPress.org
 1. Log in as `onlinetushar`. Check that the account's email address works, because the review happens by email.
 2. Upload the ZIP at <https://wordpress.org/plugins/developers/add/>.
-3. **Change the slug straight away.** WordPress.org makes it from the plugin name, so it will suggest `broken-image-fixer-by-online-tushar`. Change it to `broken-image-fixer` on the same page. This is possible **once**, before the review begins, and never after approval. The translations and the plugin folder depend on it.
+3. **Change the slug straight away.** WordPress.org makes it from the plugin name, so it will suggest `broken-image-fixer-by-tushar`. Change it to `broken-image-fixer` on the same page. This is possible **once**, before the review begins, and never after approval. The translations and the plugin folder depend on it.
 4. Answer the review emails. Replies go to the same email thread. Do not submit the plugin a second time.
 
 If the reviewers do not allow the short slug, the text domain, main file and folder must be renamed to match the one they give.

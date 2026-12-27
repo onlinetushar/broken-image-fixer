@@ -13,9 +13,9 @@
 | Question | Answer |
 |---|---|
 | WordPress.org username | `onlinetushar`. The public profile exists |
-| Add a maker's name to the plugin name? | Yes: "by ContentOcean" or "by Online Tushar" |
+| Plugin name | "Broken Image Fixer by Tushar" |
 
-**Chosen: "Broken Image Fixer by Online Tushar".** WordPress.org does not accept plugins that act in a company's name from a personal account, unless the account is clearly the company's, mostly judged by its email address ([FAQ](https://developer.wordpress.org/plugins/wordpress-org/plugin-developer-faq/)). The personal name matches the submitting account. It also makes the name less generic. ContentOcean is credited in the README. The slug stays `broken-image-fixer`, and screens inside WordPress use the short name.
+**Why not "by ContentOcean":** WordPress.org does not accept plugins that act in a company's name from a personal account, unless the account is clearly the company's, mostly judged by its email address ([FAQ](https://developer.wordpress.org/plugins/wordpress-org/plugin-developer-faq/)). The personal name matches the submitting account. It also makes the name less generic. ContentOcean is credited in the README. The slug stays `broken-image-fixer`, and screens inside WordPress use the short name.
 
 ## Technical decisions
 

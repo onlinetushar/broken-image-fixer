@@ -8,15 +8,15 @@ msgstr ""
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "MIME-Version: 1.0\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
-"POT-Creation-Date: 2026-12-27T02:23:33+00:00\n"
-"Project-Id-Version: Broken Image Fixer by Online Tushar 1.0.0\n"
+"POT-Creation-Date: 2026-12-27T02:41:27+00:00\n"
+"Project-Id-Version: Broken Image Fixer by Tushar 1.0.0\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/broken-image-fixer\n"
 "X-Domain: broken-image-fixer\n"
 "X-Generator: WP-CLI 3.0.1\n"
 
 #. Plugin Name of the plugin
 #: broken-image-fixer.php:3
-msgid "Broken Image Fixer by Online Tushar"
+msgid "Broken Image Fixer by Tushar"
 msgstr ""
 
 #. Description of the plugin

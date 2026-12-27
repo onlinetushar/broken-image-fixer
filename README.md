@@ -1,6 +1,6 @@
 <img src="assets/wordpress-org/icon.svg" width="96" height="96" alt="">
 
-# Broken Image Fixer by Online Tushar
+# Broken Image Fixer by Tushar
 
 A free WordPress plugin that finds missing and broken images, shows every place they are used, and repairs them with a preview, a backup and undo.
 

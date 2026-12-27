@@ -1,4 +1,4 @@
-=== Broken Image Fixer by Online Tushar ===
+=== Broken Image Fixer by Tushar ===
 Contributors: onlinetushar
 Tags: broken images, missing images, media library, thumbnails, image repair
 Requires at least: 6.3
