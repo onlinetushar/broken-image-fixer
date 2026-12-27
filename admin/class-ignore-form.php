@@ -36,7 +36,16 @@ final class Ignore_Form {
 			wp_die( esc_html__( 'You are not allowed to do this.', 'broken-image-fixer' ), '', array( 'response' => 403 ) );
 		}
 		check_admin_referer( self::ACTION );
-		$done = self::apply( wp_unslash( $_POST ) );
+		$input = array();
+		if ( isset( $_POST['remove_domain'] ) ) {
+			$input['remove_domain'] = sanitize_text_field( wp_unslash( $_POST['remove_domain'] ) );
+		} elseif ( isset( $_POST['save_sources'] ) ) {
+			$input['save_sources'] = '1';
+			$input['sources']      = isset( $_POST['sources'] ) ? array_map( 'sanitize_key', (array) wp_unslash( $_POST['sources'] ) ) : array();
+		} elseif ( isset( $_POST['domain'] ) ) {
+			$input['domain'] = sanitize_text_field( wp_unslash( $_POST['domain'] ) );
+		}
+		$done = self::apply( $input );
 		wp_safe_redirect( add_query_arg( 'ignore', $done ? 'saved' : 'invalid', Admin::url( 'tools' ) ) . '#cobif-ignored' );
 		exit;
 	}
@@ -44,7 +53,7 @@ final class Ignore_Form {
 	/**
 	 * Applies submitted choices.
 	 *
-	 * @param array $input Unslashed values.
+	 * @param array $input Form values.
 	 * @return bool Whether they were valid.
 	 */
 	public static function apply( array $input ): bool {

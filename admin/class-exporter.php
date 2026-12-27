@@ -53,9 +53,7 @@ final class Exporter {
 	 */
 	public static function csv(): void {
 		self::check( self::CSV_ACTION );
-		// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Checked above.
-		$filters = Report::clean_filters( wp_unslash( $_GET ) );
-		self::write_csv( self::stream( 'broken-images-' . wp_date( 'Y-m-d' ) . '.csv' ), $filters );
+		self::write_csv( self::stream( 'broken-images-' . wp_date( 'Y-m-d' ) . '.csv' ), Report::requested_filters() );
 		exit;
 	}
 

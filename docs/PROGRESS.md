@@ -14,7 +14,7 @@ Status words: Planned, In progress, Implemented, Tested, Blocked, Completed
 | 5. Advanced integrations | Completed |
 | 6. Automation | Completed |
 | 7. Quality assurance | Completed |
-| 8. Release preparation | Planned |
+| 8. Release preparation | Completed. Not published |
 
 ## Phase 1 features
 
@@ -118,5 +118,17 @@ Status words: Planned, In progress, Implemented, Tested, Blocked, Completed
 | Accessibility, keyboard, small screens, right-to-left | Checked by tool and by keyboard. One fault fixed. No screen reader was used |
 | Plugin Check | No errors found |
 | Remaining limits | Listed in [COMPATIBILITY.md](COMPATIBILITY.md) and [TESTING.md](TESTING.md) |
+
+## Phase 8 work
+
+| Item | Status |
+|---|---|
+| Name, author and WordPress.org username | Done |
+| WordPress.org readme and rule check | Done. See [WORDPRESS-ORG-RULES.md](WORDPRESS-ORG-RULES.md) |
+| Icon, banner and six real screenshots | Done |
+| User guide, release steps, security policy, contribution guide | Done |
+| GitHub issue forms, pull request form and automatic checks | Done. The commands were run on this computer, not yet on GitHub |
+| Release ZIP and checksum | Tested, including Upload Plugin in WordPress |
+| Publishing on GitHub and WordPress.org | Waiting for the owner's approval |
 
 Test evidence is in [TESTING.md](TESTING.md). Nothing has been published.

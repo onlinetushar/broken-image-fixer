@@ -12,7 +12,8 @@ define( 'WP_DEBUG', ! getenv( 'COBIF_WORDPRESS' ) ); // An old WordPress on a ne
 define( 'DB_NAME', ( getenv( 'WP_MULTISITE' ) ? 'cobif_tests_ms' : 'cobif_tests' ) . getenv( 'COBIF_DB_SUFFIX' ) );
 define( 'DB_USER', 'root' );
 define( 'DB_PASSWORD', '' );
-define( 'DB_HOST', 'localhost:' . ( getenv( 'COBIF_SOCKET' ) ? getenv( 'COBIF_SOCKET' ) : $cobif_dev . '/db.sock' ) );
+$cobif_socket = getenv( 'COBIF_SOCKET' ) ? getenv( 'COBIF_SOCKET' ) : $cobif_dev . '/db.sock';
+define( 'DB_HOST', getenv( 'COBIF_DB_HOST' ) ? getenv( 'COBIF_DB_HOST' ) : 'localhost:' . $cobif_socket );
 define( 'DB_CHARSET', 'utf8mb4' );
 define( 'DB_COLLATE', '' );
 define( 'WP_TESTS_DOMAIN', 'example.org' );

@@ -1,4 +1,4 @@
-# Copyright (C) 2026 ContentOcean
+# Copyright (C) 2026 Online Tushar
 # This file is distributed under the GPL-2.0-or-later.
 msgid ""
 msgstr ""
@@ -8,18 +8,15 @@ msgstr ""
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "MIME-Version: 1.0\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
-"POT-Creation-Date: 2026-12-27T02:04:01+00:00\n"
-"Project-Id-Version: Broken Image Fixer 1.0.0\n"
+"POT-Creation-Date: 2026-12-27T02:23:33+00:00\n"
+"Project-Id-Version: Broken Image Fixer by Online Tushar 1.0.0\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/broken-image-fixer\n"
 "X-Domain: broken-image-fixer\n"
 "X-Generator: WP-CLI 3.0.1\n"
 
 #. Plugin Name of the plugin
 #: broken-image-fixer.php:3
-#: admin/class-admin.php:99
-#: admin/class-admin.php:100
-#: admin/class-admin.php:181
-msgid "Broken Image Fixer"
+msgid "Broken Image Fixer by Online Tushar"
 msgstr ""
 
 #. Description of the plugin
@@ -29,7 +26,12 @@ msgstr ""
 
 #. Author of the plugin
 #: broken-image-fixer.php:8
-msgid "ContentOcean"
+msgid "Online Tushar"
+msgstr ""
+
+#. Author URI of the plugin
+#: broken-image-fixer.php:9
+msgid "https://onlinetushar.com/"
 msgstr ""
 
 #: admin/class-admin.php:52
@@ -56,6 +58,12 @@ msgstr ""
 msgid "Tools"
 msgstr ""
 
+#: admin/class-admin.php:99
+#: admin/class-admin.php:100
+#: admin/class-admin.php:181
+msgid "Broken Image Fixer"
+msgstr ""
+
 #: admin/class-admin.php:137
 msgid "Repairs need JavaScript. Please turn it on in your browser."
 msgstr ""
@@ -73,7 +81,7 @@ msgid "The plugin could not create its database tables. Ask your host to allow t
 msgstr ""
 
 #: admin/class-admin.php:247
-#: admin/class-exporter.php:294
+#: admin/class-exporter.php:292
 #: admin/class-ignore-form.php:36
 msgid "You are not allowed to do this."
 msgstr ""
@@ -206,116 +214,116 @@ msgstr ""
 msgid "Unknown"
 msgstr ""
 
-#: admin/class-exporter.php:88
+#: admin/class-exporter.php:86
 #: includes/class-rest-controller.php:223
 msgid "This repair no longer exists."
 msgstr ""
 
-#: admin/class-exporter.php:102
+#: admin/class-exporter.php:100
 #: admin/views/repair.php:172
 msgid "Item"
 msgstr ""
 
-#: admin/class-exporter.php:102
+#: admin/class-exporter.php:100
 msgid "Item ID"
 msgstr ""
 
-#: admin/class-exporter.php:102
+#: admin/class-exporter.php:100
 #: admin/class-images-table.php:78
 msgid "Image"
 msgstr ""
 
-#: admin/class-exporter.php:102
+#: admin/class-exporter.php:100
 msgid "Changed"
 msgstr ""
 
-#: admin/class-exporter.php:102
+#: admin/class-exporter.php:100
 #: admin/views/dashboard.php:145
 #: admin/views/repair.php:175
 #: admin/views/repair.php:212
 msgid "Result"
 msgstr ""
 
-#: admin/class-exporter.php:102
-#: admin/class-exporter.php:151
+#: admin/class-exporter.php:100
+#: admin/class-exporter.php:149
 msgid "Reason"
 msgstr ""
 
-#: admin/class-exporter.php:102
+#: admin/class-exporter.php:100
 #: admin/views/repair.php:173
 #: admin/views/repair.php:210
 msgid "Before"
 msgstr ""
 
-#: admin/class-exporter.php:102
+#: admin/class-exporter.php:100
 #: admin/views/repair.php:174
 #: admin/views/repair.php:211
 msgid "After"
 msgstr ""
 
-#: admin/class-exporter.php:102
-#: admin/class-exporter.php:160
+#: admin/class-exporter.php:100
+#: admin/class-exporter.php:158
 msgid "Edit link"
 msgstr ""
 
-#: admin/class-exporter.php:129
+#: admin/class-exporter.php:127
 msgid "This backup no longer exists."
 msgstr ""
 
-#: admin/class-exporter.php:148
+#: admin/class-exporter.php:146
 msgid "File name"
 msgstr ""
 
-#: admin/class-exporter.php:149
+#: admin/class-exporter.php:147
 msgid "Image address"
 msgstr ""
 
-#: admin/class-exporter.php:150
+#: admin/class-exporter.php:148
 #: admin/class-images-table.php:79
 #: admin/views/images.php:51
 msgid "Problem"
 msgstr ""
 
-#: admin/class-exporter.php:152
+#: admin/class-exporter.php:150
 #: includes/repositories/class-report.php:75
 msgid "Attachment ID"
 msgstr ""
 
-#: admin/class-exporter.php:153
+#: admin/class-exporter.php:151
 #: admin/class-images-table.php:82
 msgid "Last checked"
 msgstr ""
 
-#: admin/class-exporter.php:154
+#: admin/class-exporter.php:152
 #: admin/class-images-table.php:80
 #: admin/views/image.php:143
 #: admin/views/images.php:52
 msgid "Found in"
 msgstr ""
 
-#: admin/class-exporter.php:155
+#: admin/class-exporter.php:153
 msgid "Field or line"
 msgstr ""
 
-#: admin/class-exporter.php:156
+#: admin/class-exporter.php:154
 #: admin/views/images.php:53
 msgid "Content type"
 msgstr ""
 
-#: admin/class-exporter.php:157
+#: admin/class-exporter.php:155
 msgid "Content ID"
 msgstr ""
 
-#: admin/class-exporter.php:158
+#: admin/class-exporter.php:156
 #: admin/views/image.php:141
 msgid "Title"
 msgstr ""
 
-#: admin/class-exporter.php:159
+#: admin/class-exporter.php:157
 msgid "Address as written"
 msgstr ""
 
-#: admin/class-exporter.php:231
+#: admin/class-exporter.php:229
 #: includes/class-rest-controller.php:277
 msgid "This scan no longer exists."
 msgstr ""

@@ -1,0 +1,96 @@
+name: Checks
+
+on:
+  push:
+    branches: [main, development]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: checks-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  syntax:
+    name: Syntax on PHP ${{ matrix.php }}
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        php: ['7.4', '8.5']
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: shivammathur/setup-php@c91f2a269170e088f7ac26baf75b2ed61772ce8a # 2.41.0
+        with:
+          php-version: ${{ matrix.php }}
+          coverage: none
+      - run: git ls-files '*.php' | xargs -n1 -P4 php -l
+      - run: git ls-files '*.js' | xargs -n1 node --check
+
+  standards:
+    name: Coding standards
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: shivammathur/setup-php@c91f2a269170e088f7ac26baf75b2ed61772ce8a # 2.41.0
+        with:
+          php-version: '8.3'
+          coverage: none
+      - run: composer install --no-interaction --prefer-dist
+      - run: vendor/bin/phpcs -q
+
+  tests:
+    name: WordPress ${{ matrix.wp }}, PHP ${{ matrix.php }}, ${{ matrix.db }}
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { wp: '6.3', php: '7.4', db: 'mysql:8.4' }
+          - { wp: '7.2', php: '8.3', db: 'mariadb:11.4' }
+          - { wp: '7.2', php: '8.5', db: 'mysql:8.4' }
+    services:
+      database:
+        image: ${{ matrix.db }}
+        env:
+          MYSQL_ALLOW_EMPTY_PASSWORD: 'yes'
+        ports: ['3306:3306']
+    env:
+      COBIF_DB_HOST: 127.0.0.1:3306
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: shivammathur/setup-php@c91f2a269170e088f7ac26baf75b2ed61772ce8a # 2.41.0
+        with:
+          php-version: ${{ matrix.php }}
+          extensions: gd, intl, mysqli, curl
+          coverage: none
+          tools: wp-cli
+      - run: composer install --no-interaction --prefer-dist
+      - name: Use the matching WordPress test library
+        if: matrix.wp == '6.3'
+        run: composer require --dev --no-interaction --with-all-dependencies 'wp-phpunit/wp-phpunit:~6.3.0'
+      - run: php -d memory_limit=512M "$(command -v wp)" core download --path=.dev/wordpress --version=${{ matrix.wp }}
+      - name: Wait for the database and create the test databases
+        run: php tests/create-databases.php
+      - run: vendor/bin/phpunit
+      - run: vendor/bin/phpunit
+        env:
+          WP_MULTISITE: 1
+
+  package:
+    name: Release ZIP
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - run: bin/build-zip.sh
+      - run: bin/smoke.sh 6.3 7.4
+      - run: bin/smoke.sh 7.2 8.5
+      - run: unzip -q dist/broken-image-fixer-*.zip -d build
+      - uses: wordpress/plugin-check-action@10857da14b6c2246d15402b3e69f777edcf8c12e # v1.1.9
+        with:
+          build-dir: build/broken-image-fixer
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: release-zip
+          path: dist/

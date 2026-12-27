@@ -1,0 +1,31 @@
+name: Bug report
+description: Something does not work as expected
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: Please do not report security problems here. Use the Security tab instead.
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened, and what did you expect?
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to repeat it
+    validations:
+      required: true
+  - type: textarea
+    id: system
+    attributes:
+      label: System information
+      description: Copy this from Media → Broken Image Fixer → Tools. It holds no passwords, site address or server paths.
+    validations:
+      required: true
+  - type: textarea
+    id: extra
+    attributes:
+      label: Messages or screenshots
+      description: Please hide private details.

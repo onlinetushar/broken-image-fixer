@@ -1,11 +1,12 @@
 <?php
 /**
- * Plugin Name:       Broken Image Fixer
+ * Plugin Name:       Broken Image Fixer by Online Tushar
  * Description:       Find broken and missing images across your site, see where they are used, and repair them safely.
  * Version:           1.0.0
  * Requires at least: 6.3
  * Requires PHP:      7.4
- * Author:            ContentOcean
+ * Author:            Online Tushar
+ * Author URI:        https://onlinetushar.com/
  * License:           GPL-2.0-or-later
  * License URI:       https://www.gnu.org/licenses/gpl-2.0.html
  * Text Domain:       broken-image-fixer

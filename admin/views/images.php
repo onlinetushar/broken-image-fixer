@@ -15,14 +15,14 @@ use ContentOcean\BrokenImageFixer\Scanner\Scan_Options;
 
 defined( 'ABSPATH' ) || exit;
 
-// phpcs:disable WordPress.Security.NonceVerification.Recommended -- Read-only filters. Report::clean_filters() checks each value.
+// phpcs:disable WordPress.Security.NonceVerification.Recommended -- Only chooses what is shown.
 if ( ! empty( $_GET['image'] ) ) {
 	require COBIF_DIR . 'admin/views/image.php';
 	return;
 }
-$cobif_filters = Report::clean_filters( wp_unslash( $_GET ) );
 // phpcs:enable WordPress.Security.NonceVerification.Recommended
-$cobif_active = Scans::active();
+$cobif_filters = Report::requested_filters();
+$cobif_active  = Scans::active();
 if ( ! $cobif_active && ! Scans::latest_finished() ) :
 	?>
 	<div class="cobif-card cobif-empty">

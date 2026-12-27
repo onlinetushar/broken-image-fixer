@@ -1,6 +1,6 @@
 # Changelog
 
-## 1.0.0 (unreleased)
+## 1.0.0 (ready, not published)
 
 - Added the plugin foundation: database tables, admin screen, data-removal setting, system information, and clean uninstall.
 - Added the scanner: quick, full and custom scans of content, featured images and the Media Library, with pause, resume, cancel and background processing.

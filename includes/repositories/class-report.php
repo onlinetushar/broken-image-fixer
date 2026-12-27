@@ -78,6 +78,20 @@ final class Report {
 	}
 
 	/**
+	 * Reads the filters of the current page address. Nothing else in the request is touched.
+	 *
+	 * @return array<string, string>
+	 */
+	public static function requested_filters(): array {
+		$input = array();
+		foreach ( array( 'problem', 'source', 'post_type', 'domain', 'from', 'to', 's', 'by' ) as $key ) {
+			// phpcs:ignore WordPress.Security -- Only narrows a list that is shown. clean_filters() checks each value.
+			$input[ $key ] = isset( $_GET[ $key ] ) ? wp_unslash( $_GET[ $key ] ) : '';
+		}
+		return self::clean_filters( $input );
+	}
+
+	/**
 	 * Keeps only known filters with valid values.
 	 *
 	 * @param array $input Unslashed request values.

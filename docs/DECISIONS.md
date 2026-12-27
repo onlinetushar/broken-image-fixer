@@ -8,13 +8,20 @@
 | 2 | Should a repair change an article's "last modified" date? | No |
 | 3 | May we install PHP, Composer and MariaDB on this Mac? | Yes |
 
-**Later, before Phase 8:** confirm the WordPress.org username. A profile named `onlinetushar` exists, but its ownership is not verified. No `contentocean` profile was found.
+## Decided by the owner on 27 December 2026
+
+| Question | Answer |
+|---|---|
+| WordPress.org username | `onlinetushar`. The public profile exists |
+| Add a maker's name to the plugin name? | Yes: "by ContentOcean" or "by Online Tushar" |
+
+**Chosen: "Broken Image Fixer by Online Tushar".** WordPress.org does not accept plugins that act in a company's name from a personal account, unless the account is clearly the company's, mostly judged by its email address ([FAQ](https://developer.wordpress.org/plugins/wordpress-org/plugin-developer-faq/)). The personal name matches the submitting account. It also makes the name less generic. ContentOcean is credited in the README. The slug stays `broken-image-fixer`, and screens inside WordPress use the short name.
 
 ## Technical decisions
 
 | Decision | Reason |
 |---|---|
-| Keep the name and slug, with a ContentOcean fallback | Appears free; final approval rests with WordPress.org |
+| Keep the slug `broken-image-fixer` | Checked again on 27 December 2026 and still free. Final approval rests with WordPress.org |
 | Use `cobif_` instead of `bif_` | WordPress.org advises against three-letter prefixes. WP-CLI stays `wp bif` |
 | Keep WordPress 6.3 and PHP 7.4 minimums | Key methods worked in the experiments |
 | Build a small batch runner | Current Action Scheduler needs WordPress 7.0 and is GPLv3 |

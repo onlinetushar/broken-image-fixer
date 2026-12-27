@@ -2,6 +2,23 @@
 
 ## Results
 
+### Phase 8, 27 December 2026
+
+The code changed only in how filters and the ignore form are read.
+
+| Check | Environment | Result |
+|---|---|---|
+| PHPUnit, single site and multisite | WordPress 7.2, PHP 8.6.1, MariaDB 13.1.2 | 157 tests. Single site skips 1 (multisite only). All others passed |
+| PHPUnit, single site | WordPress 6.3.15 with its own test library, over a network connection as on GitHub | 157 tests, 1 skipped, all others passed |
+| Final ZIP through Plugins → Add Plugin → Upload Plugin: activate, scan, filter, CSV, repair, undo, ignore, settings, deactivate, delete | WordPress 7.2 in Chrome, MariaDB | 18 of 18 passed. No table or option was left after deletion |
+| Final ZIP lifecycle | WordPress 6.3.15 / PHP 7.4.33 and WordPress 7.2 / PHP 8.5.13, SQLite | Passed |
+| Browser and accessibility checks from Phase 7 | Chrome, Firefox, WebKit | Passed |
+| Plugin Check, also with its experimental checks | WordPress 7.2 | No errors found |
+| Coding standards; GitHub workflow file with actionlint | | No issues |
+| Search of the ZIP for private data | | Nothing found |
+
+**Not tested:** the workflow on GitHub itself, because nothing has been uploaded.
+
 ### Phase 7, 27 December 2026
 
 | Check | Environment | Result |
